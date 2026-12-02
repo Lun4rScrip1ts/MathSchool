@@ -1705,3 +1705,14 @@ body.profile-image-editor-open{overflow:hidden!important}
 .profile-default-background::after,
 #profile-background.profile-default-background::after,
 .profile-public-card.profile-default-background::after{content:none!important;display:none!important}
+
+
+/* Hard override for the unwanted default profile branding. */
+#profile-background.profile-default-background::after,
+.profile-card .profile-default-background::after,
+.profile-default-background::after{
+  content:none!important;
+  display:none!important;
+  visibility:hidden!important;
+  opacity:0!important;
+}
