@@ -323,3 +323,122 @@ body:has(.settings-container):before{
 .settings-container .settings-card input:not([type=range]):not([type=checkbox]),
 .settings-container .settings-card select{max-width:100%!important;box-sizing:border-box!important}
 @media(max-width:760px){.settings-container{grid-template-columns:minmax(0,1fr)!important}.settings-container>.settings-card:has(#theme-dropdown),.settings-container>.settings-card.interface-settings-card{grid-column:1!important}}
+
+
+/* FINAL SETTINGS GRID: consistent two-column card layout and aligned controls. */
+body:has(.settings-container) .main{
+  width:100%!important;
+  min-height:100vh!important;
+  margin:0!important;
+  padding:0!important;
+  box-sizing:border-box!important;
+}
+body:has(.settings-container) .settings-container{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  align-items:stretch!important;
+  justify-content:stretch!important;
+  gap:18px!important;
+  width:100%!important;
+  max-width:1500px!important;
+  min-height:0!important;
+  margin:0 auto!important;
+  padding:112px clamp(18px,3vw,42px) 48px 110px!important;
+  box-sizing:border-box!important;
+}
+body:has(.settings-container) .settings-container>.settings-card{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  justify-content:flex-start!important;
+  gap:10px!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:none!important;
+  min-height:0!important;
+  margin:0!important;
+  padding:22px!important;
+  box-sizing:border-box!important;
+  overflow:visible!important;
+}
+body:has(.settings-container) .settings-container>.settings-card h3,
+body:has(.settings-container) .settings-container>.settings-card>p{
+  width:100%!important;
+  margin:0 0 4px!important;
+  box-sizing:border-box!important;
+}
+body:has(.settings-container) .settings-container>.settings-card label:not(.switch){
+  display:block!important;
+  width:100%!important;
+  margin:5px 0 0!important;
+  box-sizing:border-box!important;
+}
+body:has(.settings-container) .settings-container>.settings-card input:not([type=range]):not([type=checkbox]):not([type=file]),
+body:has(.settings-container) .settings-container>.settings-card select,
+body:has(.settings-container) .settings-container>.settings-card .lunar-select,
+body:has(.settings-container) .settings-container>.settings-card .lunar-select-trigger,
+body:has(.settings-container) .settings-container>.settings-card .key-form{
+  display:block!important;
+  width:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+  min-height:44px!important;
+  margin:0!important;
+  box-sizing:border-box!important;
+}
+body:has(.settings-container) .settings-container>.settings-card button{
+  width:auto!important;
+  max-width:100%!important;
+  align-self:flex-start!important;
+  margin:2px 0 0!important;
+  box-sizing:border-box!important;
+}
+body:has(.settings-container) .settings-container>.settings-card #buttonLayer,
+body:has(.settings-container) .settings-container>.settings-card #ab-settings{
+  display:flex!important;
+  align-items:center!important;
+  flex-wrap:wrap!important;
+  gap:10px!important;
+  width:100%!important;
+}
+body:has(.settings-container) .settings-container>.settings-card #ab-settings-container{
+  display:flex!important;
+  align-items:center!important;
+}
+body:has(.settings-container) .settings-container>.settings-card:has(#theme-dropdown),
+body:has(.settings-container) .settings-container>.settings-card.interface-settings-card{
+  grid-column:1/-1!important;
+}
+body:has(.settings-container) .settings-container>.settings-card:has(#theme-dropdown) .background-saved-panel,
+body:has(.settings-container) .settings-container>.settings-card:has(#theme-dropdown) .background-upload-row,
+body:has(.settings-container) .settings-container>.settings-card:has(#theme-dropdown) #background-image-controls{
+  width:100%!important;
+  box-sizing:border-box!important;
+}
+@media(max-width:900px){
+  body:has(.settings-container) .settings-container{
+    grid-template-columns:minmax(0,1fr)!important;
+    padding:96px 16px 36px 82px!important;
+  }
+  body:has(.settings-container) .settings-container>.settings-card:has(#theme-dropdown),
+  body:has(.settings-container) .settings-container>.settings-card.interface-settings-card{
+    grid-column:1!important;
+  }
+}
+@media(max-width:520px){
+  body:has(.settings-container) .settings-container{
+    padding:88px 12px 28px 76px!important;
+    gap:12px!important;
+  }
+  body:has(.settings-container) .settings-container>.settings-card{padding:17px!important}
+}
+
+/* Explicitly suppress the profile default-background wordmark on every profile layer. */
+#profile-background.profile-default-background::after,
+.profile-card .profile-default-background::after,
+.profile-default-background::after{
+  content:none!important;
+  display:none!important;
+  visibility:hidden!important;
+  opacity:0!important;
+}
