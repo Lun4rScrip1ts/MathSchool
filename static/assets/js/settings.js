@@ -422,8 +422,9 @@ document.addEventListener("DOMContentLoaded", () => {
   pointerDropdown.value = store.get("pointer") || "triangular-pointer";
   pointerDropdown.addEventListener("change", async function () {
     const val = this.value;
+    if (window.LunarCustomCursors) window.LunarCustomCursors.deactivate();
     if (val === "default") {
-      store.remove("pointer");
+      store.set("pointer", "default");
     } else {
       store.set("pointer", val);
     }
