@@ -244,6 +244,19 @@
           <option value="normal-outline">Outline Pointer</option>
           <option value="normal-cross">Pointer Cross</option>
         </select>
+        <div class="custom-cursor-manager" id="custom-cursor-manager">
+          <h4><i class="fa-solid fa-arrow-pointer"></i> Custom Cursor Studio</h4>
+          <p>Choose separate files for your normal pointer, hover cursor, and text cursor. Save named presets and reopen them later.</p>
+          <div class="cursor-upload-grid">
+            <label class="cursor-upload-card"><strong>Pointer</strong><span>Normal cursor</span><input type="file" accept=".cur,.ani,.png,.jpg,.jpeg,.gif,.webp,.svg,image/png,image/jpeg,image/gif,image/webp,image/svg+xml" data-cursor-file="pointer"><small data-cursor-file-name="pointer">No custom file selected</small></label>
+            <label class="cursor-upload-card"><strong>Hover</strong><span>Buttons and links</span><input type="file" accept=".cur,.ani,.png,.jpg,.jpeg,.gif,.webp,.svg,image/png,image/jpeg,image/gif,image/webp,image/svg+xml" data-cursor-file="hover"><small data-cursor-file-name="hover">No custom file selected</small></label>
+            <label class="cursor-upload-card"><strong>Text</strong><span>Text fields and selectable text</span><input type="file" accept=".cur,.ani,.png,.jpg,.jpeg,.gif,.webp,.svg,image/png,image/jpeg,image/gif,image/webp,image/svg+xml" data-cursor-file="text"><small data-cursor-file-name="text">No custom file selected</small></label>
+          </div>
+          <div class="cursor-hotspot-grid"><label>Pointer hotspot X <input type="number" min="0" max="127" value="0" id="cursor-hotspot-x"></label><label>Pointer hotspot Y <input type="number" min="0" max="127" value="0" id="cursor-hotspot-y"></label></div>
+          <div class="cursor-preset-controls"><input type="text" id="cursor-preset-name" maxlength="32" placeholder="Name this cursor preset"><select id="cursor-preset-select"><option value="">No saved presets</option></select></div>
+          <div class="cursor-preset-actions"><button type="button" class="key-button" id="cursor-preset-save">Save preset</button><button type="button" class="key-button" id="cursor-preset-load">Open preset</button><button type="button" class="key-button" id="cursor-preset-delete">Delete</button><button type="button" class="key-button" id="cursor-preset-clear">Clear custom cursors</button></div>
+          <p class="cursor-studio-note" id="cursor-studio-status" role="status">Presets are saved in this browser on this device.</p>
+        </div>
       </div>
 
       <div class="settings-card interface-settings-card">
@@ -326,6 +339,7 @@
       </div>
     </div>
   </div>
+  <script src="/assets/js/custom-cursors.js?v=1"></script>
   <script src="/assets/js/settings.js?v=lunar23"></script>
   <script src="/assets/js/lunar-settings.js?v=lunar10"></script>
   <!-- DO NOT REMOVE-->
