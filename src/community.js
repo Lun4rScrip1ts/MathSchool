@@ -223,15 +223,21 @@ function getSessionUser(req) {
   return user;
 }
 
-function resyncSessionCookie(req, token, expiresAt) {
-  const maxAge = Math.max(0, expiresAt - Date.now());
-  req.res?.cookie("lunar_session", token, {
+function sessionCookieOptions(req, maxAge) {
+  const host = String(req.hostname || "").toLowerCase();
+  const domain = host === "lunarproxys.com" || host.endsWith(".lunarproxys.com") ? ".lunarproxys.com" : undefined;
+  return {
     httpOnly: true,
     sameSite: "lax",
-    secure: req.secure || req.headers["x-forwarded-proto"] === "https",
+    secure: process.env.NODE_ENV === "production" || Boolean(req.secure) || req.headers["x-forwarded-proto"] === "https",
     maxAge,
     path: "/",
-  });
+    ...(domain ? { domain } : {}),
+  };
+}
+
+function resyncSessionCookie(req, token, expiresAt) {
+  req.res?.cookie("lunar_session", token, sessionCookieOptions(req, Math.max(0, expiresAt - Date.now())));
 }
 
 function getOnlineMemberCount() {
@@ -283,13 +289,7 @@ function setSession(res, userId) {
   const expiresAt = Date.now() + SESSION_DAYS * 24 * 60 * 60 * 1000;
   state.sessions[token] = { userId, expiresAt, kind: "active", lastSeen: Date.now() };
   state.sessions[rememberedToken] = { userId, expiresAt, kind: "remembered" };
-  const cookieOptions = {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    maxAge: SESSION_DAYS * 24 * 60 * 60 * 1000,
-    path: "/",
-  };
+  const cookieOptions = sessionCookieOptions(res.req || { hostname: "", headers: {}, secure: false }, SESSION_DAYS * 24 * 60 * 60 * 1000);
   res.cookie("lunar_session", token, cookieOptions);
   res.cookie("lunar_account_" + userId, rememberedToken, cookieOptions);
 }
