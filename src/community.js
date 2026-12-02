@@ -187,6 +187,7 @@ function publicUser(user, includeEmail = true) {
 }
 
 function getSessionUser(req) {
+  if (req.cookies?.lunar_session_logout === "1") return null;
   const now = Date.now();
   const token = req.cookies?.lunar_session;
   let session = token ? state.sessions[token] : null;
@@ -264,6 +265,8 @@ function getGuestSession(req) {
 
 function setGuestSession(req, res) {
   const previous = req.cookies?.lunar_guest;
+  const cookieDomain = sessionCookieOptions(req, 0);
+  res.cookie("lunar_session_logout", "1", { ...cookieDomain, maxAge: SESSION_DAYS * 24 * 60 * 60 * 1000 });
   if (previous) guestSessions.delete(previous);
   const memberToken = req.cookies?.lunar_session;
   if (memberToken) delete state.sessions[memberToken];
@@ -281,7 +284,9 @@ function requireUser(req, res, next) {
 }
 
 function setSession(res, userId) {
-  const guestToken = res.req?.cookies?.lunar_guest;
+  const req = res.req || { hostname: "", headers: {}, secure: false };
+  res.clearCookie("lunar_session_logout", sessionCookieOptions(req, 0));
+  const guestToken = req.cookies?.lunar_guest;
   if (guestToken) guestSessions.delete(guestToken);
   res.clearCookie("lunar_guest", { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/" });
   const token = randomBytes(32).toString("hex");
@@ -289,7 +294,7 @@ function setSession(res, userId) {
   const expiresAt = Date.now() + SESSION_DAYS * 24 * 60 * 60 * 1000;
   state.sessions[token] = { userId, expiresAt, kind: "active", lastSeen: Date.now() };
   state.sessions[rememberedToken] = { userId, expiresAt, kind: "remembered" };
-  const cookieOptions = sessionCookieOptions(res.req || { hostname: "", headers: {}, secure: false }, SESSION_DAYS * 24 * 60 * 60 * 1000);
+  const cookieOptions = sessionCookieOptions(req, SESSION_DAYS * 24 * 60 * 60 * 1000);
   res.cookie("lunar_session", token, cookieOptions);
   res.cookie("lunar_account_" + userId, rememberedToken, cookieOptions);
 }
@@ -1246,7 +1251,9 @@ router.post("/auth/logout", async (req, res) => {
   res.clearCookie("lunar_guest", { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/" });
   const token = req.cookies?.lunar_session;
   if (token) delete state.sessions[token];
-  res.clearCookie("lunar_session", { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/" });
+  const cookieOptions = sessionCookieOptions(req, 0);
+  res.clearCookie("lunar_session", cookieOptions);
+  res.cookie("lunar_session_logout", "1", { ...cookieOptions, maxAge: SESSION_DAYS * 24 * 60 * 60 * 1000 });
   await persist();
   res.json({ ok: true });
 });
