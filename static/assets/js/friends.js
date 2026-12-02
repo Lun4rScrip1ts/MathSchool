@@ -441,11 +441,10 @@ function renderMessages(){
     const day=new Date(m.createdAt).toLocaleDateString([], {weekday:"long",month:"long",day:"numeric",year:"numeric"});
     if(day!==lastDay){html.push('<div class="dm-date-divider">'+esc(day)+'</div>');lastDay=day;}
     const deleted=Boolean(m.deletedAt);
+    if(deleted) continue;
     const own=m.senderId===me.id;
-    const currentTime=Date.parse(m.createdAt)||0;
-    const grouped=previousSender===m.senderId && currentTime-previousTime <= 5*60*1000 && !m.replyTo && !editing;
+    const grouped=previousSender===m.senderId && !m.replyTo && !editing;
     previousSender=m.senderId;
-    previousTime=currentTime;
     const attachment=deleted?"":(m.attachment
       ? (m.attachment.kind==="image"
         ? '<img class="dm-image" src="'+esc(m.attachment.url)+'" alt="'+esc(m.attachment.name||"Image")+'" loading="lazy">'
@@ -667,11 +666,8 @@ $("dm-messages").addEventListener("click",async e=>{
   if(action.dataset.action==="edit"&&m.senderId===me.id&&!m.deletedAt){editing=m.id;renderMessages();const input=document.querySelector("[data-inline-edit-input]");input?.focus();input?.select();return}
   if(action.dataset.action==="delete"&&m.senderId===me.id&&!m.deletedAt){
     if(!confirm("Delete this message?"))return;
-    const previous=m.deletedAt;
-    m.deletedAt=new Date().toISOString();
-    renderMessages();
-    try{await api("/api/friends/dms/messages/"+m.id,{method:"DELETE"});toast("Message deleted.");}
-    catch(x){m.deletedAt=previous;renderMessages();toast(x.message)}
+    try{await api("/api/friends/dms/messages/"+m.id,{method:"DELETE"});messages=messages.filter(item=>item.id!==m.id);renderMessages();toast("Message permanently deleted.");}
+    catch(x){toast(x.message)}
     return
   }
   if(action.dataset.action==="menu"){showMenu(m,action);return}
@@ -679,9 +675,8 @@ $("dm-messages").addEventListener("click",async e=>{
 $("dm-messages").oncontextmenu=e=>{const reaction=e.target.closest("[data-react]");if(reaction){e.preventDefault();const m=messages.find(x=>x.id===reaction.dataset.react);if(m)showReactionUsers(m,reaction);return}const a=e.target.closest("[data-mid]");if(!a)return;e.preventDefault();const m=messages.find(x=>x.id===a.dataset.mid);if(m)showMenu(m,e.target)};
 $("message-menu").onclick=async e=>{const b=e.target.closest("[data-mm]");if(!b||!menuMessage)return;const m=menuMessage;$("message-menu").hidden=true;try{if(b.dataset.mm==="copy"){await navigator.clipboard.writeText(m.message||"");toast("Copied.")}else if(b.dataset.mm==="delete"){
   if(confirm("Delete this message?")){
-    const previous=m.deletedAt;m.deletedAt=new Date().toISOString();renderMessages();
-    try{await api("/api/friends/dms/messages/"+m.id,{method:"DELETE"});toast("Message deleted.");}
-    catch(x){m.deletedAt=previous;renderMessages();toast(x.message)}
+    try{await api("/api/friends/dms/messages/"+m.id,{method:"DELETE"});messages=messages.filter(item=>item.id!==m.id);renderMessages();toast("Message permanently deleted.");}
+    catch(x){toast(x.message)}
   }
 }else if(b.dataset.mm==="edit"){editing=m.id;$("dm-edit-bar").hidden=false;$("dm-input").value=m.message||"";$("dm-input").focus()}else if(b.dataset.mm==="reply"){reply=m;$("dm-reply-bar").hidden=false;$("dm-reply-label").textContent="@"+m.sender.username+": "+(m.message||"[GIF]").slice(0,70);$("dm-input").focus()}else if(b.dataset.mm==="react"){showReactionPicker(m,b)}else if(b.dataset.mm==="forward"){openForward(m)}}catch(x){toast(x.message)}};
 let forwardContext={sourceType:"dm",messageId:"",excludeId:""};
