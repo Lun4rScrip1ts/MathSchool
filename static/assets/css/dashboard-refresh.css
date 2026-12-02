@@ -313,3 +313,13 @@ body:has(.settings-container):before{
 @media(prefers-reduced-motion:reduce){
   .lunar-home .lunar-quick a,.lunar-home .lunar-home-go,.settings-card button{transition:none!important}
 }
+
+
+/* Settings layout repair: make every card fill its grid column. */
+.settings-container{grid-template-columns:repeat(2,minmax(0,1fr))!important;justify-content:stretch!important;align-items:start!important;gap:18px!important}
+.settings-container>.settings-card{width:100%!important;max-width:none!important;min-width:0!important;box-sizing:border-box!important;justify-self:stretch!important}
+.settings-container>.settings-card:has(#theme-dropdown),
+.settings-container>.settings-card.interface-settings-card{grid-column:1/-1!important}
+.settings-container .settings-card input:not([type=range]):not([type=checkbox]),
+.settings-container .settings-card select{max-width:100%!important;box-sizing:border-box!important}
+@media(max-width:760px){.settings-container{grid-template-columns:minmax(0,1fr)!important}.settings-container>.settings-card:has(#theme-dropdown),.settings-container>.settings-card.interface-settings-card{grid-column:1!important}}
