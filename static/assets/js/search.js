@@ -119,11 +119,16 @@ async function navigate(value, path, proxyOverride) {
   if (window.__settled) await window.__settled();
 
   let url = value.trim();
-  const engine = store.get("engine");
-  const searchUrl = engine ? engine : "https://search.brave.com/search?q=";
+  let engine = store.get("engine");
+  if (!engine || engine === "https://search.brave.com/search?q=" || store.get("enginename") === "Brave") {
+    engine = "https://www.google.com/search?q=";
+    store.set("engine", engine);
+    store.set("enginename", "Google");
+  }
+  const searchUrl = engine;
 
   if (!isValidUrl(url)) {
-    url = searchUrl + url;
+    url = searchUrl + encodeURIComponent(url);
   } else if (!(url.startsWith("https://") || url.startsWith("http://"))) {
     url = `https://${url}`;
   }
