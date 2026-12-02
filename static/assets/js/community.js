@@ -450,12 +450,10 @@ function canManageProfileRoles(){
     if (refreshBusy) return;
     refreshBusy = true;
     try {
-      let me = await api("/api/auth/me", { cache: "no-store" });
-      if (!me.user && !me.guest) {
-        await new Promise(resolve => setTimeout(resolve, 180));
-        me = await api("/api/auth/me?refresh=" + Date.now(), { cache: "no-store" });
-      }
-      const chat = await api("/api/chat/messages?limit=100", { cache: "no-store" });
+      const [me, chat] = await Promise.all([
+        api("/api/auth/me"),
+        api("/api/chat/messages?limit=100")
+      ]);
       currentUser = me.user;
       guestMode = Boolean(me.guest);
       status.textContent = currentUser ? `Signed in as @${currentUser.username}` : (guestMode ? "Browsing as guest · Read-only" : "Read-only mode");
