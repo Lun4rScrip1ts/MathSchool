@@ -1,0 +1,33 @@
+/* Lunar Proxy visual refresh: additive styles; existing app behavior is preserved. */
+:root{--lp-bg:#080713;--lp-panel:rgba(21,17,40,.84);--lp-border:rgba(190,160,255,.2);--lp-text:#f7f3ff;--lp-muted:#aaa2c2;--lp-purple:#a855f7;--lp-violet:#7045df;--lp-shadow:0 22px 70px rgba(0,0,0,.38)}
+html,body{background-color:var(--lp-bg)!important;color:var(--lp-text)!important}
+body:not(.lunar-spotify-page){background-image:radial-gradient(ellipse at 14% 0%,rgba(124,58,237,.2),transparent 34%),radial-gradient(ellipse at 88% 28%,rgba(76,29,149,.18),transparent 32%),linear-gradient(145deg,#080711,#0b0a19 55%,#090817)!important;background-attachment:fixed!important}
+body:not(.lunar-spotify-page)::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.16;background-image:radial-gradient(rgba(255,255,255,.35) .7px,transparent .7px);background-size:26px 26px}
+.nav-bar{backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.lunar-sidebar{background:rgba(10,9,24,.9)!important;border-right:1px solid var(--lp-border)!important}
+.lunar-sidebar-brand{font-weight:900!important;letter-spacing:.08em!important;text-shadow:0 0 24px rgba(168,85,247,.65)}
+.lunar-side-link{border-radius:15px!important;transition:transform .18s,background .18s,border-color .18s!important}
+.lunar-side-link:hover{transform:translateX(3px)!important;background:rgba(168,85,247,.1)!important}
+.lunar-side-link.is-active{background:linear-gradient(110deg,rgba(168,85,247,.3),rgba(99,102,241,.13))!important;border:1px solid rgba(192,132,252,.32)!important;box-shadow:0 8px 28px rgba(124,58,237,.18)!important}
+.lunar-home .main{padding-top:112px!important}
+.lunar-home .title{font-size:clamp(34px,4vw,52px)!important;letter-spacing:-.055em!important}
+.lunar-home .title::after{content:" ✦";color:#c084fc;text-shadow:0 0 24px rgba(192,132,252,.9)}
+.lunar-home #splash{color:#b9b1d2!important}
+.lunar-home .search-container,.input-c input,.input-c select{border:1px solid rgba(192,132,252,.22)!important;background:rgba(23,19,43,.86)!important;box-shadow:0 12px 40px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.035)!important}
+.lunar-home .search-container:focus-within,.input-c input:focus{border-color:rgba(192,132,252,.65)!important;box-shadow:0 0 0 4px rgba(168,85,247,.1),0 15px 45px rgba(0,0,0,.28)!important}
+.lunar-home .search-container input{color:#fff!important}
+.lunar-home .lunar-home-go,.lunar-home .lunar-report-submit{background:linear-gradient(115deg,#a855f7,#7045df)!important;border:1px solid rgba(255,255,255,.16)!important;box-shadow:0 8px 24px rgba(124,58,237,.32)!important;color:white!important}
+.lunar-home .lunar-quick{border-color:var(--lp-border)!important;background:linear-gradient(145deg,rgba(28,23,51,.86),rgba(16,14,32,.86))!important;box-shadow:var(--lp-shadow)!important}
+.lunar-home .lunar-quick a{border-color:rgba(192,132,252,.16)!important;background:rgba(255,255,255,.045)!important;color:#e9e2ff!important}
+#apps-container{border:1px solid var(--lp-border)!important;border-radius:24px!important;background:rgba(15,13,30,.76)!important;box-shadow:var(--lp-shadow)!important}
+.column{border:1px solid rgba(192,132,252,.15)!important;border-radius:18px!important;background:linear-gradient(150deg,rgba(35,28,61,.84),rgba(17,15,32,.92))!important;box-shadow:0 12px 32px rgba(0,0,0,.18)!important;transition:border-color .18s,box-shadow .18s!important}
+.column:hover{border-color:rgba(192,132,252,.55)!important;box-shadow:0 18px 40px rgba(124,58,237,.18)!important}
+.column p{color:#f7f2ff!important}
+.input-c input,.input-c select{border-radius:15px!important;color:#f7f4ff!important}
+.settings-card,.account-card,.chat-card,.dm-profile-intro{border:1px solid var(--lp-border)!important;background:linear-gradient(145deg,rgba(25,21,46,.88),rgba(13,12,27,.92))!important;box-shadow:var(--lp-shadow)!important;border-radius:22px!important}
+.lunar-ai-window{border:1px solid var(--lp-border)!important;box-shadow:0 30px 100px rgba(0,0,0,.55)!important}
+.lunar-ai-sidebar{background:rgba(13,11,29,.98)!important;border-right:1px solid var(--lp-border)!important}
+.lunar-ai-model-pill{background:rgba(168,85,247,.14)!important;color:#d8b4fe!important;border:1px solid rgba(192,132,252,.2)!important}
+:focus-visible{outline:2px solid #c084fc!important;outline-offset:3px}
+@media(max-width:900px){.lunar-home .main{padding:100px 24px 42px!important}.lunar-home .search-container{width:100%!important}#apps-container{margin:24px 4% 50px!important;width:92%!important;padding:16px!important}.apps,.pinned{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:560px){.lunar-home .title{font-size:34px!important}.apps,.pinned{grid-template-columns:1fr!important}.input-c{margin:88px 4% 0!important;width:92%!important;flex-wrap:wrap}.input-c select{width:100%!important}}
