@@ -104,3 +104,11 @@ select:hover {
    justify-content: center;
    gap: 0.5em;
 }
+
+
+/* Keep catalogue thumbnails and labels inside the same card footprint. */
+#apps-container .column{box-sizing:border-box!important;width:145px!important;min-width:145px!important;padding:0!important;overflow:hidden!important;display:block!important;border-radius:16px!important}
+#apps-container .column>a{display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;width:100%!important;min-width:0!important;height:100%!important;position:relative!important;overflow:hidden!important;text-decoration:none!important}
+#apps-container .column>a>img{position:relative!important;inset:auto!important;display:block!important;flex:0 0 145px!important;width:100%!important;max-width:100%!important;height:145px!important;object-fit:cover!important;object-position:center!important;border-radius:0!important}
+#apps-container .column>a>p{display:block!important;box-sizing:border-box!important;position:relative!important;width:100%!important;height:42px!important;min-height:42px!important;margin:0!important;padding:10px 7px 8px!important;overflow:hidden!important;white-space:nowrap!important;text-overflow:ellipsis!important;text-align:center!important;line-height:22px!important;font-size:13px!important}
+#apps-container .column>a>p span{display:inline!important;white-space:nowrap!important}
