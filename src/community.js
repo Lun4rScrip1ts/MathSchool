@@ -187,21 +187,51 @@ function publicUser(user, includeEmail = true) {
 }
 
 function getSessionUser(req) {
+  const now = Date.now();
   const token = req.cookies?.lunar_session;
-  if (!token) return null;
-  const session = state.sessions[token];
+  let session = token ? state.sessions[token] : null;
+
+  // Recover the active login from the browser's remembered-account cookie.
+  // This prevents a missing/stale active cookie from sending a signed-in user
+  // into a repeated login loop after navigating between Lunar pages.
+  if (!session || session.kind !== "active" || now > session.expiresAt) {
+    if (token && session && now > session.expiresAt) delete state.sessions[token];
+    session = null;
+    for (const [name, rememberedToken] of Object.entries(req.cookies || {})) {
+      if (!name.startsWith("lunar_account_")) continue;
+      const userId = name.slice("lunar_account_".length);
+      const remembered = state.sessions[rememberedToken];
+      const rememberedUser = state.users[userId];
+      if (!remembered || remembered.kind !== "remembered" || remembered.userId !== userId ||
+          !rememberedUser || rememberedUser.kickedAt || now > remembered.expiresAt) continue;
+
+      const activeToken = randomBytes(32).toString("hex");
+      session = { userId, expiresAt: remembered.expiresAt, kind: "active", lastSeen: now };
+      state.sessions[activeToken] = session;
+      resyncSessionCookie(req, activeToken, session.expiresAt);
+      break;
+    }
+  }
+
   if (!session) return null;
-  if (Date.now() > session.expiresAt) {
-    delete state.sessions[token];
-    return null;
-  }
   const user = state.users[session.userId] || null;
-  if (user?.kickedAt) {
-    delete state.sessions[token];
+  if (!user || user.kickedAt) {
+    if (token) delete state.sessions[token];
     return null;
   }
-  if (user) session.lastSeen = Date.now();
+  session.lastSeen = now;
   return user;
+}
+
+function resyncSessionCookie(req, token, expiresAt) {
+  const maxAge = Math.max(0, expiresAt - Date.now());
+  req.res?.cookie("lunar_session", token, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: req.secure || req.headers["x-forwarded-proto"] === "https",
+    maxAge,
+    path: "/",
+  });
 }
 
 function getOnlineMemberCount() {
@@ -978,7 +1008,7 @@ router.post("/lunar-console/discord-message", requireUser, async (req, res) => {
 router.get("/auth/me", (req, res) => {
   const user = getSessionUser(req);
   const guest = !user && Boolean(getGuestSession(req));
-  res.set("Cache-Control", "no-store");
+  res.set("Cache-Control", "no-store, no-cache, must-revalidate");
   res.json({ user: user ? publicUser(user, true) : null, guest });
 });
 
