@@ -132,7 +132,7 @@ const escapeAttr = value => escape(value).replace(/"/g, "&quot;");
       else if (action === "edit") openEdit(message);
       else if (action === "delete" && message.userId === currentUser?.id && !message.deletedAt) {
         if (!confirm("Delete this message?")) return;
-        try { await api("/api/chat/messages/" + encodeURIComponent(message.id), {method:"DELETE"}); showToast("Message deleted."); await refresh(); }
+        try { await api("/api/chat/messages/" + encodeURIComponent(message.id), {method:"DELETE"}); messages = messages.filter(item => item.id !== message.id); lastSignature = ""; render(messages); showToast("Message permanently deleted."); await refresh(); }
         catch (error) { showToast(error.message); }
       }
     });
@@ -216,7 +216,7 @@ const escapeAttr = value => escape(value).replace(/"/g, "&quot;");
 
   function render(messagesList) {
     const signature = JSON.stringify(messagesList.map(m => ({
-      id:m.id, message:m.message, editedAt:m.editedAt, replyTo:m.replyTo?.id || "",
+      id:m.id, message:m.message, deletedAt:m.deletedAt || "", createdAt:m.createdAt, roles:m.roles || [], editedAt:m.editedAt, replyTo:m.replyTo?.id || "",
       attachments:m.attachments || [], reactions:m.reactions || [], avatarUrl:m.avatarUrl || "", username:m.username || "", displayName:m.displayName || ""
     })));
     const nearBottom = messagesEl.scrollHeight - messagesEl.scrollTop - messagesEl.clientHeight < 120;
@@ -225,14 +225,9 @@ const escapeAttr = value => escape(value).replace(/"/g, "&quot;");
     lastSignature = signature;
 
     let previousSender = "";
-    let previousTime = 0;
-    messagesEl.innerHTML = messagesList.map(message => {
-      const currentTime = Date.parse(message.createdAt) || 0;
-      const grouped = previousSender === message.userId &&
-        currentTime - previousTime <= 5 * 60 * 1000 &&
-        !message.replyTo;
+    messagesEl.innerHTML = messagesList.filter(message => !message.deletedAt).map(message => {
+      const grouped = previousSender === message.userId && !message.replyTo;
       previousSender = message.userId;
-      previousTime = currentTime;
 
       return `
       <article class="chat-message ${message.deletedAt ? "is-deleted" : ""} ${grouped ? "is-grouped" : ""}" data-message-id="${message.id}" data-own-message="${message.userId === currentUser?.id ? "true" : "false"}">
@@ -862,7 +857,8 @@ function canManageProfileRoles(){
     if (event.shiftKey && messageArticle?.dataset.ownMessage === "true" && !event.target.closest("button, a, input, textarea")) {
       try {
         await api("/api/chat/messages/" + encodeURIComponent(messageArticle.dataset.messageId), {method:"DELETE"});
-        showToast("Message deleted.");
+        messages = messages.filter(item => item.id !== messageArticle.dataset.messageId); lastSignature = ""; render(messages);
+        showToast("Message permanently deleted.");
         await refresh();
       } catch (error) { showToast(error.message); }
       return;
