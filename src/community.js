@@ -286,9 +286,11 @@ function requireUser(req, res, next) {
 function setSession(res, userId) {
   const req = res.req || { hostname: "", headers: {}, secure: false };
   res.clearCookie("lunar_session_logout", sessionCookieOptions(req, 0));
+  res.clearCookie("lunar_session", { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/" });
   const guestToken = req.cookies?.lunar_guest;
   if (guestToken) guestSessions.delete(guestToken);
   res.clearCookie("lunar_guest", { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/" });
+  res.clearCookie("lunar_session", { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/" });
   const token = randomBytes(32).toString("hex");
   const rememberedToken = randomBytes(32).toString("hex");
   const expiresAt = Date.now() + SESSION_DAYS * 24 * 60 * 60 * 1000;
