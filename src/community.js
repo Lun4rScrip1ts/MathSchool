@@ -1008,7 +1008,9 @@ router.post("/lunar-console/discord-message", requireUser, async (req, res) => {
 router.get("/auth/me", (req, res) => {
   const user = getSessionUser(req);
   const guest = !user && Boolean(getGuestSession(req));
-  res.set("Cache-Control", "no-store, no-cache, must-revalidate");
+  res.set("Cache-Control", "private, no-store, no-cache, must-revalidate");
+  res.set("Pragma", "no-cache");
+  res.set("Vary", "Cookie");
   res.json({ user: user ? publicUser(user, true) : null, guest });
 });
 
