@@ -41,6 +41,11 @@
 
   const move = event => {
     if (event.pointerType === "touch") return;
+    if (window.store && store.get("pointer") !== "triangular-pointer") {
+      document.documentElement.classList.remove("lunar-triangular-cursor-active");
+      cursor.classList.remove("is-visible");
+      return;
+    }
     targetX = event.clientX;
     targetY = event.clientY;
     if (!active) {
