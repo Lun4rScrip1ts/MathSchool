@@ -1573,3 +1573,14 @@
   color:#fff!important;
 }
 .kick-action:disabled{opacity:.55!important;cursor:wait!important;}
+
+
+/* User-resizable Friends + DM workspace. The JS handle resizes the entire flex layout. */
+.lunar-friends-page .friends-app{overflow:hidden!important;min-width:640px!important;min-height:440px!important;max-width:calc(100vw - 16px)!important;max-height:calc(100vh - 60px)!important}
+.lunar-friends-page .friends-app>.friends-sidebar{flex-shrink:0!important;min-height:0!important}
+.lunar-friends-page .friends-app>.dm-panel{flex:1 1 0!important;min-width:0!important;min-height:0!important}
+.lunar-friends-page .friends-resize-handle{position:absolute!important;right:2px!important;bottom:2px!important;z-index:10000!important;width:24px!important;height:24px!important;display:grid!important;place-items:center!important;border:1px solid rgba(174,153,255,.32)!important;border-radius:8px 0 8px 0!important;background:rgba(126,103,255,.22)!important;color:#dcd5ff!important;cursor:nwse-resize!important;touch-action:none!important;opacity:.62!important;transition:opacity .16s,background .16s!important}
+.lunar-friends-page .friends-resize-handle:hover,.lunar-friends-page .friends-app.is-resizing .friends-resize-handle{opacity:1!important;background:rgba(126,103,255,.5)!important}
+.lunar-friends-page .friends-resize-handle i{font-size:11px!important;pointer-events:none!important}
+.lunar-friends-page .friends-app.is-resizing{user-select:none!important}
+@media(max-width:760px){.lunar-friends-page .friends-app{min-width:0!important}.lunar-friends-page .friends-resize-handle{display:none!important}}
