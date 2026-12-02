@@ -1496,7 +1496,9 @@ router.delete("/chat/messages/:id", requireUser, async (req, res) => {
   const message = findMessage(req.params.id);
   const index = state.messages.findIndex(item => item.id === req.params.id);
   if (index < 0 || state.messages[index].userId !== req.user.id) return res.status(404).json({ error: "Message not found." });
+  const deletedId = state.messages[index].id;
   state.messages.splice(index, 1);
+  for (const item of state.messages) if (item.replyTo?.id === deletedId) item.replyTo = null;
   await persist();
   res.json({ ok: true, deleted: true });
 });
@@ -2005,7 +2007,9 @@ router.patch("/friends/dms/messages/:id", requireUser, async (req, res) => {
 router.delete("/friends/dms/messages/:id", requireUser, async (req, res) => {
   const index = state.dmMessages.findIndex(item => item.id === req.params.id);
   if (index < 0 || state.dmMessages[index].senderId !== req.user.id) return res.status(404).json({ error: "Message not found." });
+  const deletedId = state.dmMessages[index].id;
   state.dmMessages.splice(index, 1);
+  for (const item of state.dmMessages) if (item.replyTo?.id === deletedId) item.replyTo = null;
   await persist();
   res.json({ ok: true, deleted: true });
 });
