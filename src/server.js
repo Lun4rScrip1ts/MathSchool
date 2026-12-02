@@ -38,7 +38,7 @@ if (vendorMap) {
 const server = http.createServer();
 const app = express();
 app.set("trust proxy", 1);
-const PORT = Number(process.env.PORT) || 3000;
+const PORT = Number(process.env.PORT) || 16723;
 
 wisp.options.allow_loopback_ips = true;
 wisp.options.allow_private_ips = true;
