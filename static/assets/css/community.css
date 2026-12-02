@@ -1699,3 +1699,9 @@ body.profile-image-editor-open{overflow:hidden!important}
   font-size:clamp(20px,3vw,36px);
   opacity:.92;
 }
+
+
+/* Remove the default profile wallpaper wordmark. */
+.profile-default-background::after,
+#profile-background.profile-default-background::after,
+.profile-public-card.profile-default-background::after{content:none!important;display:none!important}
