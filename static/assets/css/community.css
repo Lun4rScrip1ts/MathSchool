@@ -1716,3 +1716,103 @@ body.profile-image-editor-open{overflow:hidden!important}
   visibility:hidden!important;
   opacity:0!important;
 }
+
+
+/* Profile editor header: keep the banner and identity in separate, readable rows. */
+.account-card.profile-card .profile-banner{
+  display:block!important;
+  position:relative!important;
+  width:100%!important;
+  height:clamp(132px,18vw,190px)!important;
+  margin:0 0 22px!important;
+  border-radius:18px!important;
+  overflow:hidden!important;
+  background-color:rgba(255,255,255,.045)!important;
+  background-size:cover!important;
+  background-position:center!important;
+  border:1px solid rgba(190,180,255,.16)!important;
+  box-shadow:inset 0 -36px 70px rgba(4,6,14,.16)!important;
+  box-sizing:border-box!important;
+}
+.account-card.profile-card .profile-heading{
+  display:flex!important;
+  position:relative!important;
+  align-items:center!important;
+  gap:16px!important;
+  min-height:82px!important;
+  margin:0 8px 26px!important;
+  padding:0!important;
+  z-index:2!important;
+}
+.account-card.profile-card .profile-heading>div:last-child{
+  min-width:0!important;
+  padding:4px 0!important;
+}
+.account-card.profile-card .profile-heading h1{
+  margin:3px 0 2px!important;
+  line-height:1.12!important;
+  overflow-wrap:anywhere!important;
+}
+.account-card.profile-card .profile-heading .community-kicker{
+  margin:0!important;
+  line-height:1.35!important;
+}
+.account-card.profile-card .profile-heading p{
+  margin:0!important;
+  line-height:1.4!important;
+}
+.account-card.profile-card .profile-avatar-large{
+  position:relative!important;
+  flex:0 0 84px!important;
+  width:84px!important;
+  height:84px!important;
+  margin:0!important;
+}
+.account-card.profile-card .account-form{
+  position:relative!important;
+  z-index:1!important;
+  gap:18px!important;
+}
+.account-card.profile-card .upload-grid{
+  align-items:stretch!important;
+  gap:12px!important;
+}
+.account-card.profile-card .upload-box{
+  min-height:0!important;
+  padding:15px!important;
+  gap:9px!important;
+}
+.account-card.profile-card .upload-box>span{
+  min-height:20px!important;
+  font-weight:800!important;
+}
+.account-card.profile-card .profile-image-current{
+  max-width:100%!important;
+  overflow:hidden!important;
+}
+.account-card.profile-card .profile-image-current img{
+  display:block!important;
+  max-width:100%!important;
+  max-height:110px!important;
+  object-fit:cover!important;
+  border-radius:9px!important;
+}
+.account-card.profile-card #save-profile-button{
+  width:100%!important;
+  min-height:48px!important;
+}
+@media(max-width:760px){
+  .account-card.profile-card .profile-banner{
+    height:132px!important;
+    margin-bottom:18px!important;
+  }
+  .account-card.profile-card .profile-heading{
+    margin:0 2px 22px!important;
+    gap:12px!important;
+  }
+  .account-card.profile-card .profile-avatar-large{
+    flex-basis:72px!important;
+    width:72px!important;
+    height:72px!important;
+  }
+}
