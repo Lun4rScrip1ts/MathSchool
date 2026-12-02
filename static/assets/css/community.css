@@ -1816,3 +1816,7 @@ body.profile-image-editor-open{overflow:hidden!important}
     height:72px!important;
   }
 }
+
+
+/* Hide the profile editor's redundant YOUR PROFILE kicker. */
+.account-card.profile-card .profile-heading .community-kicker{display:none!important}
