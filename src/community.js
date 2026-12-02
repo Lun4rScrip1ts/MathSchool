@@ -1494,18 +1494,11 @@ router.patch("/chat/messages/:id", requireUser, async (req, res) => {
 
 router.delete("/chat/messages/:id", requireUser, async (req, res) => {
   const message = findMessage(req.params.id);
-  if (!message || message.userId !== req.user.id) return res.status(404).json({ error: "Message not found." });
-  if (!message.deletedAt) {
-    message.deletedAt = new Date().toISOString();
-    message.deletedBy = req.user.id;
-    message.message = "";
-    message.attachments = [];
-    message.replyTo = null;
-    message.reactions = [];
-    message.editedAt = "";
-    await persist();
-  }
-  res.json({ ok: true });
+  const index = state.messages.findIndex(item => item.id === req.params.id);
+  if (index < 0 || state.messages[index].userId !== req.user.id) return res.status(404).json({ error: "Message not found." });
+  state.messages.splice(index, 1);
+  await persist();
+  res.json({ ok: true, deleted: true });
 });
 
 router.patch("/chat/messages/:id/reactions", requireUser, async (req, res) => {
@@ -2010,19 +2003,11 @@ router.patch("/friends/dms/messages/:id", requireUser, async (req, res) => {
 });
 
 router.delete("/friends/dms/messages/:id", requireUser, async (req, res) => {
-  const message = state.dmMessages.find(item => item.id === req.params.id);
-  if (!message || message.senderId !== req.user.id) return res.status(404).json({ error: "Message not found." });
-  if (!message.deletedAt) {
-    message.deletedAt = new Date().toISOString();
-    message.deletedBy = req.user.id;
-    message.message = "";
-    message.attachment = null;
-    message.replyTo = null;
-    message.reactions = [];
-    message.editedAt = "";
-    await persist();
-  }
-  res.json({ ok: true });
+  const index = state.dmMessages.findIndex(item => item.id === req.params.id);
+  if (index < 0 || state.dmMessages[index].senderId !== req.user.id) return res.status(404).json({ error: "Message not found." });
+  state.dmMessages.splice(index, 1);
+  await persist();
+  res.json({ ok: true, deleted: true });
 });
 
 router.patch("/friends/dms/messages/:id/reactions", requireUser, async (req, res) => {
