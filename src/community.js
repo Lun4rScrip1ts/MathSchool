@@ -257,6 +257,11 @@ function getGuestSession(req) {
   return session;
 }
 
+function shouldUseSecureCookie(req) {
+  const forwardedProto = String(req?.headers?.["x-forwarded-proto"] || "").split(",")[0].trim().toLowerCase();
+  return Boolean(req?.secure || forwardedProto === "https");
+}
+
 function setGuestSession(req, res) {
   const previous = req.cookies?.lunar_guest;
   if (previous) guestSessions.delete(previous);
@@ -287,7 +292,7 @@ function setSession(res, userId) {
   const cookieOptions = {
     httpOnly: true,
     sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
+    secure: shouldUseSecureCookie(res.req),
     maxAge: SESSION_DAYS * 24 * 60 * 60 * 1000,
     path: "/",
   };
