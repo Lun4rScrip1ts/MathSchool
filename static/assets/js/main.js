@@ -165,7 +165,7 @@ document.addEventListener("DOMContentLoaded", () => {
       .catch(() => {});
   }
 
-  if (window.location.pathname !== "/account" && window.location.pathname !== "/account.html") {
+  if (window.location.pathname !== "/account" && window.location.pathname !== "/account.html" && window.location.pathname !== "/chat" && window.location.pathname !== "/chat.html") {
     fetch("/api/auth/me", {credentials:"same-origin", cache:"no-store"}).then(response => response.ok ? response.json() : {user:null}).then(data => {
       if (data?.user || document.getElementById("lunar-auth-gate")) return;
       if (data?.guest) {
