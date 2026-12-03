@@ -1,6 +1,6 @@
 (() => {
 const $=id=>document.getElementById(id);
-const api=async(url,opt={})=>{const r=await fetch(url,{credentials:"same-origin",...opt});const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||"Something went wrong.");return d};
+const api=async(url,opt={})=>{const r=await fetch(url,{credentials:"same-origin",...opt});const raw=await r.text();let d={};try{d=raw?JSON.parse(raw):{}}catch{d={error:raw}}if(!r.ok)throw Error(d.error||"Something went wrong.");return d};
 const esc=v=>{const d=document.createElement("div");d.textContent=v??"";return d.innerHTML};
 const userRole=username=>{const name=String(username||"").toLowerCase();return name==="lunar"?"Owner":name==="lunarstudios"?"Co-Owner":""};
 const roleBadge=username=>{const role=userRole(username);return role?'<span class="chat-role-badge '+(role==="Owner"?"owner":"co-owner")+'">'+esc(role)+'</span>':""};
