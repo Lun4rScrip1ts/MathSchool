@@ -215,6 +215,8 @@ const escapeAttr = value => escape(value).replace(/"/g, "&quot;");
   }
 
   function render(messagesList) {
+    // API failures or an older server response must never crash the chat renderer.
+    messagesList = Array.isArray(messagesList) ? messagesList : [];
     const signature = JSON.stringify(messagesList.map(m => ({
       id:m.id, message:m.message, deletedAt:m.deletedAt || "", createdAt:m.createdAt, roles:m.roles || [], editedAt:m.editedAt, replyTo:m.replyTo?.id || "",
       attachments:m.attachments || [], reactions:m.reactions || [], avatarUrl:m.avatarUrl || "", username:m.username || "", displayName:m.displayName || ""
@@ -454,8 +456,13 @@ function canManageProfileRoles(){
         api("/api/auth/me"),
         api("/api/chat/messages?limit=100")
       ]);
-      currentUser = me.user;
-      guestMode = Boolean(me.guest);
+      // Only enter guest mode when the server explicitly confirms a guest session.
+      // A missing/partial auth payload must not make a signed-in member appear logged out.
+      if (!me || (!me.user && me.guest !== true)) {
+        throw new Error("Could not verify your Lunar session. Please refresh in a moment.");
+      }
+      currentUser = me.user || null;
+      guestMode = me.guest === true && !currentUser;
       status.textContent = currentUser ? `Signed in as @${currentUser.username}` : (guestMode ? "Browsing as guest · Read-only" : "Read-only mode");
       accountLabel.textContent = currentUser ? "Profile" : (guestMode ? "Guest" : "Log in");
       note.hidden = Boolean(currentUser);
@@ -463,8 +470,8 @@ function canManageProfileRoles(){
       form.hidden = guestMode;
       input.disabled = !currentUser;
       input.placeholder = currentUser ? (editingId ? "Edit your message..." : "Write a message...") : (guestMode ? "Guest browsing is read-only" : "Log in to send a message");
-      render(chat.messages);
-      if (currentUser) renderStickers(currentUser.stickers || []);
+      render(Array.isArray(chat?.messages) ? chat.messages : []);
+      if (currentUser) renderStickers(Array.isArray(currentUser.stickers) ? currentUser.stickers : []);
     } catch (error) {
       status.textContent = error.message;
     } finally {
