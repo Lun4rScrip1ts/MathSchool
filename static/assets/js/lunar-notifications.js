@@ -71,7 +71,7 @@
     const style = document.createElement("style");
     style.id = "lunar-dm-toast-styles";
     style.textContent = `
-      #lunar-dm-notification-stack{position:fixed;top:18px;right:18px;z-index:2147483000;width:min(370px,calc(100vw - 24px));display:flex;flex-direction:column;gap:10px;pointer-events:none}
+      #lunar-dm-notification-stack{position:fixed!important;top:18px!important;right:18px!important;left:auto!important;bottom:auto!important;z-index:2147483647!important;width:min(370px,calc(100vw - 24px))!important;max-width:calc(100vw - 24px)!important;display:flex!important;flex-direction:column!important;gap:10px!important;pointer-events:none!important;transform:none!important;margin:0!important}
       .lunar-dm-toast{position:relative;display:flex;align-items:flex-start;gap:11px;padding:13px 42px 17px 13px;min-height:82px;border:1px solid rgba(180,165,255,.25);border-radius:14px;background:rgba(20,22,31,.97);box-shadow:0 14px 42px rgba(0,0,0,.38);color:#f5f5fa;cursor:pointer;overflow:hidden;pointer-events:auto;transform:translateX(calc(100% + 30px));opacity:0;animation:lunarDmToastIn .34s cubic-bezier(.2,.8,.2,1) forwards;backdrop-filter:blur(18px)}
       .lunar-dm-toast.is-leaving{animation:lunarDmToastOut .32s ease forwards}
       .lunar-dm-toast-avatar{width:42px;height:42px;flex:0 0 42px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#6655bd;color:white;font-weight:700;font-size:13px}
@@ -89,7 +89,7 @@
       @keyframes lunarDmToastIn{to{transform:translateX(0);opacity:1}}
       @keyframes lunarDmToastOut{to{transform:translateX(calc(100% + 30px));opacity:0}}
       @keyframes lunarDmToastTimer{to{transform:scaleX(0)}}
-      @media(max-width:520px){#lunar-dm-notification-stack{top:10px;right:10px;width:calc(100vw - 20px)}}
+      @media(max-width:520px){#lunar-dm-notification-stack{top:10px!important;right:10px!important;width:calc(100vw - 20px)!important}}
     `;
     document.head.appendChild(style);
   }
@@ -100,8 +100,20 @@
       node.id = "lunar-dm-notification-stack";
       node.setAttribute("aria-live", "polite");
       node.setAttribute("aria-label", "Direct message notifications");
-      document.body.appendChild(node);
     }
+    // Keep the fixed notification layer outside the page body so transforms,
+    // filters, and layout containers on individual pages cannot reposition it.
+    if (node.parentElement !== document.documentElement) {
+      document.documentElement.appendChild(node);
+    }
+    node.style.setProperty("position", "fixed", "important");
+    node.style.setProperty("top", "18px", "important");
+    node.style.setProperty("right", "18px", "important");
+    node.style.setProperty("left", "auto", "important");
+    node.style.setProperty("bottom", "auto", "important");
+    node.style.setProperty("z-index", "2147483647", "important");
+    node.style.setProperty("width", "min(370px, calc(100vw - 24px))", "important");
+    node.style.setProperty("pointer-events", "none", "important");
     return node;
   }
   function dismissToast(card) {
