@@ -104,7 +104,7 @@ async function bootstrap(){
       const fresh=friends.find(f=>f.id===active.id);
       if(fresh)active={...active,...fresh};
     }
-  }catch(e){toast(e.message);location.href="/account"}
+  }catch(e){toast(e.message);if(String(e.message||"").includes("log in"))location.href="/account"}
 }
 function renderFriendStickers(stickers){
   const grid=$("friend-sticker-grid");
@@ -457,11 +457,11 @@ function renderMessages(){
       continue;
     }
     html.push('<article class="dm-message '+(deleted?"is-deleted ":"")+(m.pending?"is-pending ":"")+(grouped?"is-grouped ":"")+'" data-mid="'+m.id+'" data-own-message="'+(own?"true":"false")+'">'+
-      '<button class="dm-avatar dm-profile-trigger" data-profile-user="'+esc(m.sender?.username||"")+'" data-initials="'+esc(initials(m.sender?.displayName||m.sender?.username||"User"))+'" aria-label="View @'+esc(m.sender?.username||"user")+'">'+((m.sender?.avatarUrl || (m.senderId===me?.id?me?.avatarUrl:""))?'<img src="'+esc(m.sender?.avatarUrl || me?.avatarUrl || "")+'" alt="" referrerpolicy="no-referrer" onerror="this.remove()">':esc(initials(m.sender?.displayName||m.sender?.username||"User")))+'</button>'+
+      '<button class="dm-avatar dm-profile-trigger" data-profile-user="'+esc(sender.username||"")+'" data-initials="'+esc(initials(m.sender?.displayName||m.sender?.username||"User"))+'" aria-label="View @'+esc(m.sender?.username||"user")+'">'+((sender.avatarUrl || (m.senderId===me?.id?me?.avatarUrl:""))?'<img src="'+esc(sender.avatarUrl || me?.avatarUrl || "")+'" alt="" referrerpolicy="no-referrer" onerror="this.remove()">':esc(initials(m.sender?.displayName||m.sender?.username||"User")))+'</button>'+
       '<div class="dm-message-content">'+
-      (grouped?"":'<div class="dm-message-meta"><button class="dm-profile-trigger" data-profile-user="'+esc(m.sender.username)+'"><strong>'+esc(m.sender.displayName)+'</strong></button>'+roleBadge(m.sender.username)+'<time>'+new Date(m.createdAt).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})+'</time>'+pending+'</div>')+
+      (grouped?"":'<div class="dm-message-meta"><button class="dm-profile-trigger" data-profile-user="'+esc(sender.username||"")+'"><strong>'+esc(sender.displayName||sender.username||"Unknown")+'</strong></button>'+roleBadge(m.sender.username)+'<time>'+new Date(m.createdAt).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})+'</time>'+pending+'</div>')+
       (m.forwarded?'<div class="dm-edited">Forwarded</div>':"")+
-      (m.replyTo&&!deleted?'<div class="dm-edited">↪ @'+esc(m.replyTo.sender.username)+': '+esc(m.replyTo.message)+'</div>':"")+
+      (m.replyTo&&!deleted?'<div class="dm-edited">↪ @'+esc(m.replyTo.sender?.username||"user")+': '+esc(m.replyTo.message)+'</div>':"")+
       (deleted?'<div class="dm-deleted"><i class="fa-solid fa-ban"></i><span>Message deleted</span></div>':((m.message?'<div class="dm-text">'+esc(m.message)+'</div>':"")+attachment+(m.editedAt?'<span class="dm-edited"> (edited)</span>':"")+'<div class="dm-reactions">'+reactionHtml(m)+'</div>'))+
       '</div><div class="dm-message-actions"><div class="quick-reactions" aria-label="Quick reactions"><button type="button" data-quick-reaction="😀">😀</button><button type="button" data-quick-reaction="❤️">❤️</button><button type="button" data-quick-reaction="😂">😂</button><button type="button" data-quick-reaction="😮">😮</button><button type="button" data-quick-reaction="😢">😢</button><button type="button" data-quick-reaction="👍">👍</button></div><button data-action="copy"><i class="fa-regular fa-copy"></i></button><button data-action="forward"><i class="fa-solid fa-share"></i></button><button data-action="react">☺</button>'+(own&&!deleted&&!m.pending?'<button data-action="delete"><i class="fa-regular fa-trash-can"></i></button><button data-action="edit"><i class="fa-solid fa-pen"></i></button>':"")+'<button data-action="reply"><i class="fa-solid fa-reply"></i></button><button data-action="menu"><i class="fa-solid fa-ellipsis"></i></button></div></article>');
   }
@@ -974,12 +974,12 @@ async function refreshFriendsRealtime(){
     await bootstrap();
     if(active){
       await loadMessages(false);
-      await api("/api/friends/dms/"+encodeURIComponent(active.id)+"/read",{method:"POST"}).catch(()=>{});
+      
     }
   }catch{}
   finally{realtimeBusy=false;}
 }
-setInterval(refreshFriendsRealtime,3000);
+setInterval(refreshFriendsRealtime,6000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshFriendsRealtime();});
 const requestedProfile=new URLSearchParams(location.search).get("user");
 const requestedDm=new URLSearchParams(location.search).get("dm");
