@@ -535,3 +535,17 @@ document.addEventListener("click", event => {
   document.body.classList.add("lunar-page-leaving");
   window.setTimeout(() => { location.href = url.href; }, 170);
 });
+
+
+/* Global custom-cursor bootstrap: runs on both legacy and refreshed Lunar pages. */
+(function loadLunarUserCursorEverywhere(){
+  if (window.__lunarUserCursorLoaderStarted) return;
+  window.__lunarUserCursorLoaderStarted = true;
+  const existing = document.querySelector('script[data-lunar-user-cursor-loader]');
+  if (existing) return;
+  const script = document.createElement("script");
+  script.src = "/assets/js/custom-cursors.js?v=8";
+  script.dataset.lunarUserCursorLoader = "true";
+  script.async = true;
+  document.head.appendChild(script);
+})();
