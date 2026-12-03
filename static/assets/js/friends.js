@@ -457,7 +457,7 @@ function renderMessages(){
       continue;
     }
     html.push('<article class="dm-message '+(deleted?"is-deleted ":"")+(m.pending?"is-pending ":"")+(grouped?"is-grouped ":"")+'" data-mid="'+m.id+'" data-own-message="'+(own?"true":"false")+'">'+
-      '<button class="dm-avatar dm-profile-trigger" data-profile-user="'+esc(m.sender?.username||"")+'" aria-label="View @'+esc(m.sender?.username||"user")+'">'+((m.sender?.avatarUrl || (m.senderId===me?.id?me?.avatarUrl:""))?'<img src="'+esc(m.sender?.avatarUrl || me?.avatarUrl || "")+'" alt="" referrerpolicy="no-referrer" onerror="this.remove();this.parentElement.textContent=\''+esc(initials(m.sender?.displayName||m.sender?.username||"User"))+'\'">':esc(initials(m.sender?.displayName||m.sender?.username||"User")))+'</button>'+
+      '<button class="dm-avatar dm-profile-trigger" data-profile-user="'+esc(m.sender?.username||"")+'" data-initials="'+esc(initials(m.sender?.displayName||m.sender?.username||"User"))+'" aria-label="View @'+esc(m.sender?.username||"user")+'">'+((m.sender?.avatarUrl || (m.senderId===me?.id?me?.avatarUrl:""))?'<img src="'+esc(m.sender?.avatarUrl || me?.avatarUrl || "")+'" alt="" referrerpolicy="no-referrer" onerror="this.remove()">':esc(initials(m.sender?.displayName||m.sender?.username||"User")))+'</button>'+
       '<div class="dm-message-content">'+
       (grouped?"":'<div class="dm-message-meta"><button class="dm-profile-trigger" data-profile-user="'+esc(m.sender.username)+'"><strong>'+esc(m.sender.displayName)+'</strong></button>'+roleBadge(m.sender.username)+'<time>'+new Date(m.createdAt).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})+'</time>'+pending+'</div>')+
       (m.forwarded?'<div class="dm-edited">Forwarded</div>':"")+
