@@ -283,7 +283,7 @@ function requireUser(req, res, next) {
 function setSession(res, userId) {
   const guestToken = res.req?.cookies?.lunar_guest;
   if (guestToken) guestSessions.delete(guestToken);
-  res.clearCookie("lunar_guest", { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/" });
+  res.clearCookie("lunar_guest", { httpOnly: true, sameSite: "lax", secure: shouldUseSecureCookie(res.req), path: "/" });
   const token = randomBytes(32).toString("hex");
   const rememberedToken = randomBytes(32).toString("hex");
   const expiresAt = Date.now() + SESSION_DAYS * 24 * 60 * 60 * 1000;
@@ -1247,7 +1247,7 @@ router.post("/auth/login", async (req, res) => {
 router.post("/auth/logout", async (req, res) => {
   const guestToken = req.cookies?.lunar_guest;
   if (guestToken) guestSessions.delete(guestToken);
-  res.clearCookie("lunar_guest", { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/" });
+  res.clearCookie("lunar_guest", { httpOnly: true, sameSite: "lax", secure: shouldUseSecureCookie(req), path: "/" });
   const token = req.cookies?.lunar_session;
   if (token) delete state.sessions[token];
   res.clearCookie("lunar_session", { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/" });
