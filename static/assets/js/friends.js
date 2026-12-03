@@ -441,6 +441,7 @@ function renderMessages(){
     if(day!==lastDay){html.push('<div class="dm-date-divider">'+esc(day)+'</div>');lastDay=day;}
     const deleted=Boolean(m.deletedAt);
     if(deleted) continue;
+    const sender=m.sender || (m.senderId===me?.id ? me : active) || {};
     const own=m.senderId===me.id;
     const grouped=previousSender===m.senderId && !m.replyTo && !editing;
     previousSender=m.senderId;
@@ -459,7 +460,7 @@ function renderMessages(){
     html.push('<article class="dm-message '+(deleted?"is-deleted ":"")+(m.pending?"is-pending ":"")+(grouped?"is-grouped ":"")+'" data-mid="'+m.id+'" data-own-message="'+(own?"true":"false")+'">'+
       '<button class="dm-avatar dm-profile-trigger" data-profile-user="'+esc(sender.username||"")+'" data-initials="'+esc(initials(m.sender?.displayName||m.sender?.username||"User"))+'" aria-label="View @'+esc(m.sender?.username||"user")+'">'+((sender.avatarUrl || (m.senderId===me?.id?me?.avatarUrl:""))?'<img src="'+esc(sender.avatarUrl || me?.avatarUrl || "")+'" alt="" referrerpolicy="no-referrer" onerror="this.remove()">':esc(initials(m.sender?.displayName||m.sender?.username||"User")))+'</button>'+
       '<div class="dm-message-content">'+
-      (grouped?"":'<div class="dm-message-meta"><button class="dm-profile-trigger" data-profile-user="'+esc(sender.username||"")+'"><strong>'+esc(sender.displayName||sender.username||"Unknown")+'</strong></button>'+roleBadge(m.sender.username)+'<time>'+new Date(m.createdAt).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})+'</time>'+pending+'</div>')+
+      (grouped?"":'<div class="dm-message-meta"><button class="dm-profile-trigger" data-profile-user="'+esc(sender.username||"")+'"><strong>'+esc(sender.displayName||sender.username||"Unknown")+'</strong></button>'+roleBadge(sender.username)+'<time>'+new Date(m.createdAt).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})+'</time>'+pending+'</div>')+
       (m.forwarded?'<div class="dm-edited">Forwarded</div>':"")+
       (m.replyTo&&!deleted?'<div class="dm-edited">↪ @'+esc(m.replyTo.sender?.username||"user")+': '+esc(m.replyTo.message)+'</div>':"")+
       (deleted?'<div class="dm-deleted"><i class="fa-solid fa-ban"></i><span>Message deleted</span></div>':((m.message?'<div class="dm-text">'+esc(m.message)+'</div>':"")+attachment+(m.editedAt?'<span class="dm-edited"> (edited)</span>':"")+'<div class="dm-reactions">'+reactionHtml(m)+'</div>'))+
