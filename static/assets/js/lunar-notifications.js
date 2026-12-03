@@ -240,7 +240,7 @@
     readSeen();
     poll();
     clearInterval(pollTimer);
-    pollTimer = setInterval(poll, 2600);
+    pollTimer = setInterval(poll, 6000);
     const observer = new MutationObserver(() => addNotificationUi());
     observer.observe(document.querySelector(".nav-bar") || document.body, {childList:true,subtree:true});
     setTimeout(() => observer.disconnect(), 10000);
