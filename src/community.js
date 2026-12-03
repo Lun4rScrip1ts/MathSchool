@@ -1858,6 +1858,26 @@ router.get("/friends/bootstrap", requireUser, (req, res) => {
   });
 });
 
+router.get("/friends/dms/notifications", requireUser, (req, res) => {
+  // This feed intentionally ignores dmReadAt so an open conversation still gets a toast.
+  const after = Number(req.query.after);
+  const since = Number.isFinite(after) && after > 0 ? after : Date.now();
+  const blocked = new Set(req.user.blockedUsers || []);
+  const messages = state.dmMessages
+    .filter(message => message.recipientId === req.user.id && !message.deletedAt && !blocked.has(message.senderId) && Date.parse(message.createdAt) > since)
+    .sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt))
+    .slice(0, 50)
+    .map(message => ({
+      id: message.id,
+      threadId: message.threadId,
+      sender: publicFriendUser(findUser(message.senderId)),
+      message: message.message || (message.attachment?.kind === "gif" ? "Sent a GIF" : message.attachment?.kind === "image" ? "Sent an image" : "Sent a sticker"),
+      createdAt: message.createdAt,
+    }))
+    .filter(item => item.sender);
+  res.set("Cache-Control", "no-store");
+  res.json({ messages });
+});
 router.get("/friends/users", requireUser, (req, res) => {
   const q = cleanText(req.query.q, 40).toLowerCase();
   if (q.length < 2) return res.json({ users: [] });
