@@ -347,10 +347,15 @@ document.addEventListener("DOMContentLoaded", () => {
     const selected = store.get("pointer") || "triangular-pointer";
     if (STATIC_CURSORS.includes(selected)) {
       document.body.classList.add("lunar-static-cursor", "lunar-" + selected);
-    } else if (selected === "default") {
-      document.body.classList.add("lunar-default-cursor");
     }
   };
+  // Temporarily disable Lunar's built-in default pointer so the browser's native cursor is used.
+  if (!document.getElementById("lunar-disable-default-cursor-style")) {
+    const nativeCursorStyle = document.createElement("style");
+    nativeCursorStyle.id = "lunar-disable-default-cursor-style";
+    nativeCursorStyle.textContent = "body.lunar-default-cursor,body.lunar-default-cursor *{cursor:auto!important}body.lunar-default-cursor input,body.lunar-default-cursor textarea,body.lunar-default-cursor [contenteditable=true]{cursor:text!important}body.lunar-default-cursor button,body.lunar-default-cursor a,body.lunar-default-cursor select,body.lunar-default-cursor [role=button]{cursor:pointer!important}";
+    document.head.appendChild(nativeCursorStyle);
+  }
   window.applyLunarCursorSelection = applyStaticCursor;
   applyStaticCursor();
   let activePointer = store.get("pointer") || "triangular-pointer";
