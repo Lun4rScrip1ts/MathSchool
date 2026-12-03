@@ -228,11 +228,11 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   if (typeof store.loadAccountSettings === "function") {
-    store.loadAccountSettings().then(() => {
+    window.__lunarAccountSettingsPromise = store.loadAccountSettings().then(() => {
       applyLunarBackground();
       if (typeof window.applyLunarSettings === "function") window.applyLunarSettings();
       if (typeof window.applyLunarCursorSelection === "function") window.applyLunarCursorSelection();
-    }).catch(() => {});
+    }).catch(() => false);
   }
 
   const icon = document.getElementById("tab-favicon");
@@ -549,7 +549,7 @@ document.addEventListener("click", event => {
   const existing = document.querySelector('script[data-lunar-user-cursor-loader]');
   if (existing) return;
   const script = document.createElement("script");
-  script.src = "/assets/js/custom-cursors.js?v=8";
+  script.src = "/assets/js/custom-cursors.js?v=9";
   script.dataset.lunarUserCursorLoader = "true";
   script.async = true;
   document.head.appendChild(script);
