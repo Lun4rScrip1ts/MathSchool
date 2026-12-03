@@ -269,8 +269,8 @@ function setGuestSession(req, res) {
   if (memberToken) delete state.sessions[memberToken];
   const token = randomBytes(32).toString("hex");
   guestSessions.set(token, { kind: "guest", expiresAt: Date.now() + 12 * 60 * 60 * 1000, lastSeen: Date.now() });
-  res.clearCookie("lunar_session", { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/" });
-  res.cookie("lunar_guest", token, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", maxAge: 12 * 60 * 60 * 1000, path: "/" });
+  res.clearCookie("lunar_session", { httpOnly: true, sameSite: "lax", secure: shouldUseSecureCookie(req), path: "/" });
+  res.cookie("lunar_guest", token, { httpOnly: true, sameSite: "lax", secure: shouldUseSecureCookie(req), maxAge: 12 * 60 * 60 * 1000, path: "/" });
 }
 
 function requireUser(req, res, next) {
