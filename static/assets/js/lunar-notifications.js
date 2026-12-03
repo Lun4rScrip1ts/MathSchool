@@ -2,6 +2,8 @@
   const path = () => (location.pathname.replace(/\/$/, "") || "/");
   let me = null;
   let initializedChatRead = false;
+  // Notify only about messages received after this page session starts.
+  let dmNotificationCursor = Date.now();
   let pollTimer = null;
   const seenIds = new Set();
   const NOTIFICATION_MS = 6500;
@@ -188,19 +190,23 @@
       const authData = auth.ok ? await auth.json() : null;
       me = authData?.user || null;
       if (!me) { setFriendUnread(false); setChatUnread(false); return; }
-      const [friendsResponse, chatResponse] = await Promise.all([
+      const [friendsResponse, chatResponse, dmNotificationResponse] = await Promise.all([
         fetch("/api/friends/bootstrap", {credentials:"same-origin",cache:"no-store"}),
-        fetch("/api/chat/messages?limit=1", {credentials:"same-origin",cache:"no-store"})
+        fetch("/api/chat/messages?limit=1", {credentials:"same-origin",cache:"no-store"}),
+        fetch("/api/friends/dms/notifications?after=" + encodeURIComponent(String(dmNotificationCursor)), {credentials:"same-origin",cache:"no-store"})
       ]);
       const friendsData = friendsResponse.ok ? await friendsResponse.json() : null;
       const chatData = chatResponse.ok ? await chatResponse.json() : null;
+      const notificationData = dmNotificationResponse.ok ? await dmNotificationResponse.json() : null;
       setFriendUnread(Number(friendsData?.unreadCount || 0) > 0);
-      const incoming = Array.isArray(friendsData?.unread) ? friendsData.unread : [];
+      const incoming = Array.isArray(notificationData?.messages) ? notificationData.messages : [];
       incoming.forEach(message => {
         const id = String(message.id || "");
         if (!id || seenIds.has(id)) return;
         rememberSeen(id);
         showDmNotification(message);
+        const timestamp = Date.parse(message.createdAt || "");
+        if (Number.isFinite(timestamp)) dmNotificationCursor = Math.max(dmNotificationCursor, timestamp);
       });
       const latest = Array.isArray(chatData?.messages) ? chatData.messages[chatData.messages.length - 1] : null;
       if (latest?.id) {
