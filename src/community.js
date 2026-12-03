@@ -125,13 +125,14 @@ function normalizeFriendshipEntries(entries, requests = []) {
       if (state.users[a] && state.users[b]) normalized.add(friendshipKey(a, b));
     }
   }
-  if (!normalized.size) {
-    for (const request of Array.isArray(requests) ? requests : []) {
-      if (request?.status !== "accepted") continue;
-      const a = request.fromUserId;
-      const b = request.toUserId;
-      if (a && b && a !== b && state.users[a] && state.users[b]) normalized.add(friendshipKey(a, b));
-    }
+  // Always merge accepted requests into the canonical friendship set.
+  // Older database versions may contain a mixture of friendship records and
+  // accepted requests; only backfilling when the set is empty hides valid friends.
+  for (const request of Array.isArray(requests) ? requests : []) {
+    if (request?.status !== "accepted") continue;
+    const a = request.fromUserId;
+    const b = request.toUserId;
+    if (a && b && a !== b && state.users[a] && state.users[b]) normalized.add(friendshipKey(a, b));
   }
   return [...normalized];
 }
@@ -1776,6 +1777,14 @@ router.get("/friends/bootstrap", requireUser, (req, res) => {
       if (id) ids.add(id);
     }
   }
+  // Include accepted requests as a compatibility fallback, even if a
+  // partially populated friendships array exists in an older data file.
+  for (const request of state.friendRequests) {
+    if (request?.status !== "accepted") continue;
+    const otherId = request.fromUserId === me.id ? request.toUserId
+      : request.toUserId === me.id ? request.fromUserId : null;
+    if (otherId && otherId !== me.id && state.users[otherId]) ids.add(otherId);
+  }
   for (const thread of Object.values(state.dmThreads)) {
     if (thread?.userIds?.includes(me.id)) {
       const id = thread.userIds.find(value => value !== me.id);
@@ -1925,7 +1934,10 @@ router.patch("/friends/requests/:id", requireUser, async (req, res) => {
 
   request.status = action === "accept" ? "accepted" : "declined";
   request.respondedAt = new Date().toISOString();
-  if (action === "accept") state.friendships.push(friendshipKey(request.fromUserId, request.toUserId));
+  if (action === "accept") {
+    const key = friendshipKey(request.fromUserId, request.toUserId);
+    if (!state.friendships.includes(key)) state.friendships.push(key);
+  }
   await persist();
   res.json({ ok: true, status: request.status });
 });
