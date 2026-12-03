@@ -1105,7 +1105,7 @@ function canManageProfileRoles(){
 
   setupGlobalGifs();
   refresh();
-  setInterval(refresh, 3000);
+  setInterval(refresh, 6000);
   document.addEventListener("click", event => {
     const menu = document.getElementById("chat-message-menu");
     if (menu && !menu.hidden && !menu.contains(event.target) && !event.target.closest("[data-action=\"menu\"]")) menu.hidden = true;
