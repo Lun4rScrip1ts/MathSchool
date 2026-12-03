@@ -1820,3 +1820,8 @@ body.profile-image-editor-open{overflow:hidden!important}
 
 /* Hide the profile editor's redundant YOUR PROFILE kicker. */
 .account-card.profile-card .profile-heading .community-kicker{display:none!important}
+
+
+/* Keep grouped chat messages aligned with the message body above. */
+.chat-message.is-grouped .chat-avatar{display:block!important;visibility:hidden!important;flex:0 0 42px!important;width:42px!important;min-width:42px!important;height:42px!important;margin:1px 0 0!important;padding:0!important;}
+.chat-message.is-grouped .chat-message-body{margin-left:0!important;}
