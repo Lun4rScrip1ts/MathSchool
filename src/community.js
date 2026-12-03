@@ -1430,6 +1430,49 @@ router.get("/users/:username", (req, res) => {
   res.json({ user: profile });
 });
 
+// Lightweight, temporary Global Chat. Messages intentionally stay in memory only.
+const liveGlobalMessages = [];
+const liveGlobalLastSent = new Map();
+const LIVE_GLOBAL_MAX = 100;
+
+router.get("/chat/live/messages", (req, res) => {
+  const user = getSessionUser(req);
+  res.set("Cache-Control", "no-store, no-cache, must-revalidate");
+  res.json({
+    messages: liveGlobalMessages.slice(-LIVE_GLOBAL_MAX),
+    viewer: user ? {
+      id: user.id,
+      username: user.username,
+      displayName: user.displayName || user.username,
+      avatarUrl: user.avatarUrl || "",
+    } : null,
+  });
+});
+
+router.post("/chat/live/messages", (req, res) => {
+  const text = cleanText(req.body?.message, MAX_MESSAGE_LENGTH);
+  if (!text) return res.status(400).json({ error: "Write a message first." });
+  const now = Date.now();
+  const address = String(req.ip || req.socket?.remoteAddress || "unknown");
+  const lastSent = liveGlobalLastSent.get(address) || 0;
+  if (now - lastSent < 900) return res.status(429).json({ error: "Please wait a moment before sending another message." });
+
+  const user = getSessionUser(req);
+  const message = {
+    id: randomUUID(),
+    userId: user?.id || "",
+    username: user?.username || "guest",
+    displayName: user?.displayName || user?.username || "Guest",
+    avatarUrl: user?.avatarUrl || "",
+    message: text,
+    createdAt: new Date(now).toISOString(),
+  };
+  liveGlobalLastSent.set(address, now);
+  liveGlobalMessages.push(message);
+  if (liveGlobalMessages.length > LIVE_GLOBAL_MAX) liveGlobalMessages.splice(0, liveGlobalMessages.length - LIVE_GLOBAL_MAX);
+  res.status(201).json({ message });
+});
+
 router.get("/chat/messages", (req, res) => {
   const limit = Math.min(Math.max(Number.parseInt(req.query.limit, 10) || 100, 1), 100);
   const messages = state.messages.slice(-limit).map(message => {
