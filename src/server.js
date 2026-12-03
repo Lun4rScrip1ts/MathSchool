@@ -45,7 +45,7 @@ wisp.options.allow_private_ips = true;
 
 const generalLimiter = rateLimit({
   windowMs: 60 * 1000,
-  max: 300,
+  max: 1200,
   standardHeaders: true,
   legacyHeaders: false,
   message: "Too many requests, please try again later.",
