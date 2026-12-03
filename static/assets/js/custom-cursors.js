@@ -41,7 +41,7 @@ async function hydrateCloudPresets(){
   }catch(error){console.warn("[Lunar cursors] Account sync unavailable:",error);}
 }
 function boot(){all().then(items=>{const a=items.find(x=>x.active);if(a)apply(a);}).catch(()=>{});}
-async function init(){const root=document.getElementById("custom-cursor-manager");if(!root||root.dataset.ready)return;root.dataset.ready="1";const $=id=>document.getElementById(id),status=$("cursor-studio-status"),select=$("cursor-preset-select");let draft={pointer:null,hover:null,text:null,hotspotX:0,hotspotY:0};const say=m=>status.textContent=m;const inputs={},labels={};await hydrateCloudPresets();
+async function init(){const root=document.getElementById("custom-cursor-manager");if(!root||root.dataset.ready)return;root.dataset.ready="1";const $=id=>document.getElementById(id),status=$("cursor-studio-status"),select=$("cursor-preset-select");let draft={pointer:null,hover:null,text:null,hotspotX:0,hotspotY:0};const say=m=>status.textContent=m;const inputs={},labels={};
 TYPES.forEach(type=>{inputs[type]=root.querySelector('[data-cursor-file="'+type+'"]');labels[type]=root.querySelector('[data-cursor-file-name="'+type+'"]');inputs[type].addEventListener("change",async()=>{const f=inputs[type].files&&inputs[type].files[0];if(!f)return;try{draft[type]=await read(f);labels[type].textContent=f.name;apply(draft);say(type+" cursor previewed. Save it in a preset to keep it.");}catch(e){say(e.message);inputs[type].value="";}});});
 const refresh=async()=>{const items=await all();select.innerHTML="";if(!items.length){select.add(new Option("No saved presets",""));return;}items.sort((a,b)=>a.name.localeCompare(b.name)).forEach(x=>select.add(new Option(x.name,x.name)));const active=items.find(x=>x.active);if(active)select.value=active.name;};
 $("cursor-hotspot-x").addEventListener("input",e=>{draft.hotspotX=e.target.value;apply(draft);});$("cursor-hotspot-y").addEventListener("input",e=>{draft.hotspotY=e.target.value;apply(draft);});
@@ -51,6 +51,15 @@ $("cursor-preset-delete").addEventListener("click",async()=>{if(!select.value)re
 $("cursor-preset-clear").addEventListener("click",async()=>{draft={pointer:null,hover:null,text:null,hotspotX:0,hotspotY:0};apply(draft);TYPES.forEach(t=>{labels[t].textContent="No custom file selected";inputs[t].value="";});const items=await all();for(const x of items){x.active=false;await put(x);}await persistCloudPresets();say("Custom cursors cleared. Saved presets remain available on your account.");});
 refresh().then(async()=>{const items=await all(),a=items.find(x=>x.active);if(a){draft={pointer:a.pointer||null,hover:a.hover||null,text:a.text||null,hotspotX:a.hotspotX||0,hotspotY:a.hotspotY||0};select.value=a.name;$("cursor-hotspot-x").value=draft.hotspotX;$("cursor-hotspot-y").value=draft.hotspotY;TYPES.forEach(t=>labels[t].textContent=draft[t]?draft[t].name:"No custom file selected");}}).catch(e=>say(e.message));}
 window.LunarCustomCursors={apply:apply,init:init,deactivate:deactivateCustom,applySaved:boot};
-window.addEventListener("pageshow",boot);
-if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>{boot();init();},{once:true});else{boot();init();}
+window.addEventListener("pageshow",()=>{if(window.__lunarCloudCursorReady)boot();});
+async function startCursorSystem(){
+  try{
+    if(window.__lunarAccountSettingsPromise)await window.__lunarAccountSettingsPromise;
+    await hydrateCloudPresets();
+    window.__lunarCloudCursorReady=true;
+  }catch(error){console.warn("[Lunar cursors] Could not load account presets:",error);}
+  boot();
+  init();
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",startCursorSystem,{once:true});else startCursorSystem();
 })();
