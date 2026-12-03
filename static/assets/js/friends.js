@@ -397,11 +397,10 @@ if(mutualRow){
 }
 $("dm-input").placeholder="Message @"+f.username;
 renderFriends();
-await api("/api/friends/dms/"+encodeURIComponent(f.id)+"/read",{method:"POST"}).catch(()=>{});
-await bootstrap();
-  f=friends.find(x=>x.id===f.id)||f;
-  active=f;
-  await loadMessages(true);
+await Promise.all([
+  api("/api/friends/dms/"+encodeURIComponent(f.id)+"/read",{method:"POST"}).catch(()=>{}),
+  loadMessages(true)
+]);
 
 /* Keep the mini-profile actions useful even when this view is opened for a non-friend. */
 const miniFriendButton=$("profile-friend");
@@ -457,8 +456,8 @@ function renderMessages(){
       html.push('<article class="dm-message dm-message-editing" data-mid="'+m.id+'"><div class="dm-message-content dm-inline-edit"><textarea data-inline-edit-input maxlength="500">'+esc(m.message||"")+'</textarea><div class="dm-inline-edit-actions"><button type="button" data-inline-edit="save">Save</button><button type="button" data-inline-edit="cancel">Cancel</button></div></div></article>');
       continue;
     }
-    html.push('<article class="dm-message '+(deleted?"is-deleted ":"")+(grouped?"is-grouped ":"")+'" data-mid="'+m.id+'" data-own-message="'+(own?"true":"false")+'">'+
-      '<button class="dm-avatar dm-profile-trigger" data-profile-user="'+esc(m.sender.username)+'">'+((m.senderId===me?.id && me?.avatarUrl)?'<img src="'+esc(me.avatarUrl)+'" alt="" onerror="this.style.display=\'none\'">':(m.sender.avatarUrl?'<img src="'+esc(m.sender.avatarUrl)+'" alt="" onerror="this.style.display=\'none\'">':esc(initials(m.sender.displayName))))+'</button>'+
+    html.push('<article class="dm-message '+(deleted?"is-deleted ":"")+(m.pending?"is-pending ":"")+(grouped?"is-grouped ":"")+'" data-mid="'+m.id+'" data-own-message="'+(own?"true":"false")+'">'+
+      '<button class="dm-avatar dm-profile-trigger" data-profile-user="'+esc(m.sender?.username||"")+'" aria-label="View @'+esc(m.sender?.username||"user")+'">'+((m.sender?.avatarUrl || (m.senderId===me?.id?me?.avatarUrl:""))?'<img src="'+esc(m.sender?.avatarUrl || me?.avatarUrl || "")+'" alt="" referrerpolicy="no-referrer" onerror="this.remove();this.parentElement.textContent=\''+esc(initials(m.sender?.displayName||m.sender?.username||"User"))+'\'">':esc(initials(m.sender?.displayName||m.sender?.username||"User")))+'</button>'+
       '<div class="dm-message-content">'+
       (grouped?"":'<div class="dm-message-meta"><button class="dm-profile-trigger" data-profile-user="'+esc(m.sender.username)+'"><strong>'+esc(m.sender.displayName)+'</strong></button>'+roleBadge(m.sender.username)+'<time>'+new Date(m.createdAt).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})+'</time>'+pending+'</div>')+
       (m.forwarded?'<div class="dm-edited">Forwarded</div>':"")+
@@ -715,37 +714,54 @@ $("forward-friends").onclick=async e=>{
 $("dm-form").onsubmit=async e=>{
   e.preventDefault();
   if(!active)return;
-  const text=$("dm-input").value.trim();
+  const input=$("dm-input");
+  const text=input.value.trim();
   if(editing){
     if(!text)return;
     try{
       await api("/api/friends/dms/messages/"+editing,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:text})});
       editing=null;
       $("dm-edit-bar").hidden=true;
-      $("dm-input").value="";
+      input.value="";
       await loadMessages();
     }catch(x){toast(x.message)}
     return;
   }
   if(!text&&!gifDraft&&!imageDraft)return;
+  const recipient={...active};
   const attachment=imageDraft || (gifDraft?{kind:"gif",url:gifDraft.url,title:gifDraft.title}:null);
   const replyId=reply?.id||"";
+  const pendingId="pending-"+Date.now()+"-"+Math.random().toString(36).slice(2,7);
+  const optimistic={
+    id:pendingId,threadId:[me.id,recipient.id].sort().join(":"),senderId:me.id,recipientId:recipient.id,
+    sender:{...me},recipient,message:text,attachment:attachment?{...attachment}:null,
+    replyTo:reply?{id:reply.id,sender:reply.sender,message:reply.message}:null,
+    reactions:[],deletedAt:"",createdAt:new Date().toISOString(),editedAt:"",pending:true
+  };
+  messages.push(optimistic);
+  input.value="";
+  gifDraft=null;imageDraft=null;
+  $("gif-preview").hidden=true;
+  $("dm-image-preview").hidden=true;
+  reply=null;$("dm-reply-bar").hidden=true;
+  renderMessages();
+  $("dm-messages").scrollTop=$("dm-messages").scrollHeight;
   try{
-    await api("/api/friends/dms/"+active.id+"/messages",{
-      method:"POST",
-      headers:{"Content-Type":"application/json"},
+    const data=await api("/api/friends/dms/"+encodeURIComponent(recipient.id)+"/messages",{
+      method:"POST",headers:{"Content-Type":"application/json"},
       body:JSON.stringify({message:text,attachment,replyTo:replyId})
     });
-    $("dm-input").value="";
-    gifDraft=null;
-    imageDraft=null;
-    $("gif-preview").hidden=true;
-    $("dm-image-preview").hidden=true;
-    reply=null;
-    $("dm-reply-bar").hidden=true;
-    await loadMessages(true);
-    await bootstrap();
-  }catch(x){toast(x.message)}
+    const index=messages.findIndex(message=>message.id===pendingId);
+    if(index>=0)messages[index]=data.message;
+    else messages.push(data.message);
+    renderMessages();
+    $("dm-messages").scrollTop=$("dm-messages").scrollHeight;
+  }catch(x){
+    messages=messages.filter(message=>message.id!==pendingId);
+    renderMessages();
+    if(text)input.value=text;
+    toast(x.message);
+  }
 };
 
 $("friend-context-menu").onclick=async e=>{
@@ -963,10 +979,19 @@ async function refreshFriendsRealtime(){
   }catch{}
   finally{realtimeBusy=false;}
 }
-setInterval(refreshFriendsRealtime,2500);
+setInterval(refreshFriendsRealtime,3000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshFriendsRealtime();});
 const requestedProfile=new URLSearchParams(location.search).get("user");
-if(requestedProfile){
-  setTimeout(()=>openUserProfile(requestedProfile),300);
-}
+const requestedDm=new URLSearchParams(location.search).get("dm");
+const requestedMessage=new URLSearchParams(location.search).get("message");
+bootstrap().then(()=>{
+  if(requestedDm){
+    const target=friends.find(user=>user.username?.toLowerCase()===requestedDm.toLowerCase()||user.id===requestedDm);
+    if(target)openDm(target).then(()=>{
+      if(!requestedMessage)return;
+      const message=document.querySelector('[data-mid="'+CSS.escape(requestedMessage)+'"]');
+      message?.scrollIntoView({block:"center",behavior:"smooth"});
+    });
+  }else if(requestedProfile)openUserProfile(requestedProfile);
+});
 })();

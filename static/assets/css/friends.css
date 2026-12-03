@@ -1584,3 +1584,21 @@
 .lunar-friends-page .friends-resize-handle i{font-size:11px!important;pointer-events:none!important}
 .lunar-friends-page .friends-app.is-resizing{user-select:none!important}
 @media(max-width:760px){.lunar-friends-page .friends-app{min-width:0!important}.lunar-friends-page .friends-resize-handle{display:none!important}}
+
+/* Direct-message avatar rendering and optimistic send feedback. */
+.lunar-friends-page #dm-messages .dm-message .dm-avatar{
+  position:relative!important;display:grid!important;place-items:center!important;
+  flex:0 0 38px!important;width:38px!important;height:38px!important;
+  min-width:38px!important;min-height:38px!important;max-width:38px!important;max-height:38px!important;
+  padding:0!important;margin:0!important;overflow:hidden!important;border-radius:50%!important;
+  isolation:isolate!important;background:#5865f2!important;color:#fff!important;
+}
+.lunar-friends-page #dm-messages .dm-message .dm-avatar img{
+  position:absolute!important;inset:0!important;display:block!important;visibility:visible!important;opacity:1!important;
+  width:100%!important;height:100%!important;min-width:100%!important;min-height:100%!important;
+  max-width:100%!important;max-height:100%!important;object-fit:cover!important;object-position:center!important;
+  border-radius:50%!important;z-index:2!important;
+}
+.lunar-friends-page #dm-messages .dm-message.is-pending .dm-text{color:#858995!important;transition:color .18s ease!important}
+.lunar-friends-page #dm-messages .dm-message:not(.is-pending) .dm-text{color:#fff!important;transition:color .18s ease!important}
+.lunar-friends-page #dm-messages .dm-message.is-pending .dm-avatar{opacity:.75!important}
