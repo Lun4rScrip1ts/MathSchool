@@ -422,7 +422,7 @@
     initialized = true;
     applyLunarSettings();
     initLunarGlassDropdowns();
-    if (!window.LunarCustomCursors) { const s=document.createElement('script'); s.src='/assets/js/custom-cursors.js?v=5'; document.head.appendChild(s); }
+    if (!window.LunarCustomCursors) { const s=document.createElement('script'); s.src='/assets/js/custom-cursors.js?v=6'; document.head.appendChild(s); }
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init, { once: true });
