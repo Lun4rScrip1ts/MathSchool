@@ -1604,3 +1604,8 @@
 .lunar-friends-page #dm-messages .dm-message.is-pending .dm-avatar{opacity:.75!important}
 
 .lunar-friends-page #dm-messages .dm-message .dm-avatar:not(:has(img))::after{content:attr(data-initials);font-size:11px;font-weight:700;color:#fff}
+
+
+/* Preserve the avatar column for grouped DM messages so text starts in one column. */
+.lunar-friends-page #dm-messages .dm-message.is-grouped .dm-avatar{display:grid!important;visibility:hidden!important;flex:0 0 36px!important;width:36px!important;min-width:36px!important;height:36px!important;min-height:36px!important;}
+.lunar-friends-page #dm-messages .dm-message.is-grouped .dm-message-content{margin-left:0!important;}
