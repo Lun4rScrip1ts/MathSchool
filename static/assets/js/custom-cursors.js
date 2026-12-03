@@ -1,5 +1,7 @@
 (function(){
 "use strict";
+if(window.__lunarCustomCursorsInitialized)return;
+window.__lunarCustomCursorsInitialized=true;
 const DB="lunar-custom-cursors",TABLE="presets",TYPES=["pointer","hover","text"],LIMIT=180*1024;
 let dbPromise;
 function db(){if(dbPromise)return dbPromise;dbPromise=new Promise((resolve,reject)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains(TABLE))r.result.createObjectStore(TABLE,{keyPath:"name"});};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});return dbPromise;}
@@ -19,5 +21,7 @@ $("cursor-preset-load").addEventListener("click",async()=>{if(!select.value)retu
 $("cursor-preset-delete").addEventListener("click",async()=>{if(!select.value)return say("Choose a preset first.");await del(select.value);await refresh();say("Preset deleted.");});
 $("cursor-preset-clear").addEventListener("click",async()=>{draft={pointer:null,hover:null,text:null,hotspotX:0,hotspotY:0};apply(draft);TYPES.forEach(t=>{labels[t].textContent="No custom file selected";inputs[t].value="";});const items=await all();for(const x of items){x.active=false;await put(x);}say("Custom cursors cleared. Saved presets remain available.");});
 refresh().then(async()=>{const items=await all(),a=items.find(x=>x.active);if(a){draft={pointer:a.pointer||null,hover:a.hover||null,text:a.text||null,hotspotX:a.hotspotX||0,hotspotY:a.hotspotY||0};select.value=a.name;$("cursor-hotspot-x").value=draft.hotspotX;$("cursor-hotspot-y").value=draft.hotspotY;TYPES.forEach(t=>labels[t].textContent=draft[t]?draft[t].name:"No custom file selected");}}).catch(e=>say(e.message));}
-window.LunarCustomCursors={apply:apply,init:init,deactivate:deactivateCustom};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>{boot();init();},{once:true});else{boot();init();}
+window.LunarCustomCursors={apply:apply,init:init,deactivate:deactivateCustom,applySaved:boot};
+window.addEventListener("pageshow",boot);
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>{boot();init();},{once:true});else{boot();init();}
 })();
