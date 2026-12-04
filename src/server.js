@@ -148,6 +148,7 @@ const routes = [
   { path: "/settings", file: "settings.html" },
   { path: "/lunar-console", file: "lunar-console.html" },
   { path: "/chat", file: "chat.html" },
+  { path: "/projects", file: "projects.html" },
   { path: "/friends", file: "friends.html" },
   { path: "/account", file: "account.html" },
   { path: "/donate", file: "donate.html" },
