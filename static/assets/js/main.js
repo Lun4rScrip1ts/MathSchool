@@ -168,7 +168,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const lunarCurrentPath = window.location.pathname.replace(/\/+$/, "") || "/";
   const isLunarGlobalChat = lunarCurrentPath === "/chat" || lunarCurrentPath === "/chat.html";
-  if (lunarCurrentPath !== "/account" && lunarCurrentPath !== "/account.html" && !isLunarGlobalChat) {
+  const isLunarProjectsPage = lunarCurrentPath === "/projects" || lunarCurrentPath === "/projects.html";
+  if (lunarCurrentPath !== "/account" && lunarCurrentPath !== "/account.html" && !isLunarGlobalChat && !isLunarProjectsPage) {
     fetch("/api/auth/me", {credentials:"same-origin", cache:"no-store"}).then(response => response.ok ? response.json() : {user:null}).then(data => {
       if (data?.user || document.getElementById("lunar-auth-gate")) return;
       if (data?.guest) {
