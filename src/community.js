@@ -1068,6 +1068,78 @@ router.post("/projects", requireUser, async (req, res) => {
   res.status(201).json({ project: publicProject(project) });
 });
 
+router.patch("/projects/:id", requireUser, async (req, res) => {
+  const project = (Array.isArray(state.projects) ? state.projects : []).find(item => item.id === req.params.id);
+  if (!project) return res.status(404).json({ error: "Project not found." });
+  if (String(project.uploader || "").toLowerCase() !== String(req.user.username || "").toLowerCase()) {
+    return res.status(403).json({ error: "You can only edit projects you uploaded." });
+  }
+
+  const name = cleanText(req.body?.name, 80);
+  const description = cleanText(req.body?.description, 2000);
+  if (!name) return res.status(400).json({ error: "Enter a project name." });
+
+  let replacementFiles = null;
+  if (Object.prototype.hasOwnProperty.call(req.body || {}, "files")) {
+    const uploads = Array.isArray(req.body.files) ? req.body.files.slice(0, 10) : [];
+    if (!uploads.length) return res.status(400).json({ error: "Choose at least one replacement file, or leave the file picker empty to keep the current files." });
+    const saved = [];
+    try {
+      for (const item of uploads) {
+        const originalName = cleanText(item?.name, 180).replace(/[\\/]/g, "_") || "download";
+        const match = typeof item?.data === "string" ? item.data.match(/^data:([\\w.+-]+\\/[\\w.+-]+|application\\/octet-stream);base64,([A-Za-z0-9+/=]+)$/) : null;
+        if (!match) throw new Error("One of the selected files could not be read.");
+        const buffer = Buffer.from(match[2], "base64");
+        if (!buffer.length || buffer.length > MAX_PROJECT_FILE_BYTES) throw new Error("Each project file must be 10 MB or smaller.");
+        const ext = path.extname(originalName).slice(0, 16);
+        const filename = "project-" + randomUUID() + ext;
+        await mkdir(UPLOAD_DIR, { recursive: true });
+        await fs.writeFile(path.join(UPLOAD_DIR, filename), buffer, { mode: 0o644, flag: "wx" });
+        saved.push({ name: originalName, size: buffer.length, url: "/uploads/" + filename, uploadedAt: new Date().toISOString() });
+      }
+      replacementFiles = saved;
+    } catch (error) {
+      for (const file of saved) {
+        try { await fs.unlink(path.join(UPLOAD_DIR, path.basename(file.url))); } catch {}
+      }
+      return res.status(400).json({ error: error.message || "Project file update failed." });
+    }
+  }
+
+  const oldFiles = Array.isArray(project.files) ? project.files : [];
+  project.name = name;
+  project.description = description;
+  if (replacementFiles) project.files = replacementFiles;
+  await persist();
+  if (replacementFiles) {
+    for (const file of oldFiles) {
+      const filename = path.basename(String(file?.url || ""));
+      if (filename.startsWith("project-")) {
+        try { await fs.unlink(path.join(UPLOAD_DIR, filename)); } catch {}
+      }
+    }
+  }
+  res.json({ project: publicProject(project) });
+});
+
+router.delete("/projects/:id", requireUser, async (req, res) => {
+  const index = (Array.isArray(state.projects) ? state.projects : []).findIndex(item => item.id === req.params.id);
+  if (index < 0) return res.status(404).json({ error: "Project not found." });
+  const project = state.projects[index];
+  if (String(project.uploader || "").toLowerCase() !== String(req.user.username || "").toLowerCase()) {
+    return res.status(403).json({ error: "You can only delete projects you uploaded." });
+  }
+  state.projects.splice(index, 1);
+  await persist();
+  for (const file of Array.isArray(project.files) ? project.files : []) {
+    const filename = path.basename(String(file?.url || ""));
+    if (filename.startsWith("project-")) {
+      try { await fs.unlink(path.join(UPLOAD_DIR, filename)); } catch {}
+    }
+  }
+  res.json({ ok: true });
+});
+
 router.get("/auth/me", (req, res) => {
   const user = getSessionUser(req);
   const guest = !user && Boolean(getGuestSession(req));
