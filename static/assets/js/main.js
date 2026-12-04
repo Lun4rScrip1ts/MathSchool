@@ -133,6 +133,7 @@ document.addEventListener("DOMContentLoaded", () => {
       <div class="nav-bar-right">
         <a class="navbar-link" href="/./friends"><i class="fa-solid fa-user-group navbar-icon"></i><span>Friends</span></a>
         <a class="navbar-link" href="/./chat"><i class="fa-solid fa-comments navbar-icon"></i><span>Chat</span></a>
+        <a class="navbar-link" href="/./projects"><i class="fa-solid fa-cube navbar-icon"></i><span>Projects</span></a>
         <a class="navbar-link donate-nav-link" href="/./donate"><i class="fa-solid fa-heart navbar-icon"></i><span>Donate</span></a>
         <a class="navbar-link" href="/./games"><i class="fa-solid fa-gamepad navbar-icon"></i><span>Games</span></a>
         <a class="navbar-link" href="/./soundboard"><i class="fa-solid fa-volume-high navbar-icon"></i><span>Soundboard</span></a>
