@@ -1087,7 +1087,7 @@ router.patch("/projects/:id", requireUser, async (req, res) => {
     try {
       for (const item of uploads) {
         const originalName = cleanText(item?.name, 180).replace(/[\\/]/g, "_") || "download";
-        const match = typeof item?.data === "string" ? item.data.match(/^data:([\\w.+-]+\\/[\\w.+-]+|application\\/octet-stream);base64,([A-Za-z0-9+/=]+)$/) : null;
+        const match = typeof item?.data === "string" ? item.data.match(/^data:([\w.+-]+\/[\w.+-]+|application\/octet-stream);base64,([A-Za-z0-9+/=]+)$/) : null;
         if (!match) throw new Error("One of the selected files could not be read.");
         const buffer = Buffer.from(match[2], "base64");
         if (!buffer.length || buffer.length > MAX_PROJECT_FILE_BYTES) throw new Error("Each project file must be 10 MB or smaller.");
