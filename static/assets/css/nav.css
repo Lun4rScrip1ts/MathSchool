@@ -216,3 +216,15 @@ img {
 @keyframes lunarNotifyPulse{0%,100%{box-shadow:0 0 0 rgba(255,45,65,0)}50%{box-shadow:0 0 24px rgba(255,45,65,.28)}}
 
 .lunar-console-nav[hidden] { display: none !important; }
+
+
+/* Navigation overflow: classic top bar scrolls horizontally instead of clipping links. */
+.nav-bar{min-width:0!important;max-width:calc(100vw - 18px)!important}
+.nav-bar .nav-bar-right{min-width:0!important;max-width:calc(100% - 150px)!important;overflow-x:auto!important;overflow-y:hidden!important;justify-content:flex-start!important;scrollbar-width:thin;overscroll-behavior-x:contain;scrollbar-color:rgba(164,145,255,.55) transparent}
+.nav-bar .nav-bar-right::-webkit-scrollbar{height:5px}
+.nav-bar .nav-bar-right::-webkit-scrollbar-thumb{background:rgba(164,145,255,.45);border-radius:8px}
+.nav-bar .navbar-link{flex:0 0 auto!important}
+/* Redesigned left navigation scrolls vertically as its link list grows. */
+.nav-bar .lunar-sidebar{max-height:calc(100dvh - 28px)!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(164,145,255,.5) transparent}
+.nav-bar .lunar-sidebar::-webkit-scrollbar{width:5px}
+.nav-bar .lunar-sidebar::-webkit-scrollbar-thumb{background:rgba(164,145,255,.4);border-radius:8px}
