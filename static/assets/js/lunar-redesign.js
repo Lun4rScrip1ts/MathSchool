@@ -38,7 +38,7 @@
       ['/','fa-house','Home'],
       ['/friends','fa-user-group','Friends'],
       ['/chat','fa-comments','Chat'],
-      ['/projects','fa-cube','Projects']
+      ['/projects','fa-cube','Projects'],
       ['/apps','fa-table-cells','Apps'],
       ['/games','fa-gamepad','Games'],
       ['/spotify','fa-spotify','Spotify'],
