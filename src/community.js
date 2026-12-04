@@ -46,6 +46,7 @@ let state = {
   aiChats: {},
   sounds: [],
   soundFavorites: {},
+  projects: [],
 };
 let writeQueue = Promise.resolve();
 
@@ -69,6 +70,7 @@ async function loadState() {
         aiChats: parsed.aiChats && typeof parsed.aiChats === "object" ? parsed.aiChats : {},
         sounds: Array.isArray(parsed.sounds) ? parsed.sounds.slice(-2000) : [],
         soundFavorites: parsed.soundFavorites && typeof parsed.soundFavorites === "object" ? parsed.soundFavorites : {},
+        projects: Array.isArray(parsed.projects) ? parsed.projects.slice(0, 500) : [],
       };
       state.friendships = normalizeFriendshipEntries(state.friendships, state.friendRequests);
       for (const user of Object.values(state.users)) {
@@ -1009,6 +1011,61 @@ router.post("/lunar-console/discord-message", requireUser, async (req, res) => {
     console.warn("[Lunar Console] Discord message failed:", error.message);
     res.status(502).json({ error: "Could not reach Discord. Please try again." });
   }
+});
+
+const PROJECT_UPLOADERS = new Set(["lunar", "lunarstudios"]);
+const MAX_PROJECT_FILE_BYTES = 10 * 1024 * 1024;
+function canUploadProjects(user) {
+  return Boolean(user && PROJECT_UPLOADERS.has(String(user.username || "").toLowerCase()));
+}
+function publicProject(project) {
+  return {
+    id: project.id, name: project.name, description: project.description,
+    files: (Array.isArray(project.files) ? project.files : []).map(file => ({
+      name: file.name, size: file.size, url: file.url, uploadedAt: file.uploadedAt
+    })),
+    uploader: project.uploader, createdAt: project.createdAt
+  };
+}
+router.get("/projects", (_req, res) => {
+  res.set("Cache-Control", "no-store");
+  res.json({ projects: (Array.isArray(state.projects) ? state.projects : []).map(publicProject) });
+});
+router.post("/projects", requireUser, async (req, res) => {
+  if (!canUploadProjects(req.user)) return res.status(403).json({ error: "Only @lunar and @lunarstudios can upload projects." });
+  const name = cleanText(req.body?.name, 80);
+  const description = cleanText(req.body?.description, 2000);
+  const uploads = Array.isArray(req.body?.files) ? req.body.files.slice(0, 10) : [];
+  if (!name) return res.status(400).json({ error: "Enter a project name." });
+  if (!uploads.length) return res.status(400).json({ error: "Choose at least one project file." });
+  const files = [];
+  try {
+    for (const item of uploads) {
+      const originalName = cleanText(item?.name, 180).replace(/[\\/]/g, "_") || "download";
+      const match = typeof item?.data === "string" ? item.data.match(/^data:([\w.+-]+\/[\w.+-]+|application\/octet-stream);base64,([A-Za-z0-9+/=]+)$/) : null;
+      if (!match) throw new Error("One of the selected files could not be read.");
+      const buffer = Buffer.from(match[2], "base64");
+      if (!buffer.length || buffer.length > MAX_PROJECT_FILE_BYTES) throw new Error("Each project file must be 10 MB or smaller.");
+      const ext = path.extname(originalName).slice(0, 16);
+      const filename = "project-" + randomUUID() + ext;
+      await mkdir(UPLOAD_DIR, { recursive: true });
+      await fs.writeFile(path.join(UPLOAD_DIR, filename), buffer, { mode: 0o644, flag: "wx" });
+      files.push({ name: originalName, size: buffer.length, url: "/uploads/" + filename, uploadedAt: new Date().toISOString() });
+    }
+  } catch (error) {
+    for (const file of files) {
+      try { await fs.unlink(path.join(UPLOAD_DIR, path.basename(file.url))); } catch {}
+    }
+    return res.status(400).json({ error: error.message || "Project upload failed." });
+  }
+  const project = {
+    id: randomUUID(), name, description, files,
+    uploader: req.user.username, createdAt: new Date().toISOString()
+  };
+  if (!Array.isArray(state.projects)) state.projects = [];
+  state.projects.unshift(project);
+  await persist();
+  res.status(201).json({ project: publicProject(project) });
 });
 
 router.get("/auth/me", (req, res) => {
