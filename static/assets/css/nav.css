@@ -228,3 +228,29 @@ img {
 .nav-bar .lunar-sidebar{max-height:calc(100dvh - 28px)!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(164,145,255,.5) transparent}
 .nav-bar .lunar-sidebar::-webkit-scrollbar{width:5px}
 .nav-bar .lunar-sidebar::-webkit-scrollbar-thumb{background:rgba(164,145,255,.4);border-radius:8px}
+
+
+/* Reliable vertical scrolling for the redesigned sidebar on short screens. */
+.nav-bar .lunar-sidebar{
+  position:absolute!important;
+  inset:0!important;
+  height:100dvh!important;
+  max-height:100dvh!important;
+  min-height:0!important;
+  box-sizing:border-box!important;
+  padding:20px 0 18px!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  overscroll-behavior-y:contain;
+  scrollbar-gutter:stable;
+}
+.nav-bar .lunar-sidebar-brand,
+.nav-bar .lunar-sidebar > .lunar-side-link{
+  flex:0 0 auto!important;
+}
+.nav-bar .lunar-sidebar .lunar-side-spacer{
+  flex:1 0 18px!important;
+  min-height:18px!important;
+}
+.nav-bar .lunar-sidebar::-webkit-scrollbar{width:5px}
+.nav-bar .lunar-sidebar::-webkit-scrollbar-thumb{background:rgba(164,145,255,.5);border-radius:8px}
