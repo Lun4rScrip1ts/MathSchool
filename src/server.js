@@ -15,7 +15,6 @@ import { mountGhGames } from "./games.js";
 import { injectVersionInfo, resolveVersionInfo } from "./version.js";
 import communityRouter from "./community.js";
 import memberCounterRouter from "./member-counter.js";
-import spotifyRouter from "./spotify.js";
 
 console.log(chalk.yellow("🚀 Starting server..."));
 
@@ -77,7 +76,6 @@ app.use("/api", generalLimiter);
 app.use("/api/ai/chats/:id/messages", aiLimiter);
 app.use("/api", memberCounterRouter);
 app.use("/api", communityRouter);
-app.use("/api", spotifyRouter);
 
 // Expose only a non-secret deployment identifier so connected clients can detect a new deploy.
 // Railway provides these variables automatically for its deployments.
@@ -142,7 +140,6 @@ const routes = [
   { path: "/apps", file: "apps.html" },
   { path: "/games", file: "games.html" },
   { path: "/movies", file: "movies.html" },
-  { path: "/spotify", file: "spotify.html" },
   { path: "/soundboard", file: "soundboard.html" },
   { path: "/play.html", file: "games.html" },
   { path: "/settings", file: "settings.html" },
