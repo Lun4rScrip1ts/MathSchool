@@ -124,23 +124,6 @@ window.addEventListener("contextmenu", event => {
 })();
 
 (() => {
-  const loadGlobalSpotifyPlayer = () => {
-    if (document.getElementById("lunar-global-spotify-css")) return;
-    const css = document.createElement("link");
-    css.id = "lunar-global-spotify-css";
-    css.rel = "stylesheet";
-    css.href = "/assets/css/spotify-global-player.css?v=lunar2";
-    document.head.appendChild(css);
-    const script = document.createElement("script");
-    script.src = "/assets/js/spotify-global-player.js?v=lunar2";
-    script.async = true;
-    document.head.appendChild(script);
-  };
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", loadGlobalSpotifyPlayer, { once: true });
-  else loadGlobalSpotifyPlayer();
-})();
-
-(() => {
   if (document.getElementById("lunar-update-checker")) return;
   const script = document.createElement("script");
   script.id = "lunar-update-checker";
