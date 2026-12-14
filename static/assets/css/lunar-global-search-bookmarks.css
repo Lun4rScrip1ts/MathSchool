@@ -385,3 +385,20 @@ body.lunar-frontend-tabs-active>:not(#lunar-global-chrome):not(#lunar-frontend-t
 body.lunar-frontend-tabs-active #lunar-global-chrome{z-index:2147482000!important}
 body.lunar-frontend-tabs-active .lunar-bookmark-modal{z-index:2147483647!important}
 @media(max-width:620px){.lunar-frontend-tabs-host{top:104px!important}.lunar-frontend-tabbar{height:36px!important;min-height:36px!important;padding:3px 7px!important}.lunar-frontend-tab{min-width:86px!important;max-width:150px!important}}
+
+/* Center and enlarge the homepage hero in the space below the fixed chrome. */
+.lunar-home .main{
+  min-height:calc(100dvh - 110px)!important;
+  padding:108px clamp(24px,5vw,78px) 56px!important;
+  justify-content:center!important;
+}
+.lunar-home .title{
+  font-size:clamp(56px,8vw,94px)!important;
+  line-height:1.02!important;
+}
+.lunar-home .lunar-member-status{margin-bottom:10px!important}
+.lunar-home-add-shortcut{margin-top:26px!important}
+@media(max-width:760px){
+  .lunar-home .main{min-height:calc(100dvh - 100px)!important;padding:112px 18px 42px!important}
+  .lunar-home .title{font-size:clamp(44px,10vw,68px)!important}
+}
