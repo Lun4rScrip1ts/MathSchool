@@ -123,6 +123,8 @@
     });
     const bar=list.closest(".lunar-bookmarks-bar");
     if(bar) bar.classList.toggle("is-empty",items.length===0);
+    const addButton=bar && bar.querySelector(".lunar-bookmark-add");
+    if(addButton) addButton.classList.toggle("is-centered",items.length===0);
   }
 
   function closeModal() {
