@@ -47,3 +47,15 @@
 .friends-send button{display:grid!important;place-items:center!important;flex:0 0 42px!important;width:42px!important;height:42px!important}
 .friends-resize-grip{width:38px!important;height:38px!important}
 @media(max-width:760px){.friends-shell{height:calc(100dvh - 16px)!important;max-height:calc(100dvh - 16px)!important}.friends-send{padding:7px 44px 7px 7px!important;min-height:52px!important}.friends-send input{min-height:36px!important}.friends-send button{width:34px!important;height:36px!important;flex-basis:34px!important}}
+
+/* Final layout correction: give the conversation composer a full, stable viewport. */
+html:has(body.friends-rewrite),body.friends-rewrite{width:100%!important;height:100%!important;min-height:100%!important;overflow:hidden!important;margin:0!important}
+body.friends-rewrite .friends-shell{position:fixed!important;inset:5vh 18px auto auto!important;width:min(84vw,1180px)!important;height:90vh!important;max-width:calc(100vw - 76px)!important;max-height:90vh!important;min-width:0!important;min-height:520px!important;display:grid!important;grid-template-columns:minmax(220px,28%) minmax(0,1fr)!important;overflow:hidden!important;contain:layout paint!important}
+body.friends-rewrite .friends-chat{position:relative!important;display:flex!important;flex-direction:column!important;height:100%!important;min-height:0!important;overflow:hidden!important}
+body.friends-rewrite .friends-dm:not([hidden]){display:flex!important;flex:1 1 auto!important;flex-direction:column!important;height:100%!important;min-height:0!important;overflow:hidden!important}
+body.friends-rewrite .friends-messages{display:flex!important;flex:1 1 0!important;min-height:0!important;overflow-x:hidden!important;overflow-y:auto!important}
+body.friends-rewrite .friends-send{display:flex!important;flex:0 0 64px!important;align-items:center!important;position:relative!important;inset:auto!important;width:100%!important;min-height:64px!important;height:64px!important;box-sizing:border-box!important;padding:9px 54px 9px 12px!important;overflow:visible!important}
+body.friends-rewrite .friends-send input{height:44px!important;min-height:44px!important;max-height:44px!important;line-height:24px!important}
+body.friends-rewrite .friends-send button{height:44px!important;min-height:44px!important;align-self:center!important}
+body.friends-rewrite .friends-resize-grip{position:absolute!important;right:0!important;bottom:0!important;z-index:5000!important}
+@media(max-width:760px){body.friends-rewrite .friends-shell{inset:8px 8px 8px 48px!important;width:auto!important;height:auto!important;max-width:none!important;max-height:none!important;min-height:0!important;grid-template-columns:minmax(108px,38%) minmax(0,1fr)!important}body.friends-rewrite .friends-send{flex-basis:54px!important;height:54px!important;min-height:54px!important;padding:6px 42px 6px 6px!important}body.friends-rewrite .friends-send input,body.friends-rewrite .friends-send button{height:40px!important;min-height:40px!important}}
