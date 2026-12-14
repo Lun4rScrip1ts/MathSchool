@@ -1,0 +1,45 @@
+/* Lunar Theme Studio */
+#lunar-theme-studio{width:min(100%,1080px)!important;box-sizing:border-box!important;margin:0 auto 22px!important;padding:26px!important;border:1px solid var(--border)!important;border-radius:22px!important;background:var(--surface-card)!important;color:var(--text)!important;box-shadow:0 18px 52px rgba(0,0,0,.18)!important;overflow:visible!important}
+.lunar-theme-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;margin-bottom:20px}
+.lunar-theme-kicker{color:var(--accent);font-size:9px;font-weight:850;letter-spacing:.18em}
+.lunar-theme-heading h2{margin:5px 0 7px;color:var(--text);font-size:26px;letter-spacing:-.04em}
+.lunar-theme-heading p,.lunar-theme-custom>p{margin:0;color:var(--text-muted);font-size:12px;line-height:1.55}
+.lunar-theme-live-label{display:inline-flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid var(--border);border-radius:999px;color:var(--text-muted);font-size:10px;white-space:nowrap}
+.lunar-theme-live-label i{width:6px;height:6px;border-radius:50%;background:#58d68d;box-shadow:0 0 10px #58d68d}
+.lunar-theme-categories{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}
+.lunar-theme-categories button{height:30px;width:auto;min-width:0;margin:0;padding:0 12px;border:1px solid var(--border);border-radius:999px;background:var(--surface);color:var(--text-muted);font:600 10px Inter,system-ui,sans-serif;cursor:pointer}
+.lunar-theme-categories button.is-active{border-color:var(--accent);background:var(--surface-button);color:var(--text)}
+.lunar-theme-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.lunar-theme-preset{min-width:0;min-height:106px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:8px;margin:0;padding:12px;border:1px solid var(--border);border-radius:14px;background:var(--surface);color:var(--text);text-align:left;cursor:pointer;transition:transform .16s ease,border-color .16s ease,background .16s ease,box-shadow .16s ease}
+.lunar-theme-preset:hover{transform:translateY(-2px);border-color:var(--accent);background:var(--surface-tile)}
+.lunar-theme-preset.is-selected{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 23%,transparent);background:var(--surface-tile)}
+.lunar-theme-preset strong{font-size:11px;font-weight:750}.lunar-theme-preset small{color:var(--text-muted);font-size:9px;line-height:1.4}
+.lunar-theme-swatches{display:flex;gap:4px}.lunar-theme-swatches i{width:19px;height:19px;border:1px solid rgba(127,127,127,.2);border-radius:50%}
+.lunar-theme-lower{display:grid;grid-template-columns:minmax(220px,.8fr) minmax(0,1.2fr);gap:18px;margin-top:24px;padding-top:22px;border-top:1px solid var(--border)}
+.lunar-theme-preview-wrap h3,.lunar-theme-custom h3,.lunar-theme-saved-wrap h3{margin:0 0 10px;color:var(--text);font-size:14px}
+.lunar-theme-preview{min-height:190px;display:grid;place-items:center;padding:15px;border:1px solid var(--border);border-radius:16px;overflow:hidden}
+.lunar-preview-window{width:100%;min-height:150px;padding:13px;border:1px solid rgba(127,127,127,.15);border-radius:12px;box-shadow:0 10px 24px rgba(0,0,0,.12)}
+.lunar-preview-dots{display:flex;gap:5px;margin-bottom:12px}.lunar-preview-dots i{width:6px;height:6px;border-radius:50%;background:var(--text-muted);opacity:.55}
+.lunar-preview-panel{display:grid;grid-template-columns:1fr 42px;gap:9px;align-items:center;padding:12px;border:1px solid;border-radius:10px}
+.lunar-preview-copy{display:flex;flex-direction:column;gap:5px;min-width:0}.lunar-preview-copy strong{font-size:13px}.lunar-preview-copy span{font-size:9px;opacity:.75}
+.lunar-preview-accent{grid-column:2;grid-row:1;width:38px;height:26px;border-radius:8px}.lunar-preview-button{grid-column:1/-1;display:inline-grid;place-items:center;width:82px;height:27px;border-radius:8px;font-size:9px}
+.lunar-theme-color-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:12px}
+.lunar-theme-color{min-width:0;display:flex!important;align-items:center;justify-content:space-between;gap:9px;margin:0!important;padding:8px 9px;border:1px solid var(--border);border-radius:10px;background:var(--surface)!important;color:var(--text-muted)!important;font-size:10px!important}
+.lunar-theme-color input[type=color]{width:29px!important;height:27px!important;flex:0 0 29px;padding:2px!important;border:1px solid var(--border)!important;border-radius:7px!important;background:transparent!important;cursor:pointer}
+.lunar-theme-save-row{display:flex;gap:8px;margin-top:12px}.lunar-theme-name{height:38px!important;min-width:0;flex:1;padding:0 10px!important;border:1px solid var(--border)!important;border-radius:10px!important;background:var(--surface)!important;color:var(--text)!important;font:11px Inter,system-ui,sans-serif!important;text-align:left!important}
+.lunar-theme-save{width:auto!important;min-width:150px;height:38px!important;margin:0!important;padding:0 12px!important;border:0!important;border-radius:10px!important;background:var(--accent)!important;color:var(--accent-text)!important;font:650 10px Inter,system-ui,sans-serif!important;cursor:pointer}
+.lunar-theme-saved-wrap{margin-top:20px;padding-top:18px;border-top:1px solid var(--border)}.lunar-theme-saved{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.lunar-theme-saved-item{display:flex;min-width:0;gap:5px}.lunar-theme-saved-apply,.lunar-theme-saved-delete{display:flex;align-items:center;gap:8px;width:auto!important;min-width:0;height:36px!important;margin:0!important;padding:0 10px!important;border:1px solid var(--border)!important;border-radius:9px!important;background:var(--surface)!important;color:var(--text)!important;font:600 10px Inter,system-ui,sans-serif!important;cursor:pointer}
+.lunar-theme-saved-apply{flex:1;overflow:hidden}.lunar-theme-saved-apply strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lunar-theme-saved-apply i{width:12px;height:12px;flex:0 0 12px;border:1px solid var(--border);border-radius:50%}
+.lunar-theme-saved-delete{justify-content:center;padding:0!important;width:36px!important;flex:0 0 36px}.lunar-theme-saved-delete:hover{color:#ff8290!important}.lunar-theme-empty{margin:0;color:var(--text-muted);font-size:11px}
+@media(max-width:900px){.lunar-theme-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.lunar-theme-lower{grid-template-columns:1fr}.lunar-theme-preview{max-width:420px}}
+@media(max-width:600px){#lunar-theme-studio{padding:18px!important}.lunar-theme-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.lunar-theme-color-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.lunar-theme-saved{grid-template-columns:1fr}.lunar-theme-save-row{flex-direction:column}.lunar-theme-save{width:100%!important}.lunar-theme-heading{flex-direction:column}}
+html[data-lunar-theme-style] body:not(.lunar-spotify-page){background:var(--background)!important;color:var(--text)!important}
+html[data-lunar-theme-style] .nav-bar{background:var(--surface-nav)!important;border-color:var(--border)!important}
+html[data-lunar-theme-style] .settings-card,html[data-lunar-theme-style] .account-card,html[data-lunar-theme-style] .chat-card,html[data-lunar-theme-style] .support-card,html[data-lunar-theme-style] .cash-card{background:var(--surface-card)!important;border-color:var(--border)!important;color:var(--text)!important}
+html[data-lunar-theme-style] .settings-card h3,html[data-lunar-theme-style] .account-card h1,html[data-lunar-theme-style] .account-card h2,html[data-lunar-theme-style] .community-shell h1{color:var(--text)!important}
+html[data-lunar-theme-style] .settings-card p,html[data-lunar-theme-style] .community-shell p{color:var(--text-muted)!important}
+html[data-lunar-theme-style="glass"] .settings-card,html[data-lunar-theme-style="glass"] .account-card,html[data-lunar-theme-style="glass"] .chat-card,html[data-lunar-theme-style="glass"] .support-card{backdrop-filter:blur(18px) saturate(120%)!important;-webkit-backdrop-filter:blur(18px) saturate(120%)!important}
+html[data-lunar-theme-style="neon"] .lunar-global-search-form,html[data-lunar-theme-style="neon"] .lunar-context-menu{box-shadow:0 0 0 1px var(--border),0 0 26px var(--accent)!important}
+html[data-lunar-theme-style="minimal"] .settings-card,html[data-lunar-theme-style="minimal"] .account-card{box-shadow:0 8px 24px rgba(0,0,0,.08)!important}
+#legacy-theme-selector{display:none!important}
