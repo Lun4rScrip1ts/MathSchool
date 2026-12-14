@@ -1633,3 +1633,15 @@
 @media(max-width:760px){
   .lunar-friends-page .friends-app{left:68px!important;right:0!important;width:auto!important;max-width:none!important;transform:none!important;margin-left:0!important}
 }
+
+/* Saved sticker bookmark button must stay compact inside the sticker grid. */
+.lunar-friends-page .sticker-card-wrap .friends-sticker-save{
+  width:27px!important;
+  min-width:27px!important;
+  height:27px!important;
+  min-height:27px!important;
+  max-height:27px!important;
+  padding:0!important;
+  display:grid!important;
+  place-items:center!important;
+}

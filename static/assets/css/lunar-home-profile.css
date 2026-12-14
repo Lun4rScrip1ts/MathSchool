@@ -52,3 +52,14 @@ body.lunar-home .lunar-account-mini:focus-visible { outline:2px solid #b6a7ff!im
 @media(max-width:700px) {
   body.lunar-home .lunar-account-mini { width:44px!important; min-width:44px!important; height:44px!important; min-height:44px!important; flex-basis:44px!important; border-radius:14px!important; }
 }
+
+/* Saved stickers can be bookmarked from global profile cards too. */
+#friends-profile-stickers:empty{display:none!important}
+#friends-profile-stickers .friends-profile-sticker-card{position:relative!important;min-width:0!important;aspect-ratio:1!important;overflow:hidden!important;border:1px solid rgba(255,255,255,.1)!important;border-radius:9px!important;background:#1d2026!important}
+#friends-profile-stickers .friends-profile-sticker-card>img{display:block!important;width:100%!important;height:100%!important;object-fit:contain!important;background:#1d2026!important}
+#friends-profile-stickers .friends-sticker-save{position:absolute!important;top:5px!important;right:5px!important;width:27px!important;min-width:27px!important;height:27px!important;min-height:27px!important;display:grid!important;place-items:center!important;padding:0!important;border:1px solid rgba(255,255,255,.22)!important;border-radius:8px!important;background:rgba(8,10,16,.82)!important;color:#d7d9e2!important;cursor:pointer!important;opacity:0!important;transition:opacity .15s ease,background .15s ease,color .15s ease!important}
+#friends-profile-stickers .friends-profile-sticker-card:hover .friends-sticker-save,
+#friends-profile-stickers .friends-sticker-save:focus-visible,
+#friends-profile-stickers .friends-sticker-save.is-saved{opacity:1!important}
+#friends-profile-stickers .friends-sticker-save.is-saved{background:rgba(255,202,66,.2)!important;border-color:#ffcf4d!important;color:#ffcf4d!important}
+#friends-profile-stickers .friends-sticker-save:disabled{cursor:default!important;opacity:0!important}

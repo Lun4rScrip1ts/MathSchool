@@ -66,7 +66,59 @@
       if (!roleManager) { roleManager = document.createElement("div"); roleManager.id = "friends-profile-role-manager"; document.getElementById("friends-profile-roles").after(roleManager); }
       roleManager.innerHTML = "";
       renderProfileRoleManager(roleManager, u);
-      document.getElementById("friends-profile-stickers").innerHTML = (u.stickers || []).slice(0, 12).map(sticker => '<img src="' + escapeAttr(sticker.url) + '" alt="' + escapeAttr(sticker.name || "Sticker") + '" loading="lazy">').join("");
+      if (!currentUser) {
+        try { const bootstrap = await api("/api/friends/bootstrap"); currentUser = bootstrap.user || null; }
+        catch {}
+      }
+      const stickerGrid = document.getElementById("friends-profile-stickers");
+      const ownedStickers = Array.isArray(currentUser?.stickers) ? currentUser.stickers : [];
+      const viewingSelf = Boolean(currentUser && u.id === currentUser.id);
+      stickerGrid.innerHTML = (u.stickers || []).slice(0, 12).map(sticker => {
+        const stickerUrl = sticker.sourceUrl || sticker.url || "";
+        const sourceId = sticker.sourceId || sticker.id || "";
+        const saved = ownedStickers.find(item => item.sourceUrl === stickerUrl || item.sourceId === sourceId || (item.url === stickerUrl && item.sourceUrl));
+        return '<div class="friends-profile-sticker-card"><img src="' + escapeAttr(stickerUrl) + '" alt="' + escapeAttr(sticker.name || "Sticker") + '" loading="eager" decoding="async"><button type="button" class="friends-sticker-save ' + (saved ? "is-saved" : "") + '" data-sticker-source-id="' + escapeAttr(sourceId) + '" data-sticker-url="' + escapeAttr(stickerUrl) + '" data-sticker-name="' + escapeAttr(sticker.name || "Sticker") + '" data-sticker-emoji="' + escapeAttr(sticker.emoji || "") + '" data-sticker-category="' + escapeAttr(sticker.category || "Custom") + '" data-creator-username="' + escapeAttr(sticker.savedFromUsername || u.username) + '" data-saved-id="' + escapeAttr(saved?.id || "") + '" ' + (viewingSelf ? 'disabled aria-label="Your sticker"' : 'aria-label="' + (saved ? "Remove saved sticker" : "Save sticker") + '" title="' + (saved ? "Remove from collection" : "Save to collection") + '"') + '><i class="fa-solid fa-bookmark"></i></button></div>';
+      }).join("");
+      stickerGrid.onclick = async event => {
+        const button = event.target.closest(".friends-sticker-save");
+        if (!button || button.disabled) return;
+        button.disabled = true;
+        try {
+          if (button.dataset.savedId) {
+            const result = await api("/api/stickers/saved/" + encodeURIComponent(button.dataset.savedId), { method: "DELETE" });
+            currentUser.stickers = result.stickers || [];
+            button.dataset.savedId = "";
+            button.classList.remove("is-saved");
+            button.title = "Save to collection";
+            button.setAttribute("aria-label", "Save sticker");
+            showToast("Sticker removed from your collection.");
+          } else {
+            const result = await api("/api/stickers/save", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                sourceId: button.dataset.stickerSourceId,
+                url: button.dataset.stickerUrl,
+                name: button.dataset.stickerName,
+                emoji: button.dataset.stickerEmoji,
+                category: button.dataset.stickerCategory,
+                creatorUsername: button.dataset.creatorUsername || u.username
+              })
+            });
+            currentUser.stickers = result.stickers || [];
+            const saved = currentUser.stickers.find(item => item.sourceUrl === button.dataset.stickerUrl || item.sourceId === button.dataset.stickerSourceId);
+            button.dataset.savedId = saved?.id || "";
+            button.classList.add("is-saved");
+            button.title = "Remove from collection";
+            button.setAttribute("aria-label", "Remove saved sticker");
+            showToast("Sticker saved to your collection.");
+          }
+        } catch (error) {
+          showToast(error.message);
+        } finally {
+          button.disabled = false;
+        }
+      };
 
       // Use the exact profile images saved in Account Settings.
       const banner = document.getElementById("friends-profile-banner");
