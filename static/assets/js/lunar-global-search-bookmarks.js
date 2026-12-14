@@ -129,8 +129,10 @@
 
   function closeModal() {
     if(!modal) return;
-    modal.hidden=true;
     modal.classList.remove("is-open");
+    modal.setAttribute("aria-hidden","true");
+    modal.hidden=true;
+    modal.style.removeProperty("display");
     document.body.classList.remove("lunar-bookmark-modal-open");
   }
 
@@ -145,8 +147,14 @@
     modal.querySelector("#lunar-bookmark-url").value=safeHref(prefill && prefill.url);
     modal.querySelector("#lunar-bookmark-icon").value=allowedIcons.has(prefill && prefill.icon) ? prefill.icon : "fa-solid fa-link";
     modal.hidden=false;
+    modal.removeAttribute("hidden");
+    modal.setAttribute("aria-hidden","false");
+    modal.style.display="grid";
     document.body.classList.add("lunar-bookmark-modal-open");
-    requestAnimationFrame(()=>{modal.classList.add("is-open"); if(hasPrefill) modal.querySelector("#lunar-bookmark-name").focus();});
+    requestAnimationFrame(()=>{
+      modal.classList.add("is-open");
+      if(hasPrefill) modal.querySelector("#lunar-bookmark-name").focus();
+    });
   }
 
   function buildModal() {
@@ -162,6 +170,7 @@
           '<label>Icon<select id="lunar-bookmark-icon"></select></label>'+
           '<div class="lunar-bookmark-form-actions"><button type="button" class="lunar-bookmark-cancel" data-bookmark-back>Back</button><button type="submit" class="lunar-bookmark-save"><i class="fa-solid fa-bookmark"></i> Save shortcut</button></div>'+
         '</form></section></section>';
+    modal.setAttribute("aria-hidden","true");
     document.body.appendChild(modal);
     presetPanel=modal.querySelector(".lunar-bookmark-presets");
     customPanel=modal.querySelector(".lunar-bookmark-custom");
@@ -192,7 +201,11 @@
 
   function buildChrome() {
     const root=el("div","lunar-global-chrome"); root.id="lunar-global-chrome";
-    const profileActions='<div class="lunar-global-profile-actions"><a class="lunar-global-account lunar-global-account-avatar" href="/account" aria-label="View profile" title="View profile"><span>A</span></a><a class="lunar-global-account lunar-global-account-edit" href="/account" aria-label="Edit profile" title="Edit profile"><i class="fa-solid fa-pen" aria-hidden="true"></i></a></div>';
+    const profileActions='<div class="lunar-global-profile-actions">'+
+      '<button type="button" class="lunar-global-action lunar-global-tabs" title="Open tabs" aria-label="Open tabs"><i class="fa-solid fa-layer-group" aria-hidden="true"></i></button>'+
+      '<button type="button" class="lunar-global-action lunar-global-fullscreen" title="Enter fullscreen" aria-label="Enter fullscreen" aria-pressed="false"><i class="fa-solid fa-expand" aria-hidden="true"></i></button>'+
+      '<a class="lunar-global-account lunar-global-account-avatar" href="/account" aria-label="View profile" title="View profile"><span>A</span></a>'+
+      '<a class="lunar-global-account lunar-global-account-edit" href="/account" aria-label="Edit profile" title="Edit profile"><i class="fa-solid fa-pen" aria-hidden="true"></i></a></div>';
     if(tabsPage) {
       root.classList.add("lunar-global-chrome-tabs");
       root.innerHTML='<nav class="lunar-bookmarks-bar" aria-label="Bookmarks"><div class="lunar-bookmark-list"></div><button type="button" class="lunar-bookmark-add"><i class="fa-solid fa-plus"></i><span>Add shortcut</span></button>'+profileActions+'</nav>';
@@ -206,6 +219,30 @@
     document.body.insertBefore(root,document.body.firstChild);
     list=root.querySelector(".lunar-bookmark-list");
     root.querySelector(".lunar-bookmark-add").addEventListener("click",()=>openModal(null));
+    const tabsButton=root.querySelector(".lunar-global-tabs");
+    tabsButton?.addEventListener("click",()=>{ if(!tabsPage) location.assign("/tabs"); });
+    const fullscreenButton=root.querySelector(".lunar-global-fullscreen");
+    const syncFullscreen=()=>{
+      const active=!!document.fullscreenElement;
+      if(!fullscreenButton) return;
+      const icon=fullscreenButton.querySelector("i");
+      icon?.classList.toggle("fa-expand",!active);
+      icon?.classList.toggle("fa-compress",active);
+      fullscreenButton.title=active?"Exit fullscreen":"Enter fullscreen";
+      fullscreenButton.setAttribute("aria-label",fullscreenButton.title);
+      fullscreenButton.setAttribute("aria-pressed",String(active));
+    };
+    fullscreenButton?.addEventListener("click",async()=>{
+      try {
+        if(document.fullscreenElement) await document.exitFullscreen();
+        else await document.documentElement.requestFullscreen();
+      } catch(error) {
+        toast("Fullscreen is unavailable in this browser.");
+      }
+      syncFullscreen();
+    });
+    document.addEventListener("fullscreenchange",syncFullscreen);
+    syncFullscreen();
     if(!tabsPage) {
       root.querySelector(".lunar-global-search-form").addEventListener("submit",event=>{
         event.preventDefault();

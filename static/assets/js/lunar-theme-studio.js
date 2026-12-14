@@ -120,7 +120,7 @@
     const container=document.querySelector(".settings-container");if(!container||container.querySelector("#lunar-theme-studio"))return;
     section=document.createElement("section");section.id="lunar-theme-studio";section.className="settings-card lunar-theme-studio";
     section.innerHTML=
-      '<div class="lunar-theme-heading"><div><span class="lunar-theme-kicker">LUNAR APPEARANCE</span><h2>Themes</h2><p>Choose a preset or tune the colors to make Lunar feel like yours.</p></div><span class="lunar-theme-live-label"><i></i> Live preview</span></div>'+
+      '<div class="lunar-theme-heading"><div><span class="lunar-theme-kicker">LUNAR APPEARANCE</span><h2>Themes</h2><p>Choose a preset or tune the colors to make Lunar feel like yours.</p></div></div>'+
       '<div class="lunar-theme-categories"></div><div class="lunar-theme-grid"></div>'+
       '<div class="lunar-theme-lower"><div class="lunar-theme-preview-wrap"><h3>Preview</h3><div class="lunar-theme-preview"><div class="lunar-preview-window"><div class="lunar-preview-dots"><i></i><i></i><i></i></div><div class="lunar-preview-panel"><div class="lunar-preview-copy"><strong>Lunar Proxy</strong><span>Search or enter a URL</span></div><div class="lunar-preview-accent"></div><div class="lunar-preview-button">Explore</div></div></div></div></div>'+
       '<div class="lunar-theme-custom"><h3>Custom colors</h3><p>Changes preview immediately. Save them as a reusable theme.</p><div class="lunar-theme-color-grid"></div><div class="lunar-theme-save-row"><input type="text" maxlength="32" class="lunar-theme-name" placeholder="Name your custom theme"><button type="button" class="lunar-theme-save"><i class="fa-solid fa-bookmark"></i> Save custom theme</button></div></div></div>'+
