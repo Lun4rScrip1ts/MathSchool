@@ -1,5 +1,0 @@
-/* nord */
-:root{
-  --background:#242933;--surface:#2e3440;--surface-card:#353c4a;--surface-tile:#3b4252;--surface-raised:#434c5e;--surface-overlay:#394150;--surface-input:#4b566a;--surface-button:#56627a;--surface-button-hover:#66738d;--surface-hover:rgba(236,239,244,.10);--surface-active:rgba(236,239,244,.15);--surface-nav:rgba(236,239,244,.23);--surface-nav-active:#eceff4;
-  --border:#d8dee9;--border-subtle:#8b98ad;--border-strong:#88c0d0;--text:#9fd5e2;--text-muted:#24313b;--text-faint:#8fbc8f;--accent:#ebcb8b;--accent-hover:#bf616a;--accent-text:#4c566a;--success:#353c4a;--warning:#434c5e;--danger:#3b4252;--toggle-on:var(--success);--toggle-off:undefined;--toggle-knob:undefined;--tab:#353c4a;--tab-active:#66738d;--tab-hover:rgba(236,239,244,.10);--tab-border:var(--border);--background-image:var(--background);
-}

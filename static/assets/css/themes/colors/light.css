@@ -1,7 +1,0 @@
-/* Light — high contrast */
-:root{
---background:#f4f7fb;--surface:#ffffff;--surface-card:#ffffff;--surface-tile:#e8edf5;--surface-raised:#ffffff;--surface-overlay:#eef2f7;--surface-input:#f7f9fc;--surface-button:#e3e8f0;--surface-button-hover:#d8e0eb;--surface-hover:#eef2f7;--surface-active:#dce3ed;
---surface-nav:rgba(255,255,255,.86);--surface-nav-active:rgba(91,75,219,.12);--border:rgba(35,48,70,.14);--border-subtle:rgba(35,48,70,.08);--border-strong:rgba(91,75,219,.38);
---text:#182230;--text-muted:#526174;--text-faint:#748196;--accent:#5b4bdb;--accent-hover:#493ac2;--accent-text:#fff;--success:#2f9e62;--warning:#b7791f;--danger:#d64545;--toggle-on:var(--success);--toggle-off:#b8c1cf;--toggle-knob:#fff;
---tab:#fff;--tab-active:#e3e8f0;--tab-hover:#eef2f7;--tab-border:var(--border);--background-image:var(--background);
-}

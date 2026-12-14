@@ -1,5 +1,0 @@
-/* everforest */
-:root{
-  --background:#2d353b;--surface:#343f44;--surface-card:#3d484d;--surface-tile:#475258;--surface-raised:#4f5b58;--surface-overlay:#3b464c;--surface-input:#56635f;--surface-button:#64736d;--surface-button-hover:#74847c;--surface-hover:rgba(211,198,170,.10);--surface-active:rgba(211,198,170,.15);--surface-nav:rgba(211,198,170,.24);--surface-nav-active:#d3c6aa;
-  --border:#a7b3a0;--border-subtle:#75827a;--border-strong:#a7c080;--text:#c3d79b;--text-muted:#2d353b;--text-faint:#a7c080;--accent:#dbbc7f;--accent-hover:#e67e80;--accent-text:#4f5b58;--success:#3d484d;--warning:#56635f;--danger:#475258;--toggle-on:var(--success);--toggle-off:undefined;--toggle-knob:undefined;--tab:#3d484d;--tab-active:#74847c;--tab-hover:rgba(211,198,170,.10);--tab-border:var(--border);--background-image:var(--background);
-}

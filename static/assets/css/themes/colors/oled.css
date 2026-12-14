@@ -1,5 +1,0 @@
-/* oled */
-:root{
-  --background:#000000;--surface:#08090c;--surface-card:#0d0f14;--surface-tile:#14171d;--surface-raised:#181b22;--surface-overlay:#101319;--surface-input:#1d2028;--surface-button:#282c35;--surface-button-hover:#343944;--surface-hover:rgba(255,255,255,.08);--surface-active:rgba(255,255,255,.12);--surface-nav:rgba(255,255,255,.2);--surface-nav-active:#f7f8fb;
-  --border:#a7acb8;--border-subtle:#6f7582;--border-strong:#a78bfa;--text:#c4b5fd;--text-muted:#0b0b0f;--text-faint:#49d17d;--accent:#e4b45c;--accent-hover:#ff6b7a;--accent-text:#30343d;--success:#0d0f14;--warning:#242832;--danger:#1d2028;--toggle-on:var(--success);--toggle-off:undefined;--toggle-knob:undefined;--tab:#0d0f14;--tab-active:#343944;--tab-hover:rgba(255,255,255,.08);--tab-border:var(--border);--background-image:var(--background);
-}

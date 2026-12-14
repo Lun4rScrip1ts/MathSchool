@@ -1,5 +1,0 @@
-/* monokai */
-:root{
-  --background:#272822;--surface:#2e302b;--surface-card:#363831;--surface-tile:#414339;--surface-raised:#494b42;--surface-overlay:#363831;--surface-input:#4b4d44;--surface-button:#5a5c52;--surface-button-hover:#696b60;--surface-hover:rgba(249,248,245,.10);--surface-active:rgba(249,248,245,.15);--surface-nav:rgba(249,248,245,.25);--surface-nav-active:#f8f8f2;
-  --border:#c8c8b8;--border-subtle:#858579;--border-strong:#a6e22e;--text:#c6f36b;--text-muted:#272822;--text-faint:#a6e22e;--accent:#e6db74;--accent-hover:#f92672;--accent-text:#5a5c52;--success:#363831;--warning:#4b4d44;--danger:#414339;--toggle-on:var(--success);--toggle-off:undefined;--toggle-knob:undefined;--tab:#363831;--tab-active:#696b60;--tab-hover:rgba(249,248,245,.10);--tab-border:var(--border);--background-image:var(--background);
-}
