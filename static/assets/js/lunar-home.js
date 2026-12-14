@@ -7,7 +7,6 @@
     if (brand) brand.remove();
     if (logo) logo.setAttribute("aria-label", "Lunar Proxy");
     document.body.classList.add("ls-ready", "lunar-home-new-ui");
-    document.body.classList.remove("lunar-home-old-ui");
     if (title) {
       title.textContent = "Lunar Proxy";
       title.setAttribute("aria-label", "Lunar Proxy");
