@@ -109,9 +109,15 @@ async function bootstrap(){
 function renderFriendStickers(stickers){
   const grid=$("friend-sticker-grid");
   if(!grid)return;
-  grid.innerHTML=(stickers||[]).map(s=>'<button type="button" class="sticker-card" data-friend-send-sticker="'+esc(s.url)+'" data-sticker-name="'+esc(s.name||"Sticker")+'"><img src="'+esc(s.url)+'" alt="'+esc(s.name||"Sticker")+'"><span>'+esc((s.emoji?" "+s.emoji:"")+" "+(s.name||"Sticker"))+'</span></button>').join("");
-  $("friend-sticker-empty").hidden=Boolean(stickers?.length);
-  $("friend-sticker-count").textContent=(stickers?.length||0)+" saved sticker"+(stickers?.length===1?"":"s");
+  const items=Array.isArray(stickers)?stickers:[];
+  grid.innerHTML=items.map(s=>{
+    const removeButton=s.sourceUrl
+      ? '<button type="button" class="friends-sticker-save is-saved" data-remove-saved-sticker="'+esc(s.id||"")+'" title="Remove from collection" aria-label="Remove saved sticker"><i class="fa-solid fa-bookmark"></i></button>'
+      : "";
+    return '<div class="sticker-card-wrap"><button type="button" class="sticker-card" data-friend-send-sticker="'+esc(s.url)+'" data-sticker-name="'+esc(s.name||"Sticker")+'"><img src="'+esc(s.url)+'" alt="'+esc(s.name||"Sticker")+'" loading="eager" decoding="async"><span>'+esc((s.emoji?" "+s.emoji:"")+" "+(s.name||"Sticker"))+'</span></button>'+removeButton+'</div>';
+  }).join("");
+  $("friend-sticker-empty").hidden=Boolean(items.length);
+  $("friend-sticker-count").textContent=items.length+" saved sticker"+(items.length===1?"":"s");
 }
 function openFriendStickerDrawer(anchor){
   renderFriendStickers(me?.stickers||[]);
@@ -193,6 +199,23 @@ $("friend-open-sticker-create")?.addEventListener("click",async()=>{
 $("friend-close-sticker-create")?.addEventListener("click",closeFriendStickerCreator);
 $("friend-cancel-sticker-create")?.addEventListener("click",closeFriendStickerCreator);
 $("friend-sticker-grid")?.addEventListener("click",async e=>{
+  const removeSaved=e.target.closest("[data-remove-saved-sticker]");
+  if(removeSaved){
+    e.preventDefault();
+    e.stopPropagation();
+    if(removeSaved.disabled)return;
+    removeSaved.disabled=true;
+    try{
+      const result=await api("/api/stickers/saved/"+encodeURIComponent(removeSaved.dataset.removeSavedSticker),{method:"DELETE"});
+      me.stickers=result.stickers||[];
+      renderFriendStickers(me.stickers);
+      toast("Sticker removed from your collection.");
+    }catch(error){
+      removeSaved.disabled=false;
+      toast(error.message);
+    }
+    return;
+  }
   const sticker=e.target.closest("[data-friend-send-sticker]");
   if(!sticker||!active)return;
   try{
@@ -304,6 +327,10 @@ async function renderProfileRoleManager(container, user){
 
 async function openUserProfile(username,anchor=null){
 try{
+  if(!me){
+    try{const bootstrapData=await api("/api/friends/bootstrap");me=bootstrapData.user||null;}
+    catch{}
+  }
   const d=await api("/api/users/"+encodeURIComponent(username));
   const u=d.user;
   if(!u)return;
@@ -326,7 +353,7 @@ try{
   stickerGrid.innerHTML=(u.stickers||[]).slice(0,12).map(s=>{
     const saved=ownedStickers.find(item=>item.sourceUrl===s.url||item.sourceId===s.id||item.url===s.url);
     const isOwn=String(u.username||"").toLowerCase()===String(me?.username||"").toLowerCase();
-    return '<div class="friends-profile-sticker-card"><img src="'+esc(s.url)+'" alt="'+esc(s.name||"Sticker")+'" loading="lazy"><button type="button" class="friends-sticker-save '+(saved?'is-saved':'')+'" data-sticker-source-id="'+esc(s.id||"")+'" data-sticker-url="'+esc(s.url)+'" data-sticker-name="'+esc(s.name||"Sticker")+'" data-sticker-emoji="'+esc(s.emoji||"")+'" data-sticker-category="'+esc(s.category||"Custom")+'" data-saved-id="'+esc(saved?.id||"")+'" '+(isOwn?'disabled aria-label="Your sticker"':'aria-label="'+(saved?'Remove saved sticker':'Save sticker')+'" title="'+(saved?'Remove from collection':'Save to collection')+'")+'><i class="fa-solid fa-bookmark"></i></button></div>';
+    return '<div class="friends-profile-sticker-card"><img src="'+esc(s.url)+'" alt="'+esc(s.name||"Sticker")+'" loading="eager" decoding="async"><button type="button" class="friends-sticker-save '+(saved?'is-saved':'')+'" data-sticker-source-id="'+esc(s.id||"")+'" data-sticker-url="'+esc(s.url)+'" data-sticker-name="'+esc(s.name||"Sticker")+'" data-sticker-emoji="'+esc(s.emoji||"")+'" data-sticker-category="'+esc(s.category||"Custom")+'" data-saved-id="'+esc(saved?.id||"")+'" '+(isOwn?'disabled aria-label="Your sticker"':'aria-label="'+(saved?'Remove saved sticker':'Save sticker')+'" title="'+(saved?'Remove from collection':'Save to collection')+'")+'><i class="fa-solid fa-bookmark"></i></button></div>';
   }).join("");
   stickerGrid.onclick=async event=>{
     const button=event.target.closest(".friends-sticker-save");
@@ -469,10 +496,10 @@ function renderMessages(){
     previousSender=m.senderId;
     const attachment=deleted?"":(m.attachment
       ? (m.attachment.kind==="image"
-        ? '<img class="dm-image" src="'+esc(m.attachment.url)+'" alt="'+esc(m.attachment.name||"Image")+'" loading="lazy">'
+        ? '<img class="dm-image" src="'+esc(m.attachment.url)+'" alt="'+esc(m.attachment.name||"Image")+'" loading="eager" decoding="async">'
         : m.attachment.kind==="sticker"
-        ? '<div class="dm-sticker-attachment"><img class="dm-sticker" src="'+esc(m.attachment.url)+'" alt="Sticker" loading="lazy"></div>'
-        : '<img class="dm-gif" src="'+esc(m.attachment.url)+'" alt="GIF" loading="lazy">')
+        ? '<div class="dm-sticker-attachment"><img class="dm-sticker" src="'+esc(m.attachment.url)+'" alt="Sticker" loading="eager" decoding="async"></div>'
+        : '<img class="dm-gif" src="'+esc(m.attachment.url)+'" alt="GIF" loading="eager" decoding="async">')
       : "");
     const pending=m.pending?'<span class="dm-pending">Sending...</span>':"";
     if(editing===m.id && own && !deleted){
@@ -480,7 +507,7 @@ function renderMessages(){
       continue;
     }
     html.push('<article class="dm-message '+(deleted?"is-deleted ":"")+(m.pending?"is-pending ":"")+(grouped?"is-grouped ":"")+'" data-mid="'+m.id+'" data-own-message="'+(own?"true":"false")+'">'+
-      '<button class="dm-avatar dm-profile-trigger" data-profile-user="'+esc(sender.username||"")+'" data-initials="'+esc(initials(m.sender?.displayName||m.sender?.username||"User"))+'" aria-label="View @'+esc(m.sender?.username||"user")+'">'+((sender.avatarUrl || (m.senderId===me?.id?me?.avatarUrl:""))?'<img src="'+esc(sender.avatarUrl || me?.avatarUrl || "")+'" alt="" referrerpolicy="no-referrer" onerror="this.remove()">':esc(initials(m.sender?.displayName||m.sender?.username||"User")))+'</button>'+
+      '<button class="dm-avatar dm-profile-trigger" data-profile-user="'+esc(sender.username||"")+'" data-initials="'+esc(initials(m.sender?.displayName||m.sender?.username||"User"))+'" aria-label="View @'+esc(m.sender?.username||"user")+'">'+((sender.avatarUrl || (m.senderId===me?.id?me?.avatarUrl:""))?'<img src="'+esc(sender.avatarUrl || me?.avatarUrl || "")+'" alt="" loading="eager" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">':esc(initials(m.sender?.displayName||m.sender?.username||"User")))+'</button>'+
       '<div class="dm-message-content">'+
       (grouped?"":'<div class="dm-message-meta"><button class="dm-profile-trigger" data-profile-user="'+esc(sender.username||"")+'"><strong>'+esc(sender.displayName||sender.username||"Unknown")+'</strong></button>'+roleBadge(sender.username)+'<time>'+new Date(m.createdAt).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})+'</time>'+pending+'</div>')+
       (m.forwarded?'<div class="dm-edited">Forwarded</div>':"")+

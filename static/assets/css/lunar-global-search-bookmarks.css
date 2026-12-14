@@ -402,3 +402,10 @@ body.lunar-frontend-tabs-active .lunar-bookmark-modal{z-index:2147483647!importa
   .lunar-home .main{min-height:calc(100dvh - 100px)!important;padding:112px 18px 42px!important}
   .lunar-home .title{font-size:clamp(44px,10vw,68px)!important}
 }
+
+/* Viewport-safe shortcut dialog: the panel scrolls within the viewport. */
+.lunar-bookmark-modal{display:flex!important;align-items:center!important;justify-content:center!important;align-content:center!important;overflow-x:hidden!important;overflow-y:auto!important;padding:16px!important;overscroll-behavior:contain!important}
+.lunar-bookmark-modal[hidden]{display:none!important}
+.lunar-bookmark-modal[aria-hidden="false"]{display:flex!important}
+.lunar-bookmark-dialog{flex:0 1 560px!important;width:min(560px,calc(100vw - 32px))!important;min-width:0!important;min-height:0!important;max-height:calc(100dvh - 32px)!important;height:auto!important;margin:auto!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain!important}
+@media(max-height:620px){.lunar-bookmark-modal{align-items:flex-start!important;padding:10px!important}.lunar-bookmark-dialog{max-height:calc(100dvh - 20px)!important}}

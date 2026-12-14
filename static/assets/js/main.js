@@ -611,14 +611,53 @@ document.addEventListener("click", event => {
       const script=document.createElement("script");
       script.src=src;script.dataset[marker]="true";script.async=true;document.head.appendChild(script);
     };
-    addStyle("lunar-global-search-bookmarks-css","/assets/css/lunar-global-search-bookmarks.css?v=9");
+    addStyle("lunar-global-search-bookmarks-css","/assets/css/lunar-global-search-bookmarks.css?v=10");
     addStyle("lunar-context-menu-css","/assets/css/lunar-context-menu.css?v=1");
     addStyle("lunar-theme-studio-css","/assets/css/lunar-theme-studio.css?v=3");
-    addScript('script[data-lunar-search-bookmarks]',"/assets/js/lunar-global-search-bookmarks.js?v=9","lunarSearchBookmarks");
+    addScript('script[data-lunar-search-bookmarks]',"/assets/js/lunar-global-search-bookmarks.js?v=10","lunarSearchBookmarks");
     addScript('script[data-lunar-theme-studio]',"/assets/js/lunar-theme-studio.js?v=3","lunarThemeStudio");
     // Pages added later still receive the same single New UI sidebar.
     if(location.pathname.replace(/\/+$/,"")!=="/tabs") addScript('script[src*="/assets/js/lunar-redesign.js"]',"/assets/js/lunar-redesign.js?v=figma16","lunarRedesignLoader");
   };
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",load,{once:true});
   else load();
+})();
+
+/* Keep original GIF sources animated across avatars, stickers, profiles and chat. */
+(() => {
+  if (window.__lunarNativeGifPlaybackReady) return;
+  window.__lunarNativeGifPlaybackReady = true;
+  const isGif = value => {
+    const url = String(value || "").trim();
+    return /^data:image\/gif[;,]/i.test(url) ||
+      /\.gif(?:[?#]|$)/i.test(url) ||
+      /[?&](?:format|fm)=gif(?:&|$)/i.test(url);
+  };
+  const prepare = image => {
+    if (!(image instanceof HTMLImageElement)) return;
+    const candidates = [image.getAttribute("src"), image.currentSrc, image.getAttribute("srcset")];
+    if (!candidates.some(isGif)) return;
+    image.loading = "eager";
+    image.decoding = "async";
+    image.dataset.lunarNativeGif = "true";
+  };
+  const scan = root => {
+    if (!root) return;
+    if (root instanceof HTMLImageElement) prepare(root);
+    root.querySelectorAll?.("img").forEach(prepare);
+  };
+  const start = () => {
+    scan(document);
+    const observer = new MutationObserver(records => {
+      records.forEach(record => {
+        if (record.type === "attributes") prepare(record.target);
+        else record.addedNodes.forEach(node => scan(node));
+      });
+    });
+    observer.observe(document.documentElement, {
+      subtree: true, childList: true, attributes: true, attributeFilter: ["src", "srcset"]
+    });
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start, {once:true});
+  else start();
 })();

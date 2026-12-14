@@ -1619,3 +1619,17 @@
 .lunar-friends-page .friends-profile-sticker-card:hover .friends-sticker-save,.lunar-friends-page .friends-sticker-save:focus-visible,.lunar-friends-page .friends-sticker-save.is-saved{opacity:1!important}
 .lunar-friends-page .friends-sticker-save.is-saved{background:rgba(255,202,66,.2)!important;border-color:#ffcf4d!important;color:#ffcf4d!important}
 .lunar-friends-page .friends-sticker-save:disabled{cursor:default!important}
+
+/* Friends layout now fills the content area directly after the navigation. */
+.lunar-friends-page .friends-app{left:100px!important;right:14px!important;width:auto!important;max-width:none!important;margin-left:0!important;transform:none!important}
+.lunar-friends-page .friends-sidebar{min-width:0!important}
+.lunar-friends-page .sticker-card-wrap{position:relative!important;min-width:0!important;overflow:hidden!important;border-radius:8px!important}
+.lunar-friends-page .sticker-card-wrap>.sticker-card{width:100%!important;height:100%!important}
+.lunar-friends-page .sticker-card-wrap .friends-sticker-save{position:absolute!important;top:5px!important;right:5px!important;z-index:10!important;opacity:0!important}
+.lunar-friends-page .sticker-card-wrap:hover .friends-sticker-save,
+.lunar-friends-page .sticker-card-wrap .friends-sticker-save:focus-visible,
+.lunar-friends-page .sticker-card-wrap .friends-sticker-save.is-saved{opacity:1!important}
+.lunar-friends-page .friends-sticker-save.is-saved{background:rgba(255,202,66,.2)!important;border-color:#ffcf4d!important;color:#ffcf4d!important}
+@media(max-width:760px){
+  .lunar-friends-page .friends-app{left:68px!important;right:0!important;width:auto!important;max-width:none!important;transform:none!important;margin-left:0!important}
+}
