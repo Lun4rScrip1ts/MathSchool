@@ -192,14 +192,15 @@
 
   function buildChrome() {
     const root=el("div","lunar-global-chrome"); root.id="lunar-global-chrome";
+    const profileActions='<div class="lunar-global-profile-actions"><a class="lunar-global-account lunar-global-account-avatar" href="/account" aria-label="View profile" title="View profile"><span>A</span></a><a class="lunar-global-account lunar-global-account-edit" href="/account" aria-label="Edit profile" title="Edit profile"><i class="fa-solid fa-pen" aria-hidden="true"></i></a></div>';
     if(tabsPage) {
       root.classList.add("lunar-global-chrome-tabs");
-      root.innerHTML='<nav class="lunar-bookmarks-bar" aria-label="Bookmarks"><div class="lunar-bookmark-list"></div><button type="button" class="lunar-bookmark-add"><i class="fa-solid fa-plus"></i><span>Add shortcut</span></button></nav>';
+      root.innerHTML='<nav class="lunar-bookmarks-bar" aria-label="Bookmarks"><div class="lunar-bookmark-list"></div><button type="button" class="lunar-bookmark-add"><i class="fa-solid fa-plus"></i><span>Add shortcut</span></button>'+profileActions+'</nav>';
     } else {
       root.innerHTML=
         '<header class="lunar-global-searchbar"><a class="lunar-global-mark" href="/" aria-label="Lunar Proxy home">L <span>|</span> P</a>'+
         '<form class="lunar-global-search-form" role="search"><i class="fa-solid fa-magnifying-glass lunar-global-search-icon"></i><input class="lunar-global-search-input" type="search" placeholder="Search or enter a URL" autocomplete="off" spellcheck="false" aria-label="Search or enter a URL"><button class="lunar-global-search-submit" type="submit">Search</button></form>'+
-        '<div class="lunar-global-profile-actions"><a class="lunar-global-account lunar-global-account-avatar" href="/account" aria-label="View profile" title="View profile"><span>A</span></a><a class="lunar-global-account lunar-global-account-edit" href="/account" aria-label="Edit profile" title="Edit profile"><i class="fa-solid fa-pen" aria-hidden="true"></i></a></div></header>'+
+        profileActions+'</header>'+
         '<nav class="lunar-bookmarks-bar" aria-label="Bookmarks"><div class="lunar-bookmark-list"></div><button type="button" class="lunar-bookmark-add"><i class="fa-solid fa-plus"></i><span>Add shortcut</span></button></nav>';
     }
     document.body.insertBefore(root,document.body.firstChild);
@@ -213,17 +214,17 @@
         if(typeof window.navigate==="function") Promise.resolve(window.navigate(query,"/tabs")).catch(()=>handoff(query));
         else handoff(query);
       });
-      fetch("/api/auth/me",{credentials:"same-origin",cache:"no-store"}).then(r=>r.ok?r.json():null).then(data=>{
-        if(!data || !data.user) return;
-        const account=root.querySelector(".lunar-global-account-avatar");
-        const displayName=String(data.user.displayName||data.user.username||"Account");
-        if(data.user.avatarUrl){const img=document.createElement("img");img.src=data.user.avatarUrl;img.alt="";account.replaceChildren(img);}
-        else account.querySelector("span").textContent=displayName.slice(0,1).toUpperCase();
-        account.href="/profile/"+encodeURIComponent(String(data.user.username||""));
-        account.title=displayName;
-        root.querySelector(".lunar-global-account-edit").title="Edit profile for "+displayName;
-      }).catch(()=>{});
     }
+    fetch("/api/auth/me",{credentials:"same-origin",cache:"no-store"}).then(r=>r.ok?r.json():null).then(data=>{
+      if(!data || !data.user) return;
+      const account=root.querySelector(".lunar-global-account-avatar");
+      const displayName=String(data.user.displayName||data.user.username||"Account");
+      if(data.user.avatarUrl){const img=document.createElement("img");img.src=data.user.avatarUrl;img.alt="";account.replaceChildren(img);}
+      else account.querySelector("span").textContent=displayName.slice(0,1).toUpperCase();
+      account.href="/profile/"+encodeURIComponent(String(data.user.username||""));
+      account.title=displayName;
+      root.querySelector(".lunar-global-account-edit").title="Edit profile for "+displayName;
+    }).catch(()=>{});
   }
 
   async function init() {
