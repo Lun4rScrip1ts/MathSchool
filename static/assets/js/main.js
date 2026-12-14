@@ -640,20 +640,27 @@ document.addEventListener("click", event => {
 })();
 
 
-/* Shared global Lunar search + bookmarks layer. */
+/* Shared Lunar chrome, themes, and the single supported New UI. */
 (() => {
   const load = () => {
-    if (document.querySelector('script[data-lunar-search-bookmarks]')) return;
-    const css = document.createElement("link");
-    css.rel = "stylesheet";
-    css.href = "/assets/css/lunar-global-search-bookmarks.css?v=2";
-    document.head.appendChild(css);
-    const script = document.createElement("script");
-    script.src = "/assets/js/lunar-global-search-bookmarks.js?v=2";
-    script.dataset.lunarSearchBookmarks = "true";
-    script.async = true;
-    document.head.appendChild(script);
+    const addStyle = (id, href) => {
+      if (document.getElementById(id)) return;
+      const link=document.createElement("link");
+      link.id=id;link.rel="stylesheet";link.href=href;document.head.appendChild(link);
+    };
+    const addScript = (selector, src, marker) => {
+      if (document.querySelector(selector)) return;
+      const script=document.createElement("script");
+      script.src=src;script.dataset[marker]="true";script.async=true;document.head.appendChild(script);
+    };
+    addStyle("lunar-global-search-bookmarks-css","/assets/css/lunar-global-search-bookmarks.css?v=3");
+    addStyle("lunar-context-menu-css","/assets/css/lunar-context-menu.css?v=1");
+    addStyle("lunar-theme-studio-css","/assets/css/lunar-theme-studio.css?v=1");
+    addScript('script[data-lunar-search-bookmarks]',"/assets/js/lunar-global-search-bookmarks.js?v=3","lunarSearchBookmarks");
+    addScript('script[data-lunar-theme-studio]',"/assets/js/lunar-theme-studio.js?v=1","lunarThemeStudio");
+    // Pages added later still receive the same single New UI sidebar.
+    addScript('script[src*="/assets/js/lunar-redesign.js"]',"/assets/js/lunar-redesign.js?v=figma15","lunarRedesignLoader");
   };
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", load, { once: true });
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",load,{once:true});
   else load();
 })();
