@@ -1,0 +1,5 @@
+/* tokyo-night */
+:root{
+  --background:#161821;--surface:#1b1d2a;--surface-card:#202331;--surface-tile:#24283b;--surface-raised:#2d334d;--surface-overlay:#24283b;--surface-input:#343b5b;--surface-button:#414a70;--surface-button-hover:#53618d;--surface-hover:rgba(192,202,245,.10);--surface-active:rgba(192,202,245,.15);--surface-nav:rgba(192,202,245,.24);--surface-nav-active:#d7dcf7;
+  --border:#aeb7d8;--border-subtle:#68729a;--border-strong:#7aa2f7;--text:#9ab8ff;--text-muted:#161821;--text-faint:#9ece6a;--accent:#e0af68;--accent-hover:#f7768e;--accent-text:#3b4261;--success:#202331;--warning:#2d334d;--danger:#343b5b;--toggle-on:var(--success);--toggle-off:undefined;--toggle-knob:undefined;--tab:#202331;--tab-active:#53618d;--tab-hover:rgba(192,202,245,.10);--tab-border:var(--border);--background-image:var(--background);
+}

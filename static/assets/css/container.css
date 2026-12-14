@@ -1,0 +1,114 @@
+.column {
+   width: 145px;
+   position: relative;
+   transition:
+      transform 0.25s var(--ease-spring),
+      box-shadow 0.25s ease;
+   cursor: pointer;
+   background: var(--surface-tile);
+   border-radius: var(--radius-md);
+   padding-left: 10px;
+   padding-right: 10px;
+   padding-top: 5px;
+   margin: 0;
+}
+
+.column img {
+   position: absolute;
+   width: 145px;
+   height: 145px;
+   border-radius: var(--radius-md);
+}
+
+.column p {
+   width: 145px;
+   height: 19px;
+   font-style: normal;
+   font-weight: 800;
+   font-size: 18px;
+   line-height: 19px;
+   text-align: center;
+   color: var(--text);
+   text-shadow: 0px 0px 30px rgba(0, 0, 0, 0.5);
+   padding-top: 136px;
+   padding-bottom: 12px;
+}
+
+.column:hover {
+   transform: translateY(-8px) scale(1.04);
+   box-shadow: 0 14px 28px rgba(0, 0, 0, 0.35);
+}
+
+.column:hover .label {
+   transform: translateX(-50%) scale(1.3);
+}
+
+.apps {
+   display: flex;
+   flex-wrap: wrap;
+   justify-content: center;
+   gap: 2.3em;
+   flex-direction: row;
+   margin-top: 30px;
+}
+
+.pinned {
+   margin-top: 20px;
+   display: flex;
+   flex-wrap: wrap;
+   justify-content: center;
+   gap: 2.3em;
+}
+
+input {
+   padding: 20px;
+   width: 550px;
+   border-radius: var(--radius-md);
+   background: var(--surface-input);
+   text-align: center;
+   font-size: 20px;
+   border: 1px solid var(--border);
+   outline: none;
+   color: var(--text);
+   transition: var(--transition);
+}
+
+input:hover,
+input:focus {
+   background: var(--surface-hover);
+   border-color: var(--border-strong);
+}
+
+select {
+   padding: 20px;
+   border-radius: var(--radius-md);
+   background: var(--surface-input);
+   color: var(--text);
+   font-size: 20px;
+   border: 1px solid var(--border);
+   outline: none;
+   cursor: pointer;
+   transition: var(--transition);
+}
+
+select:hover {
+   background: var(--surface-button-hover);
+   border-color: var(--border-strong);
+}
+
+.input-c {
+   position: relative;
+   margin-top: 150px;
+   display: flex;
+   flex-wrap: wrap;
+   justify-content: center;
+   gap: 0.5em;
+}
+
+
+/* Keep catalogue thumbnails and labels inside the same card footprint. */
+#apps-container .column{box-sizing:border-box!important;width:145px!important;min-width:145px!important;padding:0!important;overflow:hidden!important;display:block!important;border-radius:16px!important}
+#apps-container .column>a{display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;width:100%!important;min-width:0!important;height:100%!important;position:relative!important;overflow:hidden!important;text-decoration:none!important}
+#apps-container .column>a>img{position:relative!important;inset:auto!important;display:block!important;flex:0 0 145px!important;width:100%!important;max-width:100%!important;height:145px!important;object-fit:cover!important;object-position:center!important;border-radius:0!important}
+#apps-container .column>a>p{display:block!important;box-sizing:border-box!important;position:relative!important;width:100%!important;height:42px!important;min-height:42px!important;margin:0!important;padding:10px 7px 8px!important;overflow:hidden!important;white-space:nowrap!important;text-overflow:ellipsis!important;text-align:center!important;line-height:22px!important;font-size:13px!important}
+#apps-container .column>a>p span{display:inline!important;white-space:nowrap!important}

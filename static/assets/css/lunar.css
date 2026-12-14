@@ -1,0 +1,693 @@
+:root{
+  --lunar-bg:#07090d;
+  --lunar-panel:rgba(15,18,25,.78);
+  --lunar-panel-solid:#11151d;
+  --lunar-border:rgba(255,255,255,.09);
+  --lunar-border-hover:rgba(255,255,255,.18);
+  --lunar-text:#f6f7fb;
+  --lunar-muted:#9aa2b2;
+  --lunar-accent:#ffffff;
+  --lunar-radius:18px;
+}
+html,body{min-height:100%;background-color:var(--lunar-bg)!important;color:var(--lunar-text)!important}
+body{
+  background-color:var(--lunar-bg)!important;
+  background-image:var(--background-image)!important;
+  background-position:center!important;
+  background-repeat:no-repeat!important;
+  background-size:cover!important;
+  background-attachment:fixed!important;
+}
+body:not(#no)::after{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:1;
+  background:
+    radial-gradient(800px 500px at 15% 10%,rgba(91,124,255,.08),transparent 65%),
+    radial-gradient(700px 500px at 88% 75%,rgba(67,211,180,.06),transparent 68%);
+}
+body:not(#no):before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:1;
+  background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.018) 1px,transparent 1px);
+  background-size:48px 48px;mask-image:linear-gradient(to bottom,black,transparent 75%);
+}
+.nav-bar{
+  background:rgba(10,13,18,.72)!important;
+  border:1px solid var(--lunar-border)!important;
+  border-radius:16px!important;
+  box-shadow:0 18px 55px rgba(0,0,0,.28)!important;
+  backdrop-filter:blur(22px)!important;-webkit-backdrop-filter:blur(22px)!important;
+}
+.nav-bar .icon{font-size:28px!important;letter-spacing:-.04em!important}
+.nav-bar .navbar-link{font-size:16px!important;letter-spacing:.02em!important}
+.main{z-index:2!important}
+.lunar-home{min-height:100vh}
+.lunar-brand{
+  display:flex;align-items:center;gap:10px;margin-bottom:18px;
+  color:var(--lunar-muted);font-size:11px;font-weight:800;letter-spacing:.22em;
+}
+.lunar-brand span{width:8px;height:8px;border-radius:50%;background:#fff;box-shadow:0 0 18px rgba(255,255,255,.75)}
+.lunar-home .title,
+.lunar-home .title:hover{
+  margin:0 0 12px!important;font-size:clamp(48px,8vw,108px)!important;
+  line-height:.95!important;letter-spacing:-.07em!important;text-transform:none!important;
+  text-shadow:none!important;
+}
+.lunar-home .title:hover{transform:none!important}
+.lunar-home #splash{margin:0 0 28px!important;color:var(--lunar-muted)!important;font-size:15px}
+.lunar-home .search-container{width:min(760px,92vw)!important}
+.lunar-home .truncate{
+  width:100%!important;height:58px!important;box-sizing:border-box;
+  padding:0 22px!important;text-align:left!important;font-size:16px!important;
+  border:1px solid var(--lunar-border)!important;border-radius:17px!important;
+  background:rgba(255,255,255,.055)!important;box-shadow:0 20px 60px rgba(0,0,0,.28)!important;
+  backdrop-filter:blur(16px)!important;-webkit-backdrop-filter:blur(16px)!important;
+}
+.lunar-home .truncate:focus{border-color:var(--lunar-border-hover)!important;box-shadow:0 0 0 4px rgba(255,255,255,.035),0 24px 70px rgba(0,0,0,.35)!important}
+.lunar-quick{display:flex;gap:10px;margin-top:18px}
+.lunar-quick a{
+  display:flex;align-items:center;gap:8px;padding:10px 14px;color:var(--lunar-muted);
+  text-decoration:none;border:1px solid var(--lunar-border);border-radius:12px;
+  background:rgba(255,255,255,.035);transition:.2s ease;
+}
+.lunar-quick a:hover{color:#fff;background:rgba(255,255,255,.075);border-color:var(--lunar-border-hover);transform:translateY(-2px)}
+.settings-container,#apps-container{position:relative;z-index:2}
+.settings-container{padding-top:150px!important}
+.settings-card{
+  background:linear-gradient(145deg,rgba(20,24,32,.88),rgba(11,14,20,.78))!important;
+  border:1px solid var(--lunar-border)!important;border-radius:20px!important;
+  box-shadow:0 18px 55px rgba(0,0,0,.25)!important;backdrop-filter:blur(16px)!important;
+}
+.settings-card:hover{border-color:var(--lunar-border-hover)!important;box-shadow:0 22px 65px rgba(0,0,0,.32)!important}
+.settings-card h3{letter-spacing:-.025em}
+.settings-card p{line-height:1.55}
+.settings-card input,.settings-card select,.key-form{
+  background:rgba(255,255,255,.045)!important;border-color:var(--lunar-border)!important;
+}
+.settings-card input:focus,.settings-card select:focus{border-color:var(--lunar-border-hover)!important}
+.interface-settings-card{overflow:hidden}
+.interface-settings-card .interface-range{display:block;width:100%;height:5px;padding:0;margin:8px 0;accent-color:#fff;cursor:pointer}
+.interface-range-value{display:block;color:var(--lunar-muted);font-size:12px;margin-bottom:8px}
+body.interface-glass .settings-card{backdrop-filter:blur(var(--interface-glass-blur,16px))!important;-webkit-backdrop-filter:blur(var(--interface-glass-blur,16px))!important;background:rgba(18,22,29,var(--interface-glass-alpha,.72))!important}
+body.reduce-interface-motion *,body.reduce-interface-motion *:before,body.reduce-interface-motion *:after{animation:none!important;transition:none!important}
+#apps-container{max-width:1200px!important;margin:0 auto!important;padding:145px 22px 40px!important}
+.column{background:linear-gradient(145deg,rgba(255,255,255,.065),rgba(255,255,255,.025))!important;border:1px solid var(--lunar-border)!important;border-radius:18px!important;box-shadow:0 14px 40px rgba(0,0,0,.24)!important}
+.column:hover{border-color:var(--lunar-border-hover)!important;box-shadow:0 22px 55px rgba(0,0,0,.34)!important}
+.input-c{position:relative;z-index:2!important;margin-top:145px!important}
+.input-c input,.input-c select{background:rgba(255,255,255,.045)!important;border-color:var(--lunar-border)!important}
+body#no{background:var(--lunar-bg)!important}
+.browser{background:rgba(9,12,17,.92)!important;border-bottom:1px solid var(--lunar-border)!important;backdrop-filter:blur(20px)!important}
+.browser-bar{background:rgba(9,12,17,.9)!important;border-bottom:1px solid var(--lunar-border)!important;backdrop-filter:blur(18px)!important}
+.browser-post .bar{background:rgba(255,255,255,.045)!important;border:1px solid var(--lunar-border)!important;border-radius:12px!important}
+#tab-list li{background:rgba(255,255,255,.035)!important;border:1px solid transparent!important;border-radius:10px!important}
+#tab-list li.active{background:rgba(255,255,255,.09)!important;border-color:var(--lunar-border-hover)!important}
+@media(max-width:768px){
+ .nav-bar{margin:9px!important;padding:0 14px!important}
+ .lunar-home .title{font-size:15vw!important}
+ .lunar-home .search-container{width:92vw!important}
+ .lunar-quick{flex-wrap:wrap;justify-content:center}
+ .settings-container{padding:120px 12px 35px!important}
+ #apps-container{padding:120px 12px 30px!important}
+ .input-c{margin-top:120px!important}
+}
+
+/* Lunar home layout fix: keep the hero inside the viewport instead of using the legacy absolute layout. */
+body.lunar-home{display:block!important;min-height:100vh!important;overflow-x:hidden!important}
+.lunar-home .main{position:relative!important;top:auto!important;left:auto!important;width:100%!important;min-height:100vh!important;box-sizing:border-box!important;padding:150px 20px 60px!important;display:flex!important;justify-content:flex-start!important}
+.lunar-home .lunar-brand{margin-top:4vh!important}
+.lunar-home .title{margin-top:0!important;margin-bottom:12px!important}
+.lunar-home #splash{margin-top:0!important}
+.lunar-home .nav-bar{z-index:1000!important}
+.nav-bar .lunar-nav-logo{display:flex!important;align-items:center!important;height:100%!important;color:#fff!important;text-decoration:none!important;font-size:24px!important;font-weight:900!important;letter-spacing:.14em!important;white-space:nowrap!important}
+.nav-bar .lunar-nav-logo::before{content:"";width:8px;height:8px;margin-right:9px;border-radius:50%;background:#fff;box-shadow:0 0 18px rgba(255,255,255,.75)}
+.nav-bar .nav-bar-right{display:flex!important;align-items:center!important;gap:4px!important}
+.nav-bar .navbar-link{display:inline-flex!important;align-items:center!important;gap:7px!important;white-space:nowrap!important}
+.nav-bar .navbar-link span{display:inline!important}
+@media(max-width:900px){
+  .nav-bar .navbar-link span{display:none!important}
+  .nav-bar .nav-bar-right{gap:8px!important}
+  .nav-bar .navbar-link{margin-left:2px!important;font-size:18px!important}
+}
+@media(max-width:768px){
+  .lunar-home .main{padding:125px 14px 45px!important}
+  .lunar-home .lunar-brand{margin-top:3vh!important}
+}
+
+body#no{background:#080b10!important;background-image:none!important;color:var(--text)!important}
+body#no::before,body#no::after{display:none!important;content:none!important}
+body#no .frame-container{background:#fff!important}
+body#no .frame-container iframe{background:#fff!important;color-scheme:light}
+body#no .browser-bar,body#no .browser{background:rgba(9,12,17,.96)!important}
+
+/* Lunar interaction + effect controls */
+:root{
+  --interface-glass-alpha:.54;
+  --interface-glass-blur:19px;
+
+  --interface-motion-scale:1;
+  --interface-effects-opacity:1;
+}
+body.interface-glass .nav-bar,
+body.interface-glass .settings-card,
+body.interface-glass .column,
+body.interface-glass .input-c input,
+body.interface-glass .input-c select,
+body.interface-glass .donate-hero,
+body.interface-glass .donate-panel,
+body.interface-glass .support-card,
+body.interface-glass .cash-card,
+body.interface-glass .donate-bottom,
+body.interface-glass .browser,
+body.interface-glass .browser-bar,
+body.interface-glass .browser-post .bar{
+  background:rgba(18,22,29,var(--interface-glass-alpha))!important;
+  -webkit-backdrop-filter:blur(var(--interface-glass-blur)) saturate(135%)!important;
+  backdrop-filter:blur(var(--interface-glass-blur)) saturate(135%)!important;
+}
+body.interface-glass .settings-card,
+body.interface-glass .column,
+body.interface-glass .donate-hero,
+body.interface-glass .support-card,
+body.interface-glass .cash-card{
+  box-shadow:0 24px 70px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.045)!important;
+}
+body.reduce-interface-effects .lunar-bg-effect{opacity:.42}
+body.disable-interface-effects .lunar-bg-effect{display:none!important}
+body.reduce-interface-motion *,
+body.reduce-interface-motion *::before,
+body.reduce-interface-motion *::after{
+  animation-duration:calc(var(--interface-motion-scale) * 1s)!important;
+}
+body.reduce-interface-motion .column:hover,
+body.reduce-interface-motion .support-card:hover,
+body.reduce-interface-motion .donate-action:hover{transform:none!important}
+.lunar-bg-effect{
+  position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
+  opacity:var(--interface-effects-opacity);
+  transition:opacity .25s ease;
+}
+.lunar-bg-aurora{
+  background:
+    radial-gradient(50% 55% at 15% 25%,rgba(92,120,255,.20),transparent 70%),
+    radial-gradient(45% 55% at 80% 30%,rgba(71,211,186,.14),transparent 72%),
+    radial-gradient(50% 60% at 55% 90%,rgba(170,100,255,.11),transparent 75%);
+  filter:blur(20px);
+  animation:lunarAurora 18s ease-in-out infinite alternate;
+}
+.lunar-bg-grid{
+  background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);
+  background-size:64px 64px;
+  mask-image:linear-gradient(to bottom,transparent 0%,black 18%,black 78%,transparent 100%);
+  animation:lunarGrid 24s linear infinite;
+}
+.lunar-bg-bubbles{
+  background:
+    radial-gradient(circle at 12% 24%,rgba(255,255,255,.09) 0 2px,transparent 3px),
+    radial-gradient(circle at 38% 72%,rgba(255,255,255,.07) 0 4px,transparent 5px),
+    radial-gradient(circle at 72% 34%,rgba(125,170,255,.10) 0 3px,transparent 4px),
+    radial-gradient(circle at 88% 78%,rgba(255,255,255,.06) 0 5px,transparent 6px);
+  background-size:260px 260px,340px 340px,300px 300px,420px 420px;
+  animation:lunarBubbles 28s linear infinite;
+}
+.lunar-bg-embers{
+  background:
+    radial-gradient(circle at 20% 85%,rgba(255,190,110,.13) 0 2px,transparent 4px),
+    radial-gradient(circle at 60% 70%,rgba(255,150,110,.10) 0 2px,transparent 4px),
+    radial-gradient(circle at 80% 25%,rgba(255,255,255,.08) 0 1px,transparent 3px);
+  background-size:220px 320px,360px 420px,280px 280px;
+  animation:lunarEmbers 16s linear infinite alternate;
+}
+.lunar-bg-nebula{
+  background:
+    radial-gradient(42% 38% at 12% 18%,rgba(96,125,255,.22),transparent 72%),
+    radial-gradient(38% 44% at 82% 22%,rgba(85,220,190,.16),transparent 72%),
+    radial-gradient(45% 42% at 70% 82%,rgba(175,105,255,.18),transparent 74%),
+    radial-gradient(30% 35% at 28% 78%,rgba(255,150,190,.09),transparent 72%);
+  filter:blur(18px) saturate(120%);
+  animation:lunarNebula 24s ease-in-out infinite alternate;
+}
+.lunar-bg-mesh{
+  background:
+    linear-gradient(115deg,transparent 0 46%,rgba(255,255,255,.055) 47%,transparent 48%),
+    linear-gradient(65deg,transparent 0 46%,rgba(255,255,255,.04) 47%,transparent 48%),
+    radial-gradient(circle at 50% 50%,rgba(120,150,255,.10),transparent 55%);
+  background-size:180px 180px,180px 180px,100% 100%;
+  mask-image:radial-gradient(ellipse at center,black 0 45%,transparent 82%);
+  animation:lunarMesh 22s linear infinite;
+}
+.lunar-bg-constellation{
+  background:
+    radial-gradient(circle at 12% 25%,rgba(255,255,255,.9) 0 1px,transparent 2px),
+    radial-gradient(circle at 35% 68%,rgba(170,200,255,.85) 0 1.5px,transparent 3px),
+    radial-gradient(circle at 68% 28%,rgba(255,255,255,.8) 0 1px,transparent 2px),
+    radial-gradient(circle at 86% 72%,rgba(150,190,255,.75) 0 1.5px,transparent 3px),
+    linear-gradient(145deg,transparent 48%,rgba(130,160,255,.055) 49%,transparent 50%);
+  background-size:420px 360px,520px 460px,360px 420px,600px 500px,260px 260px;
+  animation:lunarConstellation 32s linear infinite;
+}
+.lunar-bg-reactive{
+  background:
+    radial-gradient(420px circle at var(--lunar-mx,50%) var(--lunar-my,50%),rgba(130,165,255,.18),transparent 70%),
+    radial-gradient(620px circle at 20% 80%,rgba(95,220,195,.10),transparent 72%),
+    radial-gradient(560px circle at 85% 15%,rgba(170,120,255,.10),transparent 72%);
+  transition:background .25s ease;
+}
+.lunar-bg-effect::after{
+  content:"";
+  position:absolute;
+  inset:-15%;
+  pointer-events:none;
+  background:radial-gradient(ellipse at center,transparent 35%,rgba(0,0,0,.24) 100%);
+}
+@keyframes lunarAurora{from{transform:translate3d(-2%,0,0) scale(1)}to{transform:translate3d(2%,2%,0) scale(1.08)}}
+@keyframes lunarGrid{from{background-position:0 0}to{background-position:64px 64px}}
+@keyframes lunarBubbles{from{background-position:0 0,0 0,0 0,0 0}to{background-position:0 -260px,0 -340px,0 -300px,0 -420px}}
+@keyframes lunarEmbers{from{background-position:0 20px,0 0,0 0}to{background-position:0 -320px,0 -420px,0 -280px}}
+@keyframes lunarNebula{from{transform:translate3d(-2%,-1%,0) scale(1)}to{transform:translate3d(3%,2%,0) scale(1.08)}}
+@keyframes lunarMesh{from{background-position:0 0,0 0,center}to{background-position:180px 180px,-180px 180px,center}}
+@keyframes lunarConstellation{from{background-position:0 0,0 0,0 0,0 0,0 0}to{background-position:-420px 120px,260px -180px,-360px 180px,420px -220px,260px 260px}}
+.lunar-bg-effect + #stars,.lunar-bg-effect + #stars2,.lunar-bg-effect + #stars3{z-index:0}
+#lunar-comet-cursor,#lunar-soft-glow-cursor,#lunar-crosshair-cursor,#lunar-ring-cursor{
+  position:fixed;pointer-events:none;z-index:10000;transform:translate(-50%,-50%);
+}
+body.lunar-comet-cursor{cursor:none}
+#lunar-comet-cursor{width:11px;height:11px;border-radius:50%;background:#fff;box-shadow:0 0 16px rgba(255,255,255,.9),0 0 34px rgba(108,150,255,.65)}
+#lunar-comet-cursor::before{content:"";position:fixed;width:100px;height:2px;right:2px;top:50%;transform:translateY(-50%) rotate(-24deg);transform-origin:right center;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35));filter:blur(1px)}
+body.lunar-spark-cursor,body.lunar-pixel-cursor{cursor:none}
+#lunar-spark-canvas,#lunar-pixel-canvas{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:9999}
+body.lunar-crosshair-cursor{cursor:none}
+#lunar-crosshair-cursor{width:28px;height:28px;border:1px solid rgba(255,255,255,.9);border-radius:50%;box-shadow:0 0 18px rgba(255,255,255,.16)}
+#lunar-crosshair-cursor::before,#lunar-crosshair-cursor::after{content:"";position:absolute;background:#fff;opacity:.75}
+#lunar-crosshair-cursor::before{width:42px;height:1px;left:-8px;top:13px}
+#lunar-crosshair-cursor::after{height:42px;width:1px;left:13px;top:-8px}
+body.lunar-soft-glow-cursor{cursor:none}
+#lunar-soft-glow-cursor{width:90px;height:90px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.22),rgba(105,140,255,.12) 35%,transparent 72%);filter:blur(4px);mix-blend-mode:screen}
+body.lunar-pixel-cursor{cursor:none}
+body.lunar-ring-cursor{cursor:none}
+#lunar-ring-cursor{width:34px;height:34px;border:1px solid rgba(255,255,255,.85);border-radius:50%;box-shadow:0 0 0 5px rgba(255,255,255,.035),0 0 24px rgba(120,150,255,.28)}
+#lunar-ring-cursor::after{content:"";position:absolute;inset:7px;border-radius:50%;border:1px solid rgba(255,255,255,.25)}
+#apps-container .column,.settings-card,.donate-action,.support-card,.key-button,.navbar-link{
+  transition:transform calc(.22s * var(--interface-motion-scale)) ease,box-shadow calc(.22s * var(--interface-motion-scale)) ease,border-color calc(.22s * var(--interface-motion-scale)) ease,background calc(.22s * var(--interface-motion-scale)) ease;
+}
+#apps-container .column:focus-within{border-color:rgba(255,255,255,.25)!important;box-shadow:0 0 0 4px rgba(255,255,255,.045),0 22px 55px rgba(0,0,0,.3)!important}
+#apps-container .column button{transition:transform .18s ease,background .18s ease,box-shadow .18s ease}
+#apps-container .column button:hover{transform:translateY(-2px) scale(1.08);background:rgba(255,255,255,.16)!important;box-shadow:0 8px 22px rgba(0,0,0,.25)}
+#apps-container .column button:focus-visible,.donate-action:focus-visible,.key-button:focus-visible,.navbar-link:focus-visible{
+  outline:2px solid rgba(255,255,255,.75);outline-offset:3px;
+}
+@media(prefers-reduced-motion:reduce){
+  .lunar-bg-aurora,.lunar-bg-grid,.lunar-bg-bubbles,.lunar-bg-embers{animation:none!important}
+  *{scroll-behavior:auto!important}
+}
+
+#apps-container .column button.is-pinned{
+  background:rgba(255,255,255,.16)!important;
+  border-color:rgba(255,255,255,.25)!important;
+  box-shadow:0 0 0 3px rgba(255,255,255,.035),0 8px 24px rgba(0,0,0,.24);
+}
+#apps-container .column button.is-pinned i{transform:rotate(-18deg);filter:drop-shadow(0 0 6px rgba(255,255,255,.32))}
+
+/* High-interaction surface polish */
+#apps-container .column,.settings-card,.donate-action,.support-card,.cash-card,.navbar-link,.browser-post .bar,.input-c input,.input-c select{
+  position:relative;
+  isolation:isolate;
+  will-change:transform;
+}
+#apps-container .column::after,.settings-card::after,.donate-action::after,.support-card::after,.cash-card::after,.navbar-link::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:inherit;
+  pointer-events:none;
+  opacity:0;
+  background:radial-gradient(260px circle at var(--lunar-card-x,50%) var(--lunar-card-y,50%),rgba(255,255,255,.10),transparent 62%);
+  transition:opacity .25s ease;
+  z-index:-1;
+}
+#apps-container .column:hover::after,.settings-card:hover::after,.donate-action:hover::after,.support-card:hover::after,.cash-card:hover::after,.navbar-link:hover::after{opacity:1}
+#apps-container .column:hover,.settings-card:hover,.support-card:hover,.cash-card:hover{
+  transform:translateY(-3px);
+  box-shadow:0 24px 70px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.07)!important;
+}
+button,.key-button,.navbar-link,.donate-action{transition:transform .18s var(--ease-spring),box-shadow .2s ease,background .2s ease,border-color .2s ease,filter .2s ease}
+button:hover,.key-button:hover,.donate-action:hover{filter:brightness(1.08)}
+button:active,.key-button:active,.donate-action:active{transform:translateY(1px) scale(.97)!important}
+input:focus,select:focus,textarea:focus{box-shadow:0 0 0 4px rgba(130,165,255,.10),0 10px 30px rgba(0,0,0,.18)!important}
+@media(max-width:700px){
+  #apps-container .column:hover,.settings-card:hover,.support-card:hover,.cash-card:hover{transform:none}
+}
+@media(prefers-reduced-motion:reduce){
+  #apps-container .column:hover,.settings-card:hover,.support-card:hover,.cash-card:hover{transform:none}
+}
+
+/* Home member presence indicator */
+.lunar-member-status{display:inline-flex;align-items:center;gap:5px;margin:-2px 0 16px;padding:7px 12px;border:1px solid rgba(255,255,255,.10);border-radius:999px;background:rgba(255,255,255,.035);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:rgba(255,255,255,.68);font-size:12px;letter-spacing:.02em;box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 8px 28px rgba(0,0,0,.14);animation:lunarPresenceIn .55s cubic-bezier(.2,.8,.2,1) both}
+.lunar-online-dot{width:7px;height:7px;border-radius:50%;background:#4ade80;box-shadow:0 0 0 3px rgba(74,222,128,.09),0 0 12px rgba(74,222,128,.55);animation:lunarOnlinePulse 2s ease-in-out infinite}
+@keyframes lunarPresenceIn{from{opacity:0;transform:translateY(-5px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes lunarOnlinePulse{0%,100%{opacity:.72;transform:scale(.9)}50%{opacity:1;transform:scale(1.08)}}
+@media(max-width:600px){.lunar-member-status{margin-bottom:12px}}
+body.reduce-interface-motion .lunar-member-status,body.reduce-interface-motion .lunar-online-dot{animation:none!important}
+
+/* Uploaded background image layer */
+#lunar-background-image{
+  position:fixed;inset:-35px;z-index:0;pointer-events:none;
+  background-position:center;background-repeat:no-repeat;background-size:cover;
+  background-attachment:fixed;
+  transform:translateZ(0);
+  transition:opacity .25s ease,filter .25s ease;
+}
+body:has(#lunar-background-image){background-image:none!important}
+
+/* Richer Lunar background scenes */
+.lunar-bg-effect{overflow:hidden;isolation:isolate}
+.lunar-bg-effect::before{content:"";position:absolute;inset:-12%;pointer-events:none;opacity:.9;mix-blend-mode:screen}
+.lunar-bg-nebula{
+ background:
+ radial-gradient(55% 45% at 12% 18%,rgba(91,126,255,.28),transparent 68%),
+ radial-gradient(45% 50% at 84% 20%,rgba(177,104,255,.20),transparent 70%),
+ radial-gradient(55% 55% at 55% 86%,rgba(54,205,185,.13),transparent 72%),
+ radial-gradient(28% 32% at 52% 42%,rgba(255,255,255,.06),transparent 72%),
+ linear-gradient(135deg,#070912 0%,#0a0d19 48%,#070a11 100%);
+}
+.lunar-bg-nebula::before{
+ background:
+ radial-gradient(circle at 18% 30%,rgba(255,255,255,.85) 0 1px,transparent 2px),
+ radial-gradient(circle at 72% 26%,rgba(175,200,255,.75) 0 1px,transparent 2px),
+ radial-gradient(circle at 44% 70%,rgba(255,255,255,.55) 0 1px,transparent 2px),
+ radial-gradient(circle at 91% 76%,rgba(180,210,255,.6) 0 1px,transparent 2px);
+ background-size:240px 210px,310px 260px,360px 310px,430px 350px;
+ animation:lunarNebula 22s ease-in-out infinite alternate;
+}
+.lunar-bg-mesh{
+ background:
+ linear-gradient(rgba(118,150,255,.075) 1px,transparent 1px),
+ linear-gradient(90deg,rgba(118,150,255,.075) 1px,transparent 1px),
+ radial-gradient(circle at 50% 45%,rgba(115,145,255,.14),transparent 58%),
+ linear-gradient(145deg,#070a11,#0d1020);
+ background-size:52px 52px,52px 52px,100% 100%,100% 100%;
+}
+.lunar-bg-mesh::before{
+ background:
+ radial-gradient(circle at 20% 25%,rgba(115,150,255,.24) 0 2px,transparent 3px),
+ radial-gradient(circle at 80% 72%,rgba(105,225,205,.18) 0 2px,transparent 3px);
+ background-size:180px 160px,230px 200px;
+ filter:blur(.2px);
+ animation:lunarMesh 16s linear infinite;
+}
+.lunar-bg-constellation{
+ background:
+ radial-gradient(circle at 20% 25%,rgba(110,145,255,.16),transparent 32%),
+ radial-gradient(circle at 82% 72%,rgba(88,210,194,.11),transparent 30%),
+ linear-gradient(150deg,#06080d,#0b0e16 55%,#07090f);
+}
+.lunar-bg-constellation::before{
+ background:
+ linear-gradient(28deg,transparent 48%,rgba(150,175,255,.16) 49%,transparent 50%),
+ linear-gradient(148deg,transparent 48%,rgba(150,175,255,.10) 49%,transparent 50%),
+ radial-gradient(circle at 16% 22%,#fff 0 1px,transparent 2px),
+ radial-gradient(circle at 39% 42%,#bcd0ff 0 1.5px,transparent 3px),
+ radial-gradient(circle at 67% 24%,#fff 0 1px,transparent 2px),
+ radial-gradient(circle at 84% 66%,#bcd0ff 0 1.5px,transparent 3px);
+ background-size:520px 430px,620px 520px,240px 210px,330px 270px,410px 330px,500px 390px;
+ animation:lunarConstellation 28s linear infinite;
+}
+.lunar-bg-reactive{
+ background:
+ radial-gradient(520px circle at var(--lunar-mx,50%) var(--lunar-my,50%),rgba(123,159,255,.22),transparent 68%),
+ radial-gradient(500px circle at 15% 80%,rgba(72,211,185,.12),transparent 72%),
+ radial-gradient(600px circle at 88% 15%,rgba(171,109,255,.13),transparent 72%),
+ linear-gradient(135deg,#06080e,#0b0e18);
+}
+.lunar-bg-reactive::before{
+ background:radial-gradient(180px circle at calc(var(--lunar-mx,50%) + 8%) calc(var(--lunar-my,50%) + 5%),rgba(255,255,255,.09),transparent 70%);
+ filter:blur(10px);
+ transition:opacity .2s ease;
+}
+.lunar-bg-stars::before{
+ content:"";position:absolute;inset:0;
+ background-image:radial-gradient(circle,rgba(255,255,255,.75) 0 1px,transparent 1.5px),radial-gradient(circle,rgba(160,190,255,.5) 0 1px,transparent 1.5px);
+ background-size:170px 150px,290px 240px;
+ animation:lunarStarDrift 36s linear infinite;
+}
+@keyframes lunarStarDrift{from{transform:translate3d(0,0,0)}to{transform:translate3d(-170px,120px,0)}}
+
+/* Static, normal-looking cursor choices */
+body.lunar-static-cursor,body.lunar-static-cursor *{cursor:auto!important}
+body.lunar-normal-lunar,body.lunar-normal-lunar *{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M5 3l4 22 6-7 6 8 3-3-7-8 9-1z' fill='white' stroke='%2313171f' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E") 4 3,auto!important}
+body.lunar-normal-graphite,body.lunar-normal-graphite *{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M5 3l4 22 6-7 6 8 3-3-7-8 9-1z' fill='%23cfd4dc' stroke='%2321242b' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E") 4 3,auto!important}
+body.lunar-normal-minimal,body.lunar-normal-minimal *{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M4 2l3 17 5-5 5 6 2-2-6-6 7-1z' fill='white'/%3E%3C/svg%3E") 3 2,auto!important}
+body.lunar-normal-outline,body.lunar-normal-outline *{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M5 3l4 23 6-8 6 8 3-3-7-9 9-1z' fill='none' stroke='white' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E") 4 3,auto!important}
+body.lunar-normal-cross,body.lunar-normal-cross *{cursor:crosshair!important}
+body.lunar-static-cursor input,body.lunar-static-cursor textarea,body.lunar-static-cursor [contenteditable="true"]{cursor:text!important}
+body.lunar-static-cursor button,body.lunar-static-cursor a,body.lunar-static-cursor select{cursor:pointer!important}
+
+/* Custom Lunar right-click menu */
+.lunar-context-menu{position:fixed;z-index:50000;width:240px;padding:7px;border:1px solid rgba(255,255,255,.10);border-radius:13px;background:rgba(19,21,27,.94);backdrop-filter:blur(22px) saturate(140%);-webkit-backdrop-filter:blur(22px) saturate(140%);box-shadow:0 24px 70px rgba(0,0,0,.48),inset 0 1px 0 rgba(255,255,255,.06);color:#e7eaf0;opacity:0;transform:scale(.96) translateY(-4px);transform-origin:top left;pointer-events:none;transition:opacity .12s ease,transform .16s cubic-bezier(.2,.8,.2,1)}
+.lunar-context-menu.is-open{opacity:1;transform:none;pointer-events:auto}
+.lunar-context-head{padding:8px 10px 7px;border-bottom:1px solid rgba(255,255,255,.06);margin-bottom:4px}
+.lunar-context-head strong{display:block;font-size:12px}.lunar-context-head span{display:block;color:#747b88;font-size:9px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lunar-context-item{width:100%;height:34px;border:0;border-radius:8px;background:transparent;color:#cdd2db;display:flex;align-items:center;gap:10px;padding:0 10px;font-size:11px;text-align:left;cursor:pointer}
+.lunar-context-item i{width:15px;text-align:center;color:#858e9d}.lunar-context-item:hover{background:rgba(255,255,255,.08);color:#fff}.lunar-context-item:hover i{color:#aebaff}
+.lunar-context-sep{height:1px;background:rgba(255,255,255,.06);margin:5px 4px}
+.lunar-context-item.danger:hover{background:rgba(214,61,78,.12);color:#ff9aa5}
+@media(max-width:700px){.lunar-context-menu{width:225px}}
+@media(prefers-reduced-motion:reduce){.lunar-bg-stars::before,.lunar-bg-nebula::before,.lunar-bg-mesh::before,.lunar-bg-constellation::before{animation:none}}
+
+
+/* Keep the saved custom background behind every Lunar page, while all page UI stays above it. */
+body > :not(#lunar-background-image):not(#lunar-background-effect):not(#stars):not(#stars2):not(#stars3):not(.lunar-context-menu){
+  position:relative;
+  z-index:2;
+}
+#lunar-background-image,#lunar-background-effect,#stars,#stars2,#stars3{z-index:0!important}
+body#no{background-color:var(--lunar-bg)!important;background-image:none!important}
+body#no #lunar-background-image{z-index:0!important}
+body#no > .browser,body#no > .browser-bar,body#no > .frame-container{position:relative;z-index:2}
+
+
+/* Cursor visibility: custom cursors replace the native cursor instead of appearing beside it. */
+body.lunar-static-cursor,
+body.lunar-static-cursor *{
+  cursor:none!important;
+}
+body.lunar-static-cursor::after,
+body.lunar-static-cursor::before{pointer-events:none!important}
+
+body.lunar-normal-lunar,
+body.lunar-normal-lunar *{
+  cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M5 3l4 22 6-7 6 8 3-3-7-8 9-1z' fill='white' stroke='%2313171f' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E") 4 3,none!important;
+}
+body.lunar-normal-graphite,
+body.lunar-normal-graphite *{
+  cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M5 3l4 22 6-7 6 8 3-3-7-8 9-1z' fill='%23aeb4bf' stroke='%23080a0f' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E") 4 3,none!important;
+}
+body.lunar-normal-minimal,
+body.lunar-normal-minimal *{
+  cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M5 3l4 20 5-6 5 7 2-2-6-7 7-1z' fill='white'/%3E%3C/svg%3E") 4 3,none!important;
+}
+body.lunar-normal-outline,
+body.lunar-normal-outline *{
+  cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M5 3l4 22 6-7 6 8 3-3-7-8 9-1z' fill='none' stroke='white' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E") 4 3,none!important;
+}
+body.lunar-normal-cross,
+body.lunar-normal-cross *{
+  cursor:crosshair!important;
+}
+
+/* Effect cursors hide the Windows/browser cursor so the effect is the only pointer visible. */
+body.lunar-comet-cursor,
+body.lunar-spark-cursor,
+body.lunar-pixel-cursor,
+body.lunar-crosshair-cursor,
+body.lunar-soft-glow-cursor,
+body.lunar-ring-cursor{
+  cursor:none!important;
+}
+body.lunar-comet-cursor *,
+body.lunar-spark-cursor *,
+body.lunar-pixel-cursor *,
+body.lunar-crosshair-cursor *,
+body.lunar-soft-glow-cursor *,
+body.lunar-ring-cursor *{
+  cursor:none!important;
+}
+
+
+/* Always-visible default Lunar pointer: white fill + dark outline works on light and dark custom images. */
+body.lunar-default-cursor,
+body.lunar-default-cursor *{
+  cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M5 3l4 22 6-7 6 8 3-3-7-8 9-1z' fill='white' stroke='%23070a0f' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E") 4 3,auto!important;
+}
+body.lunar-default-cursor input,
+body.lunar-default-cursor textarea,
+body.lunar-default-cursor [contenteditable="true"]{
+  cursor:text!important;
+}
+body.lunar-default-cursor button,
+body.lunar-default-cursor a,
+body.lunar-default-cursor select,
+body.lunar-default-cursor [role="button"]{
+  cursor:pointer!important;
+}
+
+
+/* FINAL CURSOR VISIBILITY FIX
+   Keep the saved pointer visible above Lunar's background/frame layers.
+   DOM cursor effects are above iframes and glass surfaces; the background can never
+   become a stacking context that hides them. */
+/* Only animated DOM cursor effects hide the native pointer. Static/default cursors
+   must keep their SVG cursor visible. */
+html.lunar-pointer-active body,
+html.lunar-pointer-active body *{
+  cursor:none!important;
+}
+
+#lunar-comet-cursor,
+#lunar-soft-glow-cursor,
+#lunar-crosshair-cursor,
+#lunar-ring-cursor,
+#lunar-spark-canvas,
+#lunar-pixel-canvas,
+#pointer-canvas,
+#red-circle-cursor,
+#the-sims-cursor,
+#blue-orbs-glow,
+#white-orbs-glow,
+#rainbow-stars-cursor,
+#rainbow-trail-cursor,
+.sims-halo,
+.sims-pt{
+  z-index:2147483647!important;
+  pointer-events:none!important;
+}
+
+#lunar-background-image,
+#lunar-background-effect,
+#stars,#stars2,#stars3{
+  z-index:0!important;
+  pointer-events:none!important;
+}
+
+body.lunar-default-cursor,
+body.lunar-default-cursor *{
+  cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cpath d='M6 3l5 29 8-9 8 11 5-4-9-11 11-2z' fill='%23ffffff' stroke='%2303070d' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E") 6 3,auto!important;
+}
+
+body.lunar-default-cursor input,
+body.lunar-default-cursor textarea,
+body.lunar-default-cursor [contenteditable="true"]{
+  cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cpath d='M20 4v32M14 4h12M14 36h12' fill='none' stroke='%23ffffff' stroke-width='3'/%3E%3C/svg%3E") 20 20,auto!important;
+}
+
+html.lunar-pointer-active .frame-container,
+html.lunar-pointer-active iframe,
+html.lunar-pointer-active .browser,
+html.lunar-pointer-active .browser-bar{
+  cursor:none!important;
+}
+
+html.lunar-pointer-active #lunar-background-image,
+html.lunar-pointer-active #lunar-background-effect{
+  pointer-events:none!important;
+}
+
+/* If an effect uses a DOM element, force it into the top compositor layer. */
+body.lunar-custom-cursor-active [id*="cursor"],
+body.lunar-custom-cursor-active [class*="cursor"]{
+  z-index:2147483647!important;
+  pointer-events:none!important;
+}
+
+
+/* Static/default cursor rules must win over the animated-cursor suppression rule. */
+html.lunar-pointer-active body.lunar-default-cursor,
+html.lunar-pointer-active body.lunar-default-cursor *{
+  cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cpath d='M6 3l5 29 8-9 8 11 5-4-9-11 11-2z' fill='%23ffffff' stroke='%2303070d' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E") 6 3,auto!important;
+}
+html.lunar-pointer-active body.lunar-static-cursor.lunar-normal-lunar,
+html.lunar-pointer-active body.lunar-static-cursor.lunar-normal-lunar *{
+  cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cpath d='M6 3l5 29 8-9 8 11 5-4-9-11 11-2z' fill='%23ffffff' stroke='%2303070d' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E") 6 3,auto!important;
+}
+
+
+/* UI overlays must always stay above Lunar backgrounds and effects. */
+.friends-profile-modal,
+.global-profile-modal,
+.modal-backdrop,
+.message-menu,
+.gif-panel,
+.friends-toast,
+.lunar-context-menu{
+  z-index:2147483000!important;
+}
+
+/* Cursor persistence fix: keep selected cursors visible on every route, not just Settings. */
+html.lunar-pointer-active,
+html.lunar-pointer-active body,
+body.lunar-static-cursor,
+body.lunar-static-cursor *{
+  cursor:auto!important;
+}
+body.lunar-normal-lunar,
+body.lunar-normal-lunar *{
+  cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cpath d='M6 3l5 29 8-9 8 11 5-4-9-11 11-2z' fill='%23ffffff' stroke='%2303070d' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E") 6 3,auto!important;
+}
+body.lunar-normal-graphite,
+body.lunar-normal-graphite *{
+  cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cpath d='M6 3l5 29 8-9 8 11 5-4-9-11 11-2z' fill='%23c7ccd5' stroke='%2303070d' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E") 6 3,auto!important;
+}
+body.lunar-normal-minimal,
+body.lunar-normal-minimal *{
+  cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34' viewBox='0 0 34 34'%3E%3Cpath d='M6 3l5 24 6-7 6 8 3-3-8-9 9-1z' fill='%23ffffff' stroke='%2303070d' stroke-width='2'/%3E%3C/svg%3E") 5 3,auto!important;
+}
+body.lunar-normal-outline,
+body.lunar-normal-outline *{
+  cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cpath d='M6 3l5 29 8-9 8 11 5-4-9-11 11-2z' fill='none' stroke='%23ffffff' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E") 6 3,auto!important;
+}
+body.lunar-normal-cross,
+body.lunar-normal-cross *{cursor:crosshair!important}
+body.lunar-static-cursor input,
+body.lunar-static-cursor textarea,
+body.lunar-static-cursor [contenteditable="true"]{cursor:text!important}
+body.lunar-static-cursor button,
+body.lunar-static-cursor a{cursor:pointer!important}
+
+/* Animated cursor layers must remain visible above route-specific glass surfaces. */
+#pointer-canvas,
+#rainbow-trail-cursor,
+#blue-orbs-cursor,
+#red-circle-cursor,
+#the-sims-cursor,
+#curly-cursor,
+#comet-cursor,
+#spark-cursor,
+#lunar-crosshair-cursor,
+#lunar-soft-glow-cursor,
+#lunar-pixel-cursor,
+#lunar-ring-cursor{
+  z-index:2147483646!important;
+}
+
+
+/* Bright global background treatment: match the clearer Donate page and remove the heavy black wash. */
+body:not(#no)::after{
+  background:
+    radial-gradient(800px 500px at 15% 10%,rgba(91,124,255,.18),transparent 65%),
+    radial-gradient(700px 500px at 88% 75%,rgba(67,211,180,.10),transparent 68%),
+    linear-gradient(145deg,rgba(7,10,16,.12),rgba(10,15,24,.20))!important;
+  z-index:0!important;
+  pointer-events:none!important;
+}
+.lunar-home .title,
+.lunar-home .title:hover{
+  text-shadow:none!important;
+}
+
+.account-sticker-item{position:relative!important;overflow:hidden!important}
+.account-sticker-remove{position:absolute!important;top:6px!important;right:6px!important;width:24px!important;height:24px!important;padding:0!important;border:0!important;border-radius:6px!important;background:rgba(12,14,18,.82)!important;color:#fff!important;display:grid!important;place-items:center!important;cursor:pointer!important;opacity:0!important;transform:scale(.9)!important;transition:opacity .15s ease,transform .15s ease,background .15s ease!important}
+.account-sticker-item:hover .account-sticker-remove,.account-sticker-remove:focus-visible{opacity:1!important;transform:scale(1)!important}
+.account-sticker-remove:hover:not(:disabled){background:rgba(237,66,69,.92)!important}
+.account-sticker-remove:disabled{opacity:.55!important;cursor:wait!important}
+
+
+/* Background layering: image first, animated effects above it, page UI above both. */
+#lunar-background-image{z-index:0!important}
+#lunar-background-effect{z-index:1!important}

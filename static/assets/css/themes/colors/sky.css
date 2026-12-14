@@ -1,0 +1,5 @@
+/* sky */
+:root{
+  --background:#071827;--surface:#0c2539;--surface-card:#10304a;--surface-tile:#16405f;--surface-raised:#1b496d;--surface-overlay:#123954;--surface-input:#20587d;--surface-button:#2b6b94;--surface-button-hover:#397fa8;--surface-hover:rgba(140,210,255,.12);--surface-active:rgba(140,210,255,.18);--surface-nav:rgba(140,210,255,.28);--surface-nav-active:#e9f7ff;
+  --border:#a9d5ef;--border-subtle:#6f9bb8;--border-strong:#4cc9f0;--text:#82dcff;--text-muted:#071827;--text-faint:#5bd18a;--accent:#f3c969;--accent-hover:#ff7180;--accent-text:#214f6d;--success:#10304a;--warning:#1c4765;--danger:#20587d;--toggle-on:var(--success);--toggle-off:undefined;--toggle-knob:undefined;--tab:#10304a;--tab-active:#397fa8;--tab-hover:rgba(140,210,255,.12);--tab-border:var(--border);--background-image:var(--background);
+}

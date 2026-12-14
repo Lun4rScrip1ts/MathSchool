@@ -1,0 +1,5 @@
+/* gruvbox */
+:root{
+  --background:#282828;--surface:#302f2c;--surface-card:#3c3836;--surface-tile:#504945;--surface-raised:#665c54;--surface-overlay:#3c3836;--surface-input:#504945;--surface-button:#665c54;--surface-button-hover:#7c6f64;--surface-hover:rgba(235,219,178,.10);--surface-active:rgba(235,219,178,.15);--surface-nav:rgba(235,219,178,.25);--surface-nav-active:#ebdbb2;
+  --border:#c5b48a;--border-subtle:#928374;--border-strong:#d79921;--text:#fabd2f;--text-muted:#282828;--text-faint:#b8bb26;--accent:#fabd2f;--accent-hover:#fb4934;--accent-text:#504945;--success:#3c3836;--warning:#504945;--danger:#665c54;--toggle-on:var(--success);--toggle-off:undefined;--toggle-knob:undefined;--tab:#3c3836;--tab-active:#7c6f64;--tab-hover:rgba(235,219,178,.10);--tab-border:var(--border);--background-image:var(--background);
+}

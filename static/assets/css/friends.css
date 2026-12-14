@@ -1,0 +1,1647 @@
+:root{
+  --friends-bg:#0b0d12;
+  --friends-sidebar:#111318;
+  --friends-panel:#1a1d23;
+  --friends-panel-deep:#16181d;
+  --friends-hover:#2a2e35;
+  --friends-active:#343942;
+  --friends-border:rgba(255,255,255,.07);
+  --friends-border-strong:rgba(255,255,255,.11);
+  --friends-text:#f2f3f5;
+  --friends-muted:#b5bac1;
+  --friends-dim:#80858f;
+  --friends-accent:#5865f2;
+  --friends-green:#23a55a;
+  --friends-grey:#747f8d;
+  --friends-red:#ed4245;
+  --friends-shadow:0 16px 48px rgba(0,0,0,.35);
+}
+
+*{box-sizing:border-box}
+.lunar-friends-page{
+  min-height:100vh!important;
+  overflow:hidden!important;
+  color:var(--friends-text)!important;
+  background:transparent!important;
+}
+.lunar-friends-page [hidden]{display:none!important}
+.lunar-friends-page .nav-bar{
+  top:6px!important;
+  left:12px!important;
+  right:12px!important;
+  height:44px!important;
+  min-height:44px!important;
+  padding:0 12px!important;
+  border-radius:12px!important;
+  z-index:1000!important;
+}
+.lunar-friends-page .friends-app{
+  position:fixed!important;
+  top:62px!important;
+  left:50%!important;
+  right:auto!important;
+  bottom:auto!important;
+  width:min(1100px,calc(100vw - 40px))!important;
+  height:min(640px,calc(100vh - 78px))!important;
+  max-height:calc(100vh - 78px)!important;
+  transform:translateX(-50%)!important;
+  display:flex!important;
+  overflow:hidden!important;
+  border:1px solid var(--friends-border)!important;
+  border-radius:10px!important;
+  background:rgba(17,19,24,.96)!important;
+  box-shadow:var(--friends-shadow)!important;
+  isolation:isolate!important;
+}
+.lunar-friends-page .friends-server-rail{display:none!important}
+.lunar-friends-page .friends-sidebar{
+  width:200px!important;
+  min-width:200px!important;
+  display:flex!important;
+  flex-direction:column!important;
+  background:var(--friends-sidebar)!important;
+  border-right:1px solid var(--friends-border)!important;
+  overflow:hidden!important;
+}
+.lunar-friends-page .friends-sidebar-head{
+  height:42px!important;
+  min-height:42px!important;
+  padding:0 10px!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  border-bottom:1px solid var(--friends-border)!important;
+  background:#111318!important;
+}
+.lunar-friends-page .friends-sidebar-head>div:first-child{min-width:0!important}
+.lunar-friends-page .friends-sidebar-head strong{
+  display:block!important;
+  font-size:13px!important;
+  font-weight:700!important;
+  letter-spacing:-.01em!important;
+}
+.lunar-friends-page .friends-sidebar-head span{
+  display:block!important;
+  margin-top:1px!important;
+  color:var(--friends-dim)!important;
+  font-size:8px!important;
+}
+.lunar-friends-page .friends-head-actions{
+  display:flex!important;
+  gap:2px!important;
+}
+.lunar-friends-page .friends-sidebar-head button{
+  width:24px!important;
+  height:24px!important;
+  border:0!important;
+  border-radius:5px!important;
+  background:transparent!important;
+  color:var(--friends-muted)!important;
+  transition:background .16s ease,color .16s ease,transform .16s ease!important;
+}
+.lunar-friends-page .friends-sidebar-head button:hover{
+  background:var(--friends-hover)!important;
+  color:#fff!important;
+  transform:translateY(-1px)!important;
+}
+.lunar-friends-page .friends-search-bar{
+  display:flex!important;
+  align-items:center!important;
+  gap:6px!important;
+  height:32px!important;
+  min-height:32px!important;
+  margin:8px 8px 6px!important;
+  padding:0 8px!important;
+  border-radius:6px!important;
+  background:#0c0e12!important;
+  border:1px solid rgba(255,255,255,.04)!important;
+  color:var(--friends-dim)!important;
+}
+.lunar-friends-page .friends-search-bar:focus-within{
+  border-color:rgba(88,101,242,.65)!important;
+  box-shadow:0 0 0 2px rgba(88,101,242,.12)!important;
+}
+.lunar-friends-page .friends-search-bar input{
+  flex:1!important;
+  min-width:0!important;
+  height:100%!important;
+  border:0!important;
+  outline:0!important;
+  background:transparent!important;
+  color:var(--friends-text)!important;
+  font-size:10px!important;
+}
+.lunar-friends-page .friends-search-bar input::placeholder{color:#727781!important}
+.lunar-friends-page .friends-search-bar button{
+  width:18px!important;
+  height:18px!important;
+  border:0!important;
+  background:transparent!important;
+  color:var(--friends-dim)!important;
+}
+.lunar-friends-page .friends-tabs{
+  display:flex!important;
+  gap:2px!important;
+  margin:0 6px 6px!important;
+  padding:2px!important;
+  border:0!important;
+  background:transparent!important;
+}
+.lunar-friends-page .friends-tab{
+  position:relative!important;
+  flex:1!important;
+  min-width:0!important;
+  min-height:26px!important;
+  padding:4px 3px!important;
+  border:0!important;
+  border-radius:5px!important;
+  background:transparent!important;
+  color:var(--friends-dim)!important;
+  font-size:8px!important;
+  font-weight:700!important;
+  white-space:nowrap!important;
+  transition:background .16s ease,color .16s ease,transform .16s ease!important;
+}
+.lunar-friends-page .friends-tab i{margin-right:2px!important}
+.lunar-friends-page .friends-tab:hover{
+  background:#1b1e24!important;
+  color:var(--friends-muted)!important;
+}
+.lunar-friends-page .friends-tab.active{
+  background:#2b2f36!important;
+  color:#fff!important;
+}
+.lunar-friends-page .friends-tab b{
+  position:absolute!important;
+  top:2px!important;
+  right:2px!important;
+  min-width:12px!important;
+  height:12px!important;
+  padding:0 2px!important;
+  display:grid!important;
+  place-items:center!important;
+  border-radius:6px!important;
+  background:var(--friends-red)!important;
+  color:#fff!important;
+  font-size:7px!important;
+}
+.lunar-friends-page .friends-list{
+  flex:1!important;
+  min-height:0!important;
+  overflow:auto!important;
+  padding:2px 6px 8px!important;
+  scrollbar-width:thin!important;
+  scrollbar-color:#20242b transparent!important;
+}
+.lunar-friends-page .friend-item{
+  position:relative!important;
+  width:100%!important;
+  min-height:48px!important;
+  display:flex!important;
+  align-items:center!important;
+  gap:8px!important;
+  margin:1px 0!important;
+  padding:6px 7px!important;
+  border:0!important;
+  border-radius:6px!important;
+  background:transparent!important;
+  color:var(--friends-text)!important;
+  text-align:left!important;
+  cursor:pointer!important;
+  transition:background .14s ease,transform .14s ease!important;
+}
+.lunar-friends-page .friend-item:hover{background:#1d2026!important}
+.lunar-friends-page .friend-item.active{background:#2b2f36!important}
+.lunar-friends-page .friend-item:hover .friend-row-more{opacity:1!important}
+.lunar-friends-page .friend-avatar,
+.lunar-friends-page .mini-avatar,
+.lunar-friends-page .dm-avatar{
+  position:relative!important;
+  flex:none!important;
+  overflow:visible!important;
+  display:grid!important;
+  place-items:center!important;
+  border:0!important;
+  border-radius:50%!important;
+  background:#5865f2!important;
+  color:#fff!important;
+  font-weight:700!important;
+}
+.lunar-friends-page .friend-avatar{
+  cursor:pointer!important;
+  width:32px!important;
+  height:32px!important;
+  min-width:32px!important;
+  font-size:10px!important;
+}
+.lunar-friends-page .friend-avatar img,
+.lunar-friends-page .mini-avatar img,
+.lunar-friends-page .dm-avatar img,
+.lunar-friends-page .large-avatar img,
+.lunar-friends-page .friends-profile-avatar img{
+  width:100%!important;
+  height:100%!important;
+  object-fit:cover!important;
+  border-radius:inherit!important;
+}
+.lunar-friends-page .friend-avatar i{
+  position:absolute!important;
+  right:-1px!important;
+  bottom:-1px!important;
+  width:9px!important;
+  height:9px!important;
+  border:2px solid var(--friends-sidebar)!important;
+  border-radius:50%!important;
+  background:var(--friends-grey)!important;
+}
+.lunar-friends-page .friend-avatar i.is-online{background:var(--friends-green)!important}
+.lunar-friends-page .friend-copy{
+  min-width:0!important;
+  flex:1!important;
+  display:flex!important;
+  flex-direction:column!important;
+  gap:1px!important;
+}
+.lunar-friends-page .friend-copy strong{
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+  white-space:nowrap!important;
+  color:#f2f3f5!important;
+  font-size:11px!important;
+  font-weight:650!important;
+}
+.lunar-friends-page .friend-copy span{
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+  white-space:nowrap!important;
+  color:var(--friends-dim)!important;
+  font-size:8px!important;
+}
+.lunar-friends-page .friend-preview{
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+  white-space:nowrap!important;
+  color:#727780!important;
+  font-size:8px!important;
+}
+.lunar-friends-page .friend-unread{
+  min-width:15px!important;
+  height:15px!important;
+  padding:0 4px!important;
+  display:grid!important;
+  place-items:center!important;
+  border-radius:8px!important;
+  background:var(--friends-accent)!important;
+  color:#fff!important;
+  font-size:7px!important;
+  font-weight:800!important;
+}
+.lunar-friends-page .friend-row-more{
+  width:20px!important;
+  height:20px!important;
+  flex:none!important;
+  opacity:0!important;
+  border:0!important;
+  border-radius:4px!important;
+  background:transparent!important;
+  color:#b5bac1!important;
+  transition:opacity .12s ease,background .12s ease,color .12s ease!important;
+}
+.lunar-friends-page .friend-row-more:hover{
+  background:#343840!important;
+  color:#fff!important;
+}
+.lunar-friends-page .friends-empty{
+  margin:14px 8px!important;
+  padding:20px 10px!important;
+  text-align:center!important;
+  color:#777d87!important;
+  font-size:9px!important;
+  line-height:1.5!important;
+}
+.lunar-friends-page .blocked-list-item{
+  display:flex!important;
+  align-items:center!important;
+  gap:8px!important;
+  padding:6px!important;
+  margin:1px 0!important;
+  border-radius:6px!important;
+}
+.lunar-friends-page .blocked-list-item:hover{background:#1d2026!important}
+.lunar-friends-page .blocked-list-item .friend-copy{flex:1!important}
+.lunar-friends-page .blocked-unblock{
+  height:24px!important;
+  padding:0 8px!important;
+  border:0!important;
+  border-radius:4px!important;
+  background:#2b2f36!important;
+  color:#ddd!important;
+  font-size:8px!important;
+}
+.lunar-friends-page .blocked-unblock:hover{background:#343840!important;color:#fff!important}
+
+.lunar-friends-page .dm-panel{
+  position:relative!important;
+  min-width:0!important;
+  min-height:0!important;
+  flex:1!important;
+  overflow:hidden!important;
+  background:#1a1d23!important;
+}
+.lunar-friends-page .dm-empty{
+  position:absolute!important;
+  inset:0!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:8px!important;
+  background:#1a1d23!important;
+}
+.lunar-friends-page .dm-empty-icon{
+  width:52px!important;
+  height:52px!important;
+  display:grid!important;
+  place-items:center!important;
+  border-radius:50%!important;
+  background:#23262d!important;
+  color:#b5bac1!important;
+  font-size:19px!important;
+}
+.lunar-friends-page .dm-empty h1{
+  margin:2px 0 0!important;
+  font-size:18px!important;
+  letter-spacing:-.03em!important;
+}
+.lunar-friends-page .dm-empty p{
+  margin:0!important;
+  max-width:300px!important;
+  text-align:center!important;
+  color:#8b9098!important;
+  font-size:10px!important;
+}
+.lunar-friends-page .primary-button{
+  min-height:30px!important;
+  padding:0 12px!important;
+  border:0!important;
+  border-radius:4px!important;
+  background:var(--friends-accent)!important;
+  color:#fff!important;
+  font-size:10px!important;
+  font-weight:700!important;
+  box-shadow:none!important;
+  transition:background .15s ease,transform .15s ease!important;
+}
+.lunar-friends-page .primary-button:hover{background:#4752c4!important;transform:translateY(-1px)!important}
+
+.lunar-friends-page .dm-view{
+  position:absolute!important;
+  inset:0!important;
+  display:flex!important;
+  flex-direction:column!important;
+  overflow:hidden!important;
+  background:#1a1d23!important;
+}
+.lunar-friends-page .dm-topbar{
+  position:relative!important;
+  z-index:10!important;
+  flex:0 0 48px!important;
+  height:48px!important;
+  min-height:48px!important;
+  display:flex!important;
+  align-items:center!important;
+  gap:8px!important;
+  padding:0 14px!important;
+  border-bottom:1px solid var(--friends-border)!important;
+  background:#1a1d23!important;
+  box-shadow:0 1px 0 rgba(0,0,0,.12)!important;
+}
+.lunar-friends-page .dm-back{display:none!important}
+.lunar-friends-page .mini-avatar{
+  width:28px!important;
+  height:28px!important;
+  font-size:9px!important;
+  cursor:pointer!important;
+}
+.lunar-friends-page .mini-avatar i{
+  position:absolute!important;
+  right:-1px!important;
+  bottom:-1px!important;
+  width:8px!important;
+  height:8px!important;
+  border:2px solid #1a1d23!important;
+  border-radius:50%!important;
+  background:var(--friends-grey)!important;
+}
+.lunar-friends-page .mini-avatar i.is-online{background:var(--friends-green)!important}
+.lunar-friends-page .dm-top-name{
+  min-width:0!important;
+  flex:1!important;
+  display:flex!important;
+  align-items:center!important;
+  cursor:pointer!important;
+}
+.lunar-friends-page .dm-top-name strong{
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+  white-space:nowrap!important;
+  font-size:12px!important;
+  color:#fff!important;
+}
+.lunar-friends-page .dm-top-name span{display:none!important}
+.lunar-friends-page .dm-top-actions{display:none!important}
+.lunar-friends-page .dm-profile-intro{display:none!important}
+.lunar-friends-page .dm-messages{
+  flex:1 1 0!important;
+  min-height:0!important;
+  overflow-y:auto!important;
+  overflow-x:hidden!important;
+  padding:12px 16px 8px!important;
+  background:#1a1d23!important;
+  scrollbar-width:thin!important;
+  scrollbar-color:#2a2e35 transparent!important;
+}
+.lunar-friends-page .dm-date-divider{
+  display:flex!important;
+  align-items:center!important;
+  gap:8px!important;
+  margin:10px 0 8px!important;
+  color:#777d87!important;
+  font-size:8px!important;
+  font-weight:700!important;
+  text-transform:uppercase!important;
+  letter-spacing:.04em!important;
+}
+.lunar-friends-page .dm-date-divider:before,
+.lunar-friends-page .dm-date-divider:after{
+  content:""!important;
+  flex:1!important;
+  height:1px!important;
+  background:var(--friends-border)!important;
+}
+.lunar-friends-page .dm-message{
+  position:relative!important;
+  display:flex!important;
+  gap:9px!important;
+  margin:0!important;
+  padding:4px 6px!important;
+  border-radius:4px!important;
+  background:transparent!important;
+  transition:background .12s ease!important;
+}
+.lunar-friends-page .dm-message:hover{background:#202329!important}
+.lunar-friends-page .dm-avatar{
+  width:28px!important;
+  height:28px!important;
+  min-width:28px!important;
+  font-size:8px!important;
+  cursor:pointer!important;
+}
+.lunar-friends-page .dm-message-content{
+  min-width:0!important;
+  max-width:min(680px,90%)!important;
+}
+.lunar-friends-page .dm-message-meta{
+  display:flex!important;
+  align-items:baseline!important;
+  gap:6px!important;
+  margin-bottom:1px!important;
+}
+.lunar-friends-page .dm-message-meta strong{
+  color:#fff!important;
+  font-size:10px!important;
+  font-weight:650!important;
+}
+.lunar-friends-page .dm-profile-trigger{
+  border:0!important;
+  background:transparent!important;
+  padding:0!important;
+  color:inherit!important;
+  cursor:pointer!important;
+}
+.lunar-friends-page .dm-message-meta time{
+  color:#727780!important;
+  font-size:7px!important;
+}
+.lunar-friends-page .dm-text{
+  color:#dbdee1!important;
+  font-size:10px!important;
+  line-height:1.4!important;
+  overflow-wrap:anywhere!important;
+}
+.lunar-friends-page .dm-edited{color:#727780!important;font-size:7px!important}
+.lunar-friends-page .dm-deleted{
+  display:flex!important;
+  align-items:center!important;
+  gap:5px!important;
+  color:#777d87!important;
+  font-size:9px!important;
+  font-style:italic!important;
+}
+.lunar-friends-page .dm-pending{
+  color:#727780!important;
+  font-size:7px!important;
+}
+.lunar-friends-page .dm-reactions{
+  display:flex!important;
+  flex-wrap:wrap!important;
+  gap:2px!important;
+  margin-top:3px!important;
+}
+.lunar-friends-page .dm-reaction{
+  min-height:20px!important;
+  display:inline-flex!important;
+  align-items:center!important;
+  gap:3px!important;
+  padding:2px 5px!important;
+  border:1px solid rgba(255,255,255,.08)!important;
+  border-radius:5px!important;
+  background:#202329!important;
+  color:#ddd!important;
+  font-size:8px!important;
+}
+.lunar-friends-page .dm-reaction:hover{border-color:rgba(88,101,242,.7)!important;background:#272b32!important}
+.lunar-friends-page .dm-reaction.mine{border-color:rgba(88,101,242,.8)!important;background:rgba(88,101,242,.16)!important}
+.lunar-friends-page .dm-reaction-sticker{width:16px!important;height:16px!important;object-fit:contain!important}
+.lunar-friends-page .dm-gif{display:block!important;max-width:280px!important;max-height:220px!important;border-radius:6px!important;margin-top:4px!important}
+.lunar-friends-page .dm-sticker-attachment{position:relative!important;width:max-content!important;max-width:240px!important;margin-top:4px!important}
+.lunar-friends-page .dm-sticker{display:block!important;max-width:180px!important;max-height:180px!important;object-fit:contain!important}
+.lunar-friends-page .dm-message-actions{
+  position:absolute!important;
+  top:-12px!important;
+  right:6px!important;
+  display:flex!important;
+  gap:2px!important;
+  padding:2px!important;
+  border:1px solid var(--friends-border-strong)!important;
+  border-radius:6px!important;
+  background:#111318!important;
+  box-shadow:0 6px 16px rgba(0,0,0,.3)!important;
+  opacity:0!important;
+  transform:translateY(3px) scale(.96)!important;
+  pointer-events:none!important;
+  transition:opacity .12s ease,transform .12s ease!important;
+}
+.lunar-friends-page .dm-message:hover .dm-message-actions{
+  opacity:1!important;
+  transform:translateY(0) scale(1)!important;
+  pointer-events:auto!important;
+}
+.lunar-friends-page .dm-message-actions button{
+  width:24px!important;
+  height:23px!important;
+  border:0!important;
+  border-radius:4px!important;
+  background:transparent!important;
+  color:#b5bac1!important;
+}
+.lunar-friends-page .dm-message-actions button:hover{background:#2b2f36!important;color:#fff!important}
+.lunar-friends-page .dm-context,
+.lunar-friends-page .gif-preview{
+  flex:none!important;
+  margin:0 14px 6px!important;
+  border:1px solid var(--friends-border)!important;
+  border-radius:6px!important;
+  background:#202329!important;
+}
+.lunar-friends-page .dm-context{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  min-height:28px!important;
+  padding:5px 8px!important;
+  color:#b5bac1!important;
+  font-size:8px!important;
+}
+.lunar-friends-page .dm-context button{
+  width:20px!important;
+  height:20px!important;
+  border:0!important;
+  border-radius:4px!important;
+  background:transparent!important;
+  color:#b5bac1!important;
+}
+.lunar-friends-page .gif-preview{
+  display:flex!important;
+  align-items:center!important;
+  gap:6px!important;
+  padding:5px!important;
+}
+.lunar-friends-page .gif-preview img{width:48px!important;height:36px!important;object-fit:cover!important;border-radius:4px!important}
+.lunar-friends-page .gif-preview div{display:flex!important;flex-direction:column!important;gap:1px!important;flex:1!important}
+.lunar-friends-page .gif-preview strong{font-size:8px!important}
+.lunar-friends-page .gif-preview span{font-size:7px!important;color:var(--friends-dim)!important}
+.lunar-friends-page .gif-preview button{width:22px!important;height:22px!important;border:0!important;border-radius:4px!important;background:#2b2f36!important;color:#ddd!important}
+.lunar-friends-page .dm-composer{
+  position:relative!important;
+  z-index:40!important;
+  flex:none!important;
+  height:40px!important;
+  min-height:40px!important;
+  display:flex!important;
+  align-items:center!important;
+  gap:5px!important;
+  margin:4px 14px 10px!important;
+  padding:4px!important;
+  border:0!important;
+  border-radius:7px!important;
+  background:#111318!important;
+}
+.lunar-friends-page .dm-composer:focus-within{box-shadow:0 0 0 1px rgba(88,101,242,.35)!important}
+.lunar-friends-page .composer-icon,
+.lunar-friends-page .dm-send{
+  width:28px!important;
+  height:28px!important;
+  min-width:28px!important;
+  border:0!important;
+  border-radius:6px!important;
+}
+.lunar-friends-page .composer-icon{
+  background:transparent!important;
+  color:#b5bac1!important;
+}
+.lunar-friends-page .composer-icon:hover{background:#2b2f36!important;color:#fff!important}
+.lunar-friends-page .dm-send{
+  background:var(--friends-accent)!important;
+  color:#fff!important;
+  transition:background .14s ease,transform .14s ease!important;
+}
+.lunar-friends-page .dm-send:hover{background:#4752c4!important;transform:translateY(-1px)!important}
+.lunar-friends-page .dm-composer input{
+  flex:1!important;
+  min-width:0!important;
+  height:28px!important;
+  border:0!important;
+  outline:0!important;
+  background:transparent!important;
+  color:#dbdee1!important;
+  font-size:10px!important;
+}
+.lunar-friends-page .dm-composer input::placeholder{color:#777d87!important}
+.lunar-friends-page .dm-compose-menu{
+  position:absolute!important;
+  left:0!important;
+  bottom:36px!important;
+  width:170px!important;
+  padding:4px!important;
+  border:1px solid var(--friends-border-strong)!important;
+  border-radius:7px!important;
+  background:#111318!important;
+  box-shadow:0 14px 30px rgba(0,0,0,.4)!important;
+  transform-origin:bottom left!important;
+  animation:friendsPop .14s ease!important;
+}
+.lunar-friends-page .dm-compose-menu-item{
+  width:100%!important;
+  min-height:36px!important;
+  display:flex!important;
+  align-items:center!important;
+  gap:7px!important;
+  padding:5px 7px!important;
+  border:0!important;
+  border-radius:4px!important;
+  background:transparent!important;
+  color:#dbdee1!important;
+  text-align:left!important;
+}
+.lunar-friends-page .dm-compose-menu-item:hover{background:#2b2f36!important}
+.lunar-friends-page .dm-compose-menu-item>i,
+.lunar-friends-page .gif-tool{
+  width:24px!important;
+  height:24px!important;
+  display:grid!important;
+  place-items:center!important;
+  border-radius:5px!important;
+  background:#2b2f36!important;
+  color:#b5bac1!important;
+  font-size:10px!important;
+}
+.lunar-friends-page .dm-compose-menu-item span:not(.gif-tool){display:flex!important;flex-direction:column!important;gap:1px!important}
+.lunar-friends-page .dm-compose-menu-item strong{font-size:9px!important}
+.lunar-friends-page .dm-compose-menu-item small{font-size:7px!important;color:#777d87!important}
+@keyframes friendsPop{from{opacity:0;transform:scale(.96) translateY(4px)}to{opacity:1;transform:none}}
+
+.lunar-friends-page .modal-backdrop{
+  position:fixed!important;
+  inset:0!important;
+  z-index:10000!important;
+  display:grid!important;
+  place-items:center!important;
+  background:rgba(0,0,0,.58)!important;
+  backdrop-filter:blur(3px)!important;
+  -webkit-backdrop-filter:blur(3px)!important;
+}
+.lunar-friends-page .friend-modal,
+.lunar-friends-page .forward-modal{
+  width:min(360px,calc(100vw - 30px))!important;
+  max-height:min(520px,calc(100vh - 30px))!important;
+  overflow:auto!important;
+  border:1px solid var(--friends-border-strong)!important;
+  border-radius:8px!important;
+  background:#111318!important;
+  box-shadow:0 20px 60px rgba(0,0,0,.5)!important;
+  animation:friendsPop .16s ease!important;
+}
+.lunar-friends-page .modal-head{
+  height:42px!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  padding:0 12px!important;
+  border-bottom:1px solid var(--friends-border)!important;
+}
+.lunar-friends-page .modal-head strong{font-size:12px!important}
+.lunar-friends-page .modal-head button{
+  width:26px!important;
+  height:26px!important;
+  border:0!important;
+  border-radius:4px!important;
+  background:transparent!important;
+  color:#b5bac1!important;
+}
+.lunar-friends-page .modal-head button:hover{background:#2b2f36!important;color:#fff!important}
+.lunar-friends-page .friend-modal>p,
+.lunar-friends-page .forward-question{
+  margin:10px 12px!important;
+  color:#8b9098!important;
+  font-size:9px!important;
+}
+.lunar-friends-page .friend-search{
+  display:flex!important;
+  align-items:center!important;
+  gap:6px!important;
+  height:32px!important;
+  margin:0 12px 8px!important;
+  padding:0 8px!important;
+  border-radius:5px!important;
+  background:#0c0e12!important;
+  border:1px solid var(--friends-border)!important;
+  color:#777d87!important;
+}
+.lunar-friends-page .friend-search input{flex:1!important;min-width:0!important;border:0!important;outline:0!important;background:transparent!important;color:#fff!important;font-size:9px!important}
+.lunar-friends-page .friend-search-results,
+.lunar-friends-page .forward-friends{padding:0 6px 8px!important}
+.lunar-friends-page .search-user{
+  display:flex!important;
+  align-items:center!important;
+  gap:7px!important;
+  padding:6px!important;
+  border-radius:5px!important;
+}
+.lunar-friends-page .search-user:hover{background:#1d2026!important}
+.lunar-friends-page .search-user-info{flex:1!important;display:flex!important;flex-direction:column!important;gap:1px!important}
+.lunar-friends-page .search-user-info strong{font-size:9px!important}
+.lunar-friends-page .search-user-info span{font-size:7px!important;color:#777d87!important}
+.lunar-friends-page .search-user button{
+  height:24px!important;
+  padding:0 8px!important;
+  border:0!important;
+  border-radius:4px!important;
+  background:var(--friends-accent)!important;
+  color:#fff!important;
+  font-size:7px!important;
+}
+.lunar-friends-page .search-user button:disabled{opacity:.5!important}
+.lunar-friends-page .gif-panel{
+  position:fixed!important;
+  z-index:11000!important;
+  width:min(340px,calc(100vw - 32px))!important;
+  height:min(440px,65vh)!important;
+  right:24px!important;
+  bottom:60px!important;
+  padding:0!important;
+  border-radius:14px!important;
+  background:rgba(13,16,22,.98)!important;
+  border:1px solid rgba(255,255,255,.1)!important;
+  box-shadow:0 20px 60px rgba(0,0,0,.45)!important;
+  overflow:hidden!important;
+  display:flex!important;
+  flex-direction:column!important;
+  animation:friendsPop .14s ease!important;
+}
+.lunar-friends-page .gif-panel[hidden]{display:none!important}
+.lunar-friends-page .gif-panel .gif-head{
+  min-height:48px!important;
+  box-sizing:border-box!important;
+  padding:10px 12px!important;
+  border-bottom:1px solid rgba(255,255,255,.08)!important;
+  flex:0 0 auto!important;
+}
+.lunar-friends-page .gif-panel .gif-head strong{display:block!important;font-size:10px!important}
+.lunar-friends-page .gif-panel .gif-head span{display:block!important;margin-top:1px!important;color:#777d87!important;font-size:7px!important}
+.lunar-friends-page .gif-panel .gif-head button{
+  width:26px!important;height:26px!important;border:0!important;border-radius:6px!important;
+  background:rgba(255,255,255,.035)!important;color:#b5bac1!important;
+}
+.lunar-friends-page .gif-panel .gif-search{
+  height:34px!important;
+  box-sizing:border-box!important;
+  margin:10px 11px 7px!important;
+  padding:0 6px 0 10px!important;
+  border:1px solid rgba(255,255,255,.07)!important;
+  border-radius:10px!important;
+  background:rgba(255,255,255,.045)!important;
+  flex:0 0 auto!important;
+}
+.lunar-friends-page .gif-panel .gif-search input{flex:1!important;min-width:0!important;border:0!important;outline:0!important;background:transparent!important;color:#fff!important;font-size:10px!important;padding:0 6px!important}
+.lunar-friends-page .gif-panel .gif-search-clear{
+  width:24px!important;height:24px!important;border:0!important;border-radius:6px!important;
+  background:transparent!important;color:#777f8d!important;cursor:pointer!important;
+}
+.lunar-friends-page .gif-panel .gif-search-clear:hover{background:rgba(255,255,255,.07)!important;color:#fff!important}
+.lunar-friends-page .gif-panel .gif-tabs{
+  padding:0 11px 7px!important;gap:4px!important;flex:0 0 auto!important;
+}
+.lunar-friends-page .gif-panel .gif-tab{
+  flex:1!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:5px!important;
+  padding:7px 8px!important;border:1px solid transparent!important;border-radius:9px!important;
+  background:transparent!important;color:#7d8593!important;font-size:9px!important;
+}
+.lunar-friends-page .gif-panel .gif-tab.active{
+  background:rgba(255,255,255,.075)!important;border-color:rgba(255,255,255,.08)!important;color:#fff!important;
+}
+.lunar-friends-page .gif-panel .gif-grid{
+  min-height:0!important;flex:1 1 auto!important;display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:6px!important;padding:4px 11px 11px!important;
+  overflow-y:auto!important;overflow-x:hidden!important;align-content:start!important;
+}
+.lunar-friends-page .gif-panel .gif-card{
+  min-height:64px!important;aspect-ratio:1!important;border:1px solid rgba(255,255,255,.07)!important;
+  border-radius:9px!important;background:rgba(255,255,255,.025)!important;
+  transition:.16s ease!important;position:relative!important;overflow:hidden!important;
+}
+.lunar-friends-page .gif-panel .gif-card:hover{
+  transform:translateY(-1px)!important;border-color:rgba(145,117,255,.28)!important;background:rgba(145,117,255,.08)!important;
+}
+.lunar-friends-page .gif-panel .gif-card img{width:100%!important;height:100%!important;display:block!important;object-fit:cover!important}
+.lunar-friends-page .gif-panel .gif-fav{
+  right:4px!important;top:4px!important;width:22px!important;height:22px!important;
+  display:grid!important;place-items:center!important;border:1px solid rgba(255,255,255,.13)!important;
+  background:rgba(8,10,14,.82)!important;color:#aab1bd!important;opacity:0!important;
+}
+.lunar-friends-page .gif-panel .gif-card:hover .gif-fav,
+.lunar-friends-page .gif-panel .gif-fav.is-saved{opacity:1!important}
+.lunar-friends-page .gif-panel .gif-status{
+  flex:0 0 auto!important;min-height:16px!important;padding:3px 10px 6px!important;
+  text-align:center!important;color:#777d87!important;font-size:7px!important;
+}
+
+.lunar-friends-page .emoji-sticker-picker{
+  position:fixed!important;
+  z-index:12000!important;
+  width:min(340px,calc(100vw - 20px))!important;
+  max-height:calc(100vh - 80px)!important;
+  overflow:hidden!important;
+  border:1px solid var(--friends-border-strong)!important;
+  border-radius:8px!important;
+  background:#111318!important;
+  box-shadow:0 18px 50px rgba(0,0,0,.5)!important;
+  animation:friendsPop .14s ease!important;
+}
+.lunar-friends-page .emoji-sticker-picker-head{
+  height:38px!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  padding:0 6px!important;
+  border-bottom:1px solid var(--friends-border)!important;
+}
+.lunar-friends-page .emoji-sticker-tabs{display:flex!important;gap:2px!important}
+.lunar-friends-page .emoji-sticker-tab{
+  height:26px!important;
+  padding:0 8px!important;
+  border:0!important;
+  border-radius:4px!important;
+  background:transparent!important;
+  color:#777d87!important;
+  font-size:8px!important;
+}
+.lunar-friends-page .emoji-sticker-tab.active{background:#2b2f36!important;color:#fff!important}
+.lunar-friends-page .emoji-sticker-close{width:26px!important;height:26px!important;border:0!important;border-radius:4px!important;background:transparent!important;color:#b5bac1!important}
+.lunar-friends-page .emoji-sticker-pane{display:none!important}
+.lunar-friends-page .emoji-sticker-pane.active{display:block!important}
+.lunar-friends-page .emoji-picker-host{min-height:320px!important}
+.lunar-friends-page emoji-picker{width:100%!important;height:380px!important;max-height:calc(100vh - 120px)!important;--background:#111318!important;--border-color:rgba(255,255,255,.06)!important;--button-hover-background:#2b2f36!important;--button-active-background:#343942!important;--category-font-color:#8b9098!important;--emoji-size:20px!important}
+.lunar-friends-page .friend-sticker-drawer{
+  width:100%!important;
+  max-height:400px!important;
+  overflow:hidden!important;
+  background:#111318!important;
+}
+.lunar-friends-page .friend-sticker-drawer[aria-hidden="true"]{display:none!important}
+.lunar-friends-page .friend-sticker-drawer[aria-hidden="false"]{display:block!important}
+.lunar-friends-page .sticker-drawer-head{display:flex!important;align-items:center!important;justify-content:space-between!important;padding:8px!important;border-bottom:1px solid var(--friends-border)!important}
+.lunar-friends-page .sticker-drawer-head strong{display:block!important;font-size:9px!important}
+.lunar-friends-page .sticker-drawer-head span{display:block!important;margin-top:1px!important;color:#777d87!important;font-size:7px!important}
+.lunar-friends-page .sticker-head-actions{display:flex!important;gap:2px!important}
+.lunar-friends-page .sticker-create-button,.lunar-friends-page .sticker-close-button{height:24px!important;border:0!important;border-radius:4px!important;background:#2b2f36!important;color:#ddd!important}
+.lunar-friends-page .sticker-create-button{padding:0 7px!important;font-size:7px!important}
+.lunar-friends-page .sticker-close-button{width:24px!important}
+.lunar-friends-page .sticker-grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:4px!important;max-height:280px!important;overflow:auto!important;padding:6px!important}
+.lunar-friends-page .sticker-grid button{min-height:64px!important;border:0!important;border-radius:5px!important;background:#202329!important;color:#aaa!important}
+.lunar-friends-page .sticker-grid button:hover{background:#2b2f36!important}
+.lunar-friends-page .sticker-grid img{width:40px!important;height:40px!important;object-fit:contain!important;display:block!important;margin:auto!important}
+.lunar-friends-page .sticker-grid span{display:block!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;padding:2px 3px 0!important;font-size:6px!important}
+.lunar-friends-page .sticker-empty{padding:24px 10px!important;text-align:center!important;color:#777d87!important;font-size:8px!important}
+.lunar-friends-page .sticker-create-inline{padding:8px!important;border-bottom:1px solid var(--friends-border)!important}
+.lunar-friends-page .sticker-create-inline-head{display:flex!important;justify-content:space-between!important}
+.lunar-friends-page .sticker-create-inline-head strong{font-size:8px!important}
+.lunar-friends-page .sticker-create-inline-head span{display:block!important;margin-top:1px!important;color:#777d87!important;font-size:6px!important}
+.lunar-friends-page .sticker-create-inline-head button{width:22px!important;height:22px!important;border:0!important;border-radius:4px!important;background:#2b2f36!important;color:#ddd!important}
+.lunar-friends-page .sticker-upload-zone{margin-top:6px!important}
+.lunar-friends-page #friend-sticker-create-form label{display:block!important;margin-top:5px!important;color:#b5bac1!important;font-size:7px!important}
+.lunar-friends-page #friend-sticker-create-form input,.lunar-friends-page #friend-sticker-create-form select{width:100%!important;margin-top:2px!important;padding:6px!important;border:1px solid var(--friends-border)!important;border-radius:4px!important;background:#0c0e12!important;color:#fff!important}
+.lunar-friends-page .sticker-create-row{display:grid!important;grid-template-columns:1fr 1fr!important;gap:4px!important}
+.lunar-friends-page .sticker-create-actions{display:flex!important;justify-content:flex-end!important;gap:4px!important;margin-top:7px!important}
+.lunar-friends-page .sticker-create-actions button{height:24px!important;padding:0 8px!important;border:0!important;border-radius:4px!important;background:#2b2f36!important;color:#ddd!important;font-size:7px!important}
+.lunar-friends-page #friend-save-sticker-create{background:var(--friends-accent)!important;color:#fff!important}
+
+.lunar-friends-page .message-menu,
+.lunar-friends-page .friend-context-menu{
+  position:fixed!important;
+  z-index:15000!important;
+  min-width:150px!important;
+  padding:4px!important;
+  border:1px solid var(--friends-border-strong)!important;
+  border-radius:6px!important;
+  background:#111318!important;
+  box-shadow:0 14px 40px rgba(0,0,0,.45)!important;
+}
+.lunar-friends-page .message-menu button,
+.lunar-friends-page .friend-context-menu button{
+  width:100%!important;
+  min-height:28px!important;
+  display:flex!important;
+  align-items:center!important;
+  gap:7px!important;
+  padding:0 7px!important;
+  border:0!important;
+  border-radius:4px!important;
+  background:transparent!important;
+  color:#dbdee1!important;
+  text-align:left!important;
+  font-size:8px!important;
+}
+.lunar-friends-page .message-menu button:hover,
+.lunar-friends-page .friend-context-menu button:hover{background:#2b2f36!important;color:#fff!important}
+.lunar-friends-page .friend-context-menu button:disabled{opacity:.45!important;cursor:default!important}
+
+.lunar-friends-page .friends-profile-modal{
+  position:fixed!important;
+  inset:0!important;
+  z-index:14000!important;
+  background:rgba(0,0,0,.24)!important;
+  pointer-events:auto!important;
+}
+.lunar-friends-page .friends-profile-card{
+  position:fixed!important;
+  top:0!important;
+  right:0!important;
+  bottom:0!important;
+  left:auto!important;
+  width:min(320px,92vw)!important;
+  height:100%!important;
+  overflow:auto!important;
+  transform:none!important;
+  border-left:1px solid var(--friends-border-strong)!important;
+  background-color:#111318!important;
+  background-repeat:no-repeat!important;
+  background-position:center!important;
+  background-size:cover!important;
+  box-shadow:-18px 0 50px rgba(0,0,0,.4)!important;
+  pointer-events:auto!important;
+  animation:friendsSlide .18s cubic-bezier(.2,.8,.2,1)!important;
+}
+@keyframes friendsSlide{from{opacity:0;transform:translateX(20px)!important}to{opacity:1;transform:none!important}}
+.lunar-friends-page .friends-profile-close{
+  position:absolute!important;
+  top:11px!important;
+  right:11px!important;
+  z-index:2!important;
+  width:26px!important;
+  height:26px!important;
+  border:0!important;
+  border-radius:5px!important;
+  background:rgba(0,0,0,.42)!important;
+  color:#fff!important;
+}
+.lunar-friends-page .friends-profile-banner{
+  height:120px!important;
+  background-color:#20242b!important;
+  background-position:center!important;
+  background-size:cover!important;
+}
+.lunar-friends-page .friends-profile-body{
+  position:relative!important;
+  padding:0 14px 18px!important;
+}
+.lunar-friends-page .friends-profile-avatar{
+  width:64px!important;
+  height:64px!important;
+  margin-top:-32px!important;
+  border:4px solid #111318!important;
+  border-radius:50%!important;
+  overflow:hidden!important;
+  display:grid!important;
+  place-items:center!important;
+  background:#5865f2!important;
+  color:#fff!important;
+  font-size:14px!important;
+  font-weight:700!important;
+}
+.lunar-friends-page .friends-profile-name{
+  display:flex!important;
+  align-items:center!important;
+  gap:6px!important;
+  margin-top:8px!important;
+}
+.lunar-friends-page .friends-profile-name h2{margin:0!important;font-size:16px!important}
+.lunar-friends-page .friends-profile-owner{padding:2px 5px!important;border-radius:3px!important;background:rgba(88,101,242,.2)!important;color:#9da7ff!important;font-size:6px!important;font-weight:800!important;text-transform:uppercase!important}
+.lunar-friends-page .friends-profile-username{margin-top:2px!important;color:#b5bac1!important;font-size:9px!important}
+.lunar-friends-page .friends-profile-status{
+  margin-top:11px!important;
+  padding-bottom:10px!important;
+  border-bottom:1px solid var(--friends-border)!important;
+  color:#b5bac1!important;
+  font-size:8px!important;
+}
+.lunar-friends-page .friends-profile-status:before{
+  content:""!important;
+  display:inline-block!important;
+  width:7px!important;
+  height:7px!important;
+  margin-right:5px!important;
+  border-radius:50%!important;
+  background:var(--friends-grey)!important;
+}
+.lunar-friends-page .friends-profile-status.is-online:before{background:var(--friends-green)!important}
+.lunar-friends-page .friends-profile-member{
+  margin-top:6px!important;
+  color:#777d87!important;
+  font-size:7px!important;
+}
+.lunar-friends-page .friends-profile-bio{
+  margin:12px 0!important;
+  color:#dbdee1!important;
+  font-size:9px!important;
+  line-height:1.5!important;
+}
+.lunar-friends-page .friends-profile-mutuals{
+  padding:9px 0!important;
+  border-top:1px solid var(--friends-border)!important;
+  border-bottom:1px solid var(--friends-border)!important;
+}
+.lunar-friends-page .friends-profile-mutuals strong{font-size:8px!important}
+.lunar-friends-page .friends-profile-mutuals>div{display:flex!important;gap:4px!important;margin-top:6px!important}
+.lunar-friends-page .friends-profile-mutuals img,.lunar-friends-page .friends-profile-mutuals span{width:24px!important;height:24px!important;border-radius:50%!important;display:grid!important;place-items:center!important;object-fit:cover!important;background:#2b2f36!important;color:#fff!important;font-size:7px!important}
+.lunar-friends-page .friends-profile-actions{
+  display:flex!important;
+  flex-wrap:wrap!important;
+  gap:4px!important;
+  margin-top:11px!important;
+}
+.lunar-friends-page .friends-profile-actions button{
+  height:28px!important;
+  padding:0 9px!important;
+  border:0!important;
+  border-radius:4px!important;
+  font-size:8px!important;
+  font-weight:700!important;
+}
+.lunar-friends-page .message-action{background:var(--friends-accent)!important;color:#fff!important}
+.lunar-friends-page .friend-action{background:#248046!important;color:#fff!important}
+.lunar-friends-page .block-action{background:#2b2f36!important;color:#ddd!important}
+.lunar-friends-page .report-action{background:rgba(237,66,69,.15)!important;color:#ff8a8d!important}
+.lunar-friends-page .friends-profile-roles{display:flex!important;flex-wrap:wrap!important;gap:3px!important;margin-top:12px!important}
+.lunar-friends-page .friends-profile-roles span{padding:3px 5px!important;border-radius:3px!important;background:#2b2f36!important;color:#b5bac1!important;font-size:6px!important}
+.lunar-friends-page .friends-profile-stickers{display:grid!important;grid-template-columns:repeat(4,1fr)!important;gap:4px!important;margin-top:12px!important}
+.lunar-friends-page .friends-profile-stickers img{width:100%!important;aspect-ratio:1!important;object-fit:contain!important;border-radius:5px!important;background:#1d2026!important}
+
+.lunar-friends-page .friends-toast{
+  position:fixed!important;
+  right:16px!important;
+  bottom:16px!important;
+  z-index:20000!important;
+  padding:8px 10px!important;
+  border:1px solid var(--friends-border-strong)!important;
+  border-radius:6px!important;
+  background:#111318!important;
+  color:#fff!important;
+  font-size:8px!important;
+  box-shadow:0 10px 25px rgba(0,0,0,.35)!important;
+  opacity:0!important;
+  pointer-events:none!important;
+  transform:translateY(6px)!important;
+  transition:opacity .16s ease,transform .16s ease!important;
+}
+.lunar-friends-page .friends-toast.show{opacity:1!important;transform:none!important}
+
+.lunar-friends-page ::-webkit-scrollbar{width:5px!important;height:5px!important}
+.lunar-friends-page ::-webkit-scrollbar-track{background:transparent!important}
+.lunar-friends-page ::-webkit-scrollbar-thumb{background:#292d34!important;border-radius:99px!important}
+.lunar-friends-page ::-webkit-scrollbar-thumb:hover{background:#353a43!important}
+
+@media(max-width:900px){
+  .lunar-friends-page .friends-app{top:52px!important;right:0!important;bottom:0!important;left:0!important;width:100%!important;height:calc(100vh - 52px)!important;max-height:none!important;transform:none!important;border-radius:0!important}
+  .lunar-friends-page .friends-sidebar{width:200px!important;min-width:200px!important}
+  .lunar-friends-page .friends-profile-card{width:min(300px,92vw)!important}
+}
+@media(max-width:700px){
+  .lunar-friends-page .nav-bar{top:4px!important;left:5px!important;right:5px!important;height:44px!important;min-height:44px!important;border-radius:9px!important}
+  .lunar-friends-page .friends-app{top:52px!important}
+  .lunar-friends-page .friends-sidebar{width:100%!important;min-width:0!important}
+  .lunar-friends-page .dm-panel{display:none!important}
+  .lunar-friends-page .friends-app.dm-open .friends-sidebar{display:none!important}
+  .lunar-friends-page .friends-app.dm-open .dm-panel{display:block!important}
+  .lunar-friends-page .dm-back{display:grid!important}
+  .lunar-friends-page .dm-topbar{padding:0 10px!important}
+  .lunar-friends-page .dm-messages{padding:8px 8px!important}
+  .lunar-friends-page .dm-composer{margin:4px 8px 8px!important}
+  .lunar-friends-page .friends-profile-card{width:100%!important}
+  .lunar-friends-page .gif-panel{right:8px!important;bottom:56px!important;width:min(320px,calc(100vw - 16px))!important}
+}
+
+.lunar-friends-page [hidden]{display:none!important}
+.lunar-friends-page .friend-sticker-drawer[aria-hidden="true"]{display:none!important}
+
+.lunar-friends-page .dm-message-actions{
+  top:-10px!important;
+  right:6px!important;
+  opacity:0!important;
+  transform:translateY(-4px) scale(.96)!important;
+  pointer-events:none!important;
+  transition:opacity .14s ease,transform .14s ease!important;
+}
+.lunar-friends-page .dm-message:hover .dm-message-actions,
+.lunar-friends-page .dm-message:focus-within .dm-message-actions{
+  opacity:1!important;
+  transform:translateY(0) scale(1)!important;
+  pointer-events:auto!important;
+}
+.lunar-friends-page .dm-message-actions button{
+  width:24px!important;
+  height:23px!important;
+  display:grid!important;
+  place-items:center!important;
+  border:0!important;
+  border-radius:4px!important;
+  background:transparent!important;
+  color:#b5bac1!important;
+  cursor:pointer!important;
+}
+.lunar-friends-page .dm-message-actions button:hover{
+  background:#343840!important;
+  color:#fff!important;
+}
+.lunar-friends-page .dm-message-actions button[data-action="delete"]:hover{
+  background:rgba(237,66,69,.16)!important;
+  color:#ff8a8d!important;
+}
+.lunar-friends-page .dm-message-editing{
+  background:transparent!important;
+}
+.lunar-friends-page .dm-inline-edit{
+  width:min(640px,calc(100% - 20px))!important;
+  padding:7px!important;
+  border:1px solid rgba(88,101,242,.55)!important;
+  border-radius:7px!important;
+  background:#111318!important;
+}
+.lunar-friends-page .dm-inline-edit textarea{
+  display:block!important;
+  width:100%!important;
+  min-height:52px!important;
+  resize:vertical!important;
+  border:0!important;
+  outline:0!important;
+  background:transparent!important;
+  color:#dbdee1!important;
+  font:inherit!important;
+  font-size:10px!important;
+  line-height:1.4!important;
+}
+.lunar-friends-page .dm-inline-edit-actions{
+  display:flex!important;
+  justify-content:flex-end!important;
+  gap:4px!important;
+  margin-top:5px!important;
+}
+.lunar-friends-page .dm-inline-edit-actions button{
+  min-width:48px!important;
+  height:24px!important;
+  padding:0 8px!important;
+  border:0!important;
+  border-radius:4px!important;
+  background:#2b2f36!important;
+  color:#ddd!important;
+  font-size:8px!important;
+  font-weight:700!important;
+}
+.lunar-friends-page .dm-inline-edit-actions button[data-inline-edit="save"]{
+  background:var(--friends-accent)!important;
+  color:#fff!important;
+}
+.lunar-friends-page .dm-image{
+  display:block!important;
+  width:auto!important;
+  max-width:min(380px,80vw)!important;
+  max-height:280px!important;
+  margin-top:4px!important;
+  border-radius:7px!important;
+  object-fit:contain!important;
+  background:#111318!important;
+}
+.lunar-friends-page .dm-image-preview{
+  position:relative!important;
+  margin-bottom:5px!important;
+}
+.lunar-friends-page .dm-image-preview img{
+  width:48px!important;
+  height:36px!important;
+  object-fit:cover!important;
+  border-radius:4px!important;
+}
+.lunar-friends-page .dm-image-preview button{
+  width:22px!important;
+  height:22px!important;
+  border:0!important;
+  border-radius:4px!important;
+  background:#2b2f36!important;
+  color:#ddd!important;
+}
+@media(max-width:700px){
+  .lunar-friends-page .dm-message-actions{
+    opacity:1!important;
+    transform:none!important;
+    pointer-events:auto!important;
+  }
+  .lunar-friends-page .dm-message-actions button[data-action="copy"],
+  .lunar-friends-page .dm-message-actions button[data-action="forward"],
+  .lunar-friends-page .dm-message-actions button[data-action="react"],
+  .lunar-friends-page .dm-message-actions button[data-action="reply"],
+  .lunar-friends-page .dm-message-actions button[data-action="edit"],
+  .lunar-friends-page .dm-message-actions button[data-action="delete"]{
+    display:none!important;
+  }
+  .lunar-friends-page .dm-message-actions button[data-action="menu"]{display:grid!important}
+}
+
+.lunar-friends-page .modal-backdrop[hidden],
+.lunar-friends-page .friend-modal[hidden],
+.lunar-friends-page .forward-modal[hidden],
+.lunar-friends-page .dm-compose-menu[hidden],
+.lunar-friends-page .gif-panel[hidden],
+.lunar-friends-page .emoji-sticker-picker[hidden]{display:none!important}
+
+.lunar-friends-page .quick-reactions{position:absolute;right:calc(100% + 5px);top:1px;display:flex;gap:2px;padding:2px;border:1px solid var(--friends-border-strong);border-radius:6px;background:#111318;box-shadow:0 6px 16px rgba(0,0,0,.3);opacity:0;transform:translateY(3px) scale(.96);pointer-events:none;transition:opacity .12s ease,transform .12s ease}
+.lunar-friends-page .dm-message:hover .quick-reactions{opacity:1;transform:none;pointer-events:auto}
+.lunar-friends-page .quick-reactions button{width:24px!important;height:22px!important;font-size:11px!important;padding:0!important}
+
+.chat-role-badge{display:inline-flex;align-items:center;margin-left:3px;padding:1px 3px;border-radius:3px;font-size:6px;font-weight:800;line-height:1.1;letter-spacing:.04em;vertical-align:middle;text-transform:uppercase}
+.chat-role-badge.owner{background:rgba(255,193,7,.14);color:#ffd76a;border:1px solid rgba(255,193,7,.24)}
+.chat-role-badge.co-owner{background:rgba(145,117,255,.14);color:#c8baff;border:1px solid rgba(145,117,255,.24)}
+
+.lunar-friends-page .friend-avatar{position:relative!important;display:grid!important;place-items:center!important;flex:0 0 32px!important;width:32px!important;height:32px!important;min-width:32px!important;max-width:32px!important;min-height:32px!important;max-height:32px!important;overflow:hidden!important;box-sizing:border-box!important}
+.lunar-friends-page .friend-avatar img{display:block!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-width:100%!important;max-height:100%!important;object-fit:cover!important;object-position:center!important;border-radius:50%!important}
+.lunar-friends-page .mini-avatar,.lunar-friends-page .large-avatar,.lunar-friends-page .friends-profile-avatar{position:relative!important;overflow:hidden!important;box-sizing:border-box!important}
+.lunar-friends-page .mini-avatar img,.lunar-friends-page .large-avatar img,.lunar-friends-page .friends-profile-avatar img{display:block!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-width:100%!important;max-height:100%!important;object-fit:cover!important;object-position:center!important}
+
+/* Profile role management */
+.profile-role-manager{margin-top:12px;padding:10px;border:1px solid var(--lunar-border);border-radius:10px;background:rgba(255,255,255,.025)}
+.profile-role-manager-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.profile-role-manager-head strong{display:block;color:#eef0f5;font-size:10px;font-weight:900}
+.profile-role-manager-head span{display:block;margin-top:2px;color:#747d8e;font-size:8px;line-height:1.35}
+.profile-role-manager-list{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
+.profile-role-edit-tag{display:inline-flex;align-items:center;gap:4px;padding:4px 6px;border:1px solid rgba(145,117,255,.24);border-radius:6px;background:rgba(145,117,255,.08);color:#d7ceff;font-size:8px;font-weight:800}
+.profile-role-edit-tag button{width:15px;height:15px;padding:0;border:0;border-radius:4px;background:transparent;color:#8d84a8;cursor:pointer}
+.profile-role-edit-tag button:hover{background:rgba(255,255,255,.08);color:#fff}
+.profile-role-manager-add{display:flex;gap:5px}
+.profile-role-manager-add input{min-width:0;flex:1;height:27px;padding:0 8px;border:1px solid var(--lunar-border);border-radius:7px;background:rgba(0,0,0,.14);color:#eef0f5;font:inherit;font-size:9px;outline:none}
+.profile-role-manager-add input:focus{border-color:rgba(145,117,255,.45);box-shadow:0 0 0 2px rgba(145,117,255,.08)}
+.profile-role-manager-add button{height:27px;padding:0 9px;border:1px solid rgba(145,117,255,.25);border-radius:7px;background:rgba(145,117,255,.12);color:#d9d0ff;font-size:9px;font-weight:900;cursor:pointer}
+.profile-role-manager-add button:hover{background:rgba(145,117,255,.2);color:#fff}
+
+
+/* Friends UI — fluid sizing and readable typography */
+.lunar-friends-page .friends-app{
+  position:fixed!important;
+  top:clamp(54px,6vh,74px)!important;
+  left:50%!important;
+  width:min(86vw,1280px)!important;
+  height:min(82vh,800px)!important;
+  max-width:calc(100vw - 28px)!important;
+  max-height:calc(100vh - 70px)!important;
+  min-width:0!important;
+  min-height:460px!important;
+  transform:translateX(-50%)!important;
+  display:flex!important;
+  overflow:hidden!important;
+  border-radius:18px!important;
+  background:#181b21!important;
+  box-shadow:0 24px 70px rgba(0,0,0,.42)!important;
+}
+.lunar-friends-page .friends-sidebar{
+  flex:0 0 clamp(250px,25vw,320px)!important;
+  width:clamp(250px,25vw,320px)!important;
+  min-width:250px!important;
+  max-width:320px!important;
+}
+.lunar-friends-page .friends-sidebar-head{
+  height:64px!important;
+  min-height:64px!important;
+  padding:0 16px!important;
+}
+.lunar-friends-page .friends-sidebar-head strong{font-size:clamp(16px,1.35vw,19px)!important}
+.lunar-friends-page .friends-sidebar-head span{font-size:clamp(10px,.85vw,12px)!important;margin-top:3px!important}
+.lunar-friends-page .friends-sidebar-head button{
+  width:32px!important;height:32px!important;border-radius:9px!important;font-size:14px!important;
+}
+.lunar-friends-page .friends-search-bar{
+  height:40px!important;
+  min-height:40px!important;
+  margin:12px 12px 10px!important;
+  padding:0 11px!important;
+  border-radius:10px!important;
+}
+.lunar-friends-page .friends-search-bar input{font-size:12px!important}
+.lunar-friends-page .friends-tabs{
+  gap:4px!important;
+  margin:0 10px 10px!important;
+  padding:3px!important;
+  border-radius:10px!important;
+  background:rgba(255,255,255,.025)!important;
+}
+.lunar-friends-page .friends-tab{
+  min-height:34px!important;
+  padding:6px 8px!important;
+  border-radius:8px!important;
+  font-size:11px!important;
+}
+.lunar-friends-page .friends-tab i{margin-right:4px!important}
+.lunar-friends-page .friends-tab b{top:3px!important;right:3px!important;min-width:15px!important;height:15px!important;font-size:9px!important}
+.lunar-friends-page .friends-list{padding:3px 10px 12px!important}
+.lunar-friends-page .friend-item{
+  min-height:58px!important;
+  gap:11px!important;
+  margin:2px 0!important;
+  padding:8px 10px!important;
+  border-radius:10px!important;
+}
+.lunar-friends-page .friend-avatar{
+  width:38px!important;height:38px!important;min-width:38px!important;font-size:12px!important;
+}
+.lunar-friends-page .friend-avatar i{width:11px!important;height:11px!important}
+.lunar-friends-page .friend-copy{gap:3px!important}
+.lunar-friends-page .friend-copy strong{font-size:13px!important}
+.lunar-friends-page .friend-copy span,.lunar-friends-page .friend-preview{font-size:10px!important}
+.lunar-friends-page .friend-unread{min-width:18px!important;height:18px!important;font-size:9px!important}
+.lunar-friends-page .friend-row-more{width:28px!important;height:28px!important;font-size:12px!important}
+
+.lunar-friends-page .dm-panel{flex:1 1 auto!important;min-width:0!important;width:0!important}
+.lunar-friends-page .dm-topbar{
+  flex:0 0 64px!important;
+  height:64px!important;
+  min-height:64px!important;
+  gap:12px!important;
+  padding:0 20px!important;
+}
+.lunar-friends-page .mini-avatar{width:38px!important;height:38px!important;font-size:12px!important}
+.lunar-friends-page .mini-avatar i{width:10px!important;height:10px!important}
+.lunar-friends-page .dm-top-name strong{font-size:15px!important}
+.lunar-friends-page .dm-messages{
+  padding:20px clamp(18px,2.5vw,34px) 12px!important;
+}
+.lunar-friends-page .dm-date-divider{
+  gap:12px!important;
+  margin:14px 0 12px!important;
+  font-size:10px!important;
+}
+.lunar-friends-page .dm-message{
+  gap:12px!important;
+  padding:8px 8px!important;
+  border-radius:8px!important;
+}
+.lunar-friends-page .dm-avatar{
+  width:38px!important;height:38px!important;min-width:38px!important;font-size:11px!important;
+}
+.lunar-friends-page .dm-message-content{max-width:min(780px,90%)!important}
+.lunar-friends-page .dm-message-meta{
+  gap:8px!important;
+  margin-bottom:3px!important;
+}
+.lunar-friends-page .dm-message-meta strong{
+  font-size:13px!important;
+  line-height:1.25!important;
+}
+.lunar-friends-page .dm-message-meta time{font-size:9px!important}
+.lunar-friends-page .dm-text{
+  font-size:14px!important;
+  line-height:1.5!important;
+  letter-spacing:0!important;
+}
+.lunar-friends-page .dm-edited{font-size:9px!important}
+.lunar-friends-page .dm-deleted{font-size:11px!important}
+.lunar-friends-page .dm-pending{font-size:9px!important}
+.lunar-friends-page .dm-reactions{gap:4px!important;margin-top:6px!important}
+.lunar-friends-page .dm-reaction{
+  min-height:26px!important;
+  padding:3px 8px!important;
+  border-radius:8px!important;
+  font-size:11px!important;
+}
+.lunar-friends-page .dm-reaction-sticker{width:19px!important;height:19px!important}
+.lunar-friends-page .dm-gif{max-width:min(360px,70%)!important;max-height:280px!important;border-radius:10px!important}
+.lunar-friends-page .dm-sticker{max-width:210px!important;max-height:210px!important}
+
+.lunar-friends-page .dm-message-actions{
+  top:-14px!important;
+  right:8px!important;
+  gap:3px!important;
+  padding:3px!important;
+  border-radius:8px!important;
+}
+.lunar-friends-page .dm-message-actions button{
+  width:30px!important;height:29px!important;border-radius:6px!important;font-size:12px!important;
+}
+.lunar-friends-page .dm-context,
+.lunar-friends-page .gif-preview{
+  margin:0 20px 8px!important;
+  border-radius:9px!important;
+}
+.lunar-friends-page .dm-context{min-height:36px!important;padding:7px 10px!important;font-size:10px!important}
+.lunar-friends-page .gif-preview{gap:9px!important;padding:7px!important}
+.lunar-friends-page .gif-preview img{width:58px!important;height:44px!important}
+.lunar-friends-page .gif-preview strong{font-size:10px!important}
+.lunar-friends-page .gif-preview span{font-size:9px!important}
+
+.lunar-friends-page .dm-composer{
+  height:52px!important;
+  min-height:52px!important;
+  gap:7px!important;
+  margin:8px 20px 16px!important;
+  padding:6px!important;
+  border-radius:12px!important;
+}
+.lunar-friends-page .composer-icon,
+.lunar-friends-page .dm-send{
+  width:38px!important;height:38px!important;min-width:38px!important;border-radius:9px!important;font-size:14px!important;
+}
+.lunar-friends-page .dm-composer input{
+  height:38px!important;
+  font-size:13px!important;
+}
+.lunar-friends-page .dm-composer input::placeholder{font-size:12px!important}
+
+@media(max-width:1050px){
+  .lunar-friends-page .friends-app{
+    width:calc(100vw - 28px)!important;
+    height:calc(100vh - 84px)!important;
+    max-height:none!important;
+  }
+}
+@media(max-width:760px){
+  .lunar-friends-page .friends-app{
+    top:52px!important;
+    width:100vw!important;
+    height:calc(100vh - 52px)!important;
+    max-height:none!important;
+    min-height:0!important;
+    border-radius:0!important;
+  }
+  .lunar-friends-page .friends-sidebar{
+    width:100%!important;
+    min-width:0!important;
+    max-width:none!important;
+    flex:1 1 100%!important;
+  }
+  .lunar-friends-page .dm-panel{width:100%!important}
+  .lunar-friends-page .dm-messages{padding:12px 10px 8px!important}
+  .lunar-friends-page .dm-message{padding:7px 3px!important}
+  .lunar-friends-page .dm-message-content{max-width:calc(100% - 50px)!important}
+  .lunar-friends-page .dm-text{font-size:13px!important}
+  .lunar-friends-page .dm-composer{margin:6px 10px 10px!important}
+}
+
+/* Final Friends visibility + viewport sizing fixes */
+.lunar-friends-page .dm-view[hidden],
+.lunar-friends-page .dm-empty[hidden]{
+  display:none!important;
+}
+.lunar-friends-page .friends-app{
+  width:min(calc(100vw - 32px),1200px)!important;
+  height:min(calc(100vh - 96px),760px)!important;
+  max-width:none!important;
+  max-height:none!important;
+  min-width:0!important;
+  min-height:0!important;
+  grid-template-columns:minmax(240px,clamp(250px,25vw,320px)) minmax(0,1fr)!important;
+}
+.lunar-friends-page .friends-sidebar{
+  width:auto!important;
+  min-width:0!important;
+}
+.lunar-friends-page .dm-panel{
+  width:auto!important;
+  min-width:0!important;
+  overflow:hidden!important;
+}
+@media(max-width:760px){
+  .lunar-friends-page .friends-app{
+    width:100vw!important;
+    height:calc(100vh - 52px)!important;
+  }
+}
+
+/* Friends: use more of the viewport in both Old UI and New UI. */
+.lunar-friends-page .friends-app{width:min(calc(100vw - 40px),1380px)!important;height:min(calc(100vh - 82px),860px)!important;top:clamp(48px,5vh,64px)!important}
+.lunar-friends-page .friends-sidebar{flex-basis:clamp(280px,26vw,340px)!important;width:clamp(280px,26vw,340px)!important;min-width:280px!important}
+.lunar-friends-page .dm-panel{min-width:0!important}
+@media(max-width:900px){.lunar-friends-page .friends-app{width:calc(100vw - 24px)!important;height:calc(100vh - 72px)!important;top:54px!important}.lunar-friends-page .friends-sidebar{flex-basis:260px!important;width:260px!important;min-width:260px!important}}
+@media(max-width:760px){.lunar-friends-page .friends-app{width:100vw!important;height:calc(100vh - 52px)!important;top:52px!important}.lunar-friends-page .friends-sidebar{width:100%!important;min-width:0!important}}
+
+
+/* Manager-only profile kick action. Visibility is also enforced by the server. */
+.kick-action{
+  border:1px solid rgba(255,82,104,.28)!important;
+  background:rgba(255,55,78,.10)!important;
+  color:#ff9aa8!important;
+}
+.kick-action:hover:not(:disabled){
+  border-color:rgba(255,82,104,.55)!important;
+  background:rgba(255,55,78,.18)!important;
+  color:#fff!important;
+}
+.kick-action:disabled{opacity:.55!important;cursor:wait!important;}
+
+
+/* User-resizable Friends + DM workspace. The JS handle resizes the entire flex layout. */
+.lunar-friends-page .friends-app{overflow:hidden!important;min-width:640px!important;min-height:440px!important;max-width:calc(100vw - 16px)!important;max-height:calc(100vh - 60px)!important}
+.lunar-friends-page .friends-app>.friends-sidebar{flex-shrink:0!important;min-height:0!important}
+.lunar-friends-page .friends-app>.dm-panel{flex:1 1 0!important;min-width:0!important;min-height:0!important}
+.lunar-friends-page .friends-resize-handle{position:absolute!important;right:2px!important;bottom:2px!important;z-index:10000!important;width:24px!important;height:24px!important;display:grid!important;place-items:center!important;border:1px solid rgba(174,153,255,.32)!important;border-radius:8px 0 8px 0!important;background:rgba(126,103,255,.22)!important;color:#dcd5ff!important;cursor:nwse-resize!important;touch-action:none!important;opacity:.62!important;transition:opacity .16s,background .16s!important}
+.lunar-friends-page .friends-resize-handle:hover,.lunar-friends-page .friends-app.is-resizing .friends-resize-handle{opacity:1!important;background:rgba(126,103,255,.5)!important}
+.lunar-friends-page .friends-resize-handle i{font-size:11px!important;pointer-events:none!important}
+.lunar-friends-page .friends-app.is-resizing{user-select:none!important}
+@media(max-width:760px){.lunar-friends-page .friends-app{min-width:0!important}.lunar-friends-page .friends-resize-handle{display:none!important}}
+
+/* Direct-message avatar rendering and optimistic send feedback. */
+.lunar-friends-page #dm-messages .dm-message .dm-avatar{
+  position:relative!important;display:grid!important;place-items:center!important;
+  flex:0 0 38px!important;width:38px!important;height:38px!important;
+  min-width:38px!important;min-height:38px!important;max-width:38px!important;max-height:38px!important;
+  padding:0!important;margin:0!important;overflow:hidden!important;border-radius:50%!important;
+  isolation:isolate!important;background:#5865f2!important;color:#fff!important;
+}
+.lunar-friends-page #dm-messages .dm-message .dm-avatar img{
+  position:absolute!important;inset:0!important;display:block!important;visibility:visible!important;opacity:1!important;
+  width:100%!important;height:100%!important;min-width:100%!important;min-height:100%!important;
+  max-width:100%!important;max-height:100%!important;object-fit:cover!important;object-position:center!important;
+  border-radius:50%!important;z-index:2!important;
+}
+.lunar-friends-page #dm-messages .dm-message.is-pending .dm-text{color:#858995!important;transition:color .18s ease!important}
+.lunar-friends-page #dm-messages .dm-message:not(.is-pending) .dm-text{color:#fff!important;transition:color .18s ease!important}
+.lunar-friends-page #dm-messages .dm-message.is-pending .dm-avatar{opacity:.75!important}
+
+.lunar-friends-page #dm-messages .dm-message .dm-avatar:not(:has(img))::after{content:attr(data-initials);font-size:11px;font-weight:700;color:#fff}
+
+
+/* Preserve the avatar column for grouped DM messages so text starts in one column. */
+.lunar-friends-page #dm-messages .dm-message.is-grouped .dm-avatar{display:grid!important;visibility:hidden!important;flex:0 0 36px!important;width:36px!important;min-width:36px!important;height:36px!important;min-height:36px!important;}
+.lunar-friends-page #dm-messages .dm-message.is-grouped .dm-message-content{margin-left:0!important;}
+
+/* Remove inherited left offset from the centered Friends workspace. */
+.lunar-friends-page .friends-app{margin-left:0!important;left:50%!important;transform:translateX(-50%)!important;width:min(calc(100vw - 112px),1380px)!important}
+@media(max-width:760px){.lunar-friends-page .friends-app{left:0!important;transform:none!important;width:100vw!important;margin-left:0!important}}
+.lunar-friends-page .friends-profile-sticker-card{position:relative!important;min-width:0!important;aspect-ratio:1!important;overflow:hidden!important;border:1px solid var(--friends-border)!important;border-radius:9px!important;background:#1d2026!important}
+.lunar-friends-page .friends-profile-sticker-card>img{display:block!important;width:100%!important;height:100%!important;object-fit:contain!important;background:#1d2026!important}
+.lunar-friends-page .friends-sticker-save{position:absolute!important;top:5px!important;right:5px!important;width:27px!important;height:27px!important;display:grid!important;place-items:center!important;padding:0!important;border:1px solid rgba(255,255,255,.22)!important;border-radius:8px!important;background:rgba(8,10,16,.82)!important;color:#d7d9e2!important;cursor:pointer!important;opacity:0!important;transition:opacity .15s ease,background .15s ease,color .15s ease!important}
+.lunar-friends-page .friends-profile-sticker-card:hover .friends-sticker-save,.lunar-friends-page .friends-sticker-save:focus-visible,.lunar-friends-page .friends-sticker-save.is-saved{opacity:1!important}
+.lunar-friends-page .friends-sticker-save.is-saved{background:rgba(255,202,66,.2)!important;border-color:#ffcf4d!important;color:#ffcf4d!important}
+.lunar-friends-page .friends-sticker-save:disabled{cursor:default!important}
+
+/* Friends layout now fills the content area directly after the navigation. */
+.lunar-friends-page .friends-app{left:100px!important;right:14px!important;width:auto!important;max-width:none!important;margin-left:0!important;transform:none!important}
+.lunar-friends-page .friends-sidebar{min-width:0!important}
+.lunar-friends-page .sticker-card-wrap{position:relative!important;min-width:0!important;overflow:hidden!important;border-radius:8px!important}
+.lunar-friends-page .sticker-card-wrap>.sticker-card{width:100%!important;height:100%!important}
+.lunar-friends-page .sticker-card-wrap .friends-sticker-save{position:absolute!important;top:5px!important;right:5px!important;z-index:10!important;opacity:0!important}
+.lunar-friends-page .sticker-card-wrap:hover .friends-sticker-save,
+.lunar-friends-page .sticker-card-wrap .friends-sticker-save:focus-visible,
+.lunar-friends-page .sticker-card-wrap .friends-sticker-save.is-saved{opacity:1!important}
+.lunar-friends-page .friends-sticker-save.is-saved{background:rgba(255,202,66,.2)!important;border-color:#ffcf4d!important;color:#ffcf4d!important}
+@media(max-width:760px){
+  .lunar-friends-page .friends-app{left:68px!important;right:0!important;width:auto!important;max-width:none!important;transform:none!important;margin-left:0!important}
+}
+
+/* Saved sticker bookmark button must stay compact inside the sticker grid. */
+.lunar-friends-page .sticker-card-wrap .friends-sticker-save{
+  width:27px!important;
+  min-width:27px!important;
+  height:27px!important;
+  min-height:27px!important;
+  max-height:27px!important;
+  padding:0!important;
+  display:grid!important;
+  place-items:center!important;
+}

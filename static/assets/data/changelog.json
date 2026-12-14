@@ -1,0 +1,288 @@
+{
+  "updatedAt": "2026-09-29T21:21:12-04:00",
+  "entries": [
+    {
+      "id": "2026-09-29-sticker-removal",
+      "timestamp": "2026-09-29T21:21:12-04:00",
+      "title": "Sticker Collection Removal",
+      "tag": "Feature",
+      "items": [
+        "Added a remove button to My Sticker Catalog on the Profile page.",
+        "Removed stickers are deleted from the account collection and the catalog updates immediately.",
+        "Kept the existing chat sticker system unchanged."
+      ]
+    },
+    {
+      "id": "2026-09-29-chat-profile-modal-fix",
+      "timestamp": "2026-09-29T21:19:00-04:00",
+      "title": "Chat Profile Panel Fix",
+      "tag": "Fix",
+      "items": [
+        "Matched the Global Chat profile modal structure to the Friends profile so all profile fields and actions load correctly.",
+        "Added the missing profile fields needed by the Friends-style profile system.",
+        "Fixed the profile-panel error caused by a missing element."
+      ]
+    },
+    {
+      "id": "2026-09-29-chat-friends-profile",
+      "timestamp": "2026-09-29T21:16:42-04:00",
+      "title": "Global Chat Friends-Style Profiles",
+      "tag": "Feature",
+      "items": [
+        "Global Chat profiles now use the same mini-profile system as Friends.",
+        "Clicking a user's name or profile picture opens the profile panel with the same profile information and actions.",
+        "Added the same slide-in profile presentation and close behavior."
+      ]
+    },
+    {
+      "id": "2026-09-29-owner-tags",
+      "timestamp": "2026-09-29T21:12:12-04:00",
+      "title": "Owner & Co-Owner Tags",
+      "tag": "UI",
+      "items": [
+        "Added compact Owner and Co-Owner tags to Global Chat and Friends.",
+        "@lunar / lunar is shown as Owner and @lunarstudios / lunarstudios is shown as Co-Owner.",
+        "Kept the role labels small so they read like compact profile tags."
+      ]
+    },
+    {
+      "id": "2026-09-29-friends-gif-picker",
+      "timestamp": "2026-09-29T21:00:17-04:00",
+      "title": "Friends GIF Picker Sync",
+      "tag": "Feature",
+      "items": [
+        "Copied the working Global Chat GIPHY picker behavior into Friends chat.",
+        "Added the same Trending, Saved, search, clear-search, and GIF saving behavior.",
+        "GIF selection now sends the GIF directly through the Friends DM message system."
+      ]
+    },
+    {
+      "id": "2026-09-29-friends-gif-upload-fix",
+      "timestamp": "2026-09-29T20:55:17-04:00",
+      "title": "Friends GIF & Image Fix",
+      "tag": "Fix",
+      "items": [
+        "Restored Friends DM sending after the composer attachment flow broke.",
+        "Fixed Friends GIF selection and image uploads so attachments can be sent again.",
+        "Kept the existing Friends composer and message flow intact."
+      ]
+    },
+    {
+      "id": "2026-09-28-movies-brave-search",
+      "timestamp": "2026-09-28T21:03:21-04:00",
+      "title": "Movies Brave Search",
+      "tag": "Update",
+      "items": [
+        "Changed the Movies Watch film action to open a Brave Search for the selected movie instead of sending you directly to a source website.",
+        "Searches include the movie title plus official/public-domain terms to help surface legitimate places to watch.",
+        "Updated the movie modal wording to match the new Brave Search behavior."
+      ]
+    },
+    {
+      "id": "2026-09-28-lunar-movies-route-fix",
+      "timestamp": "2026-09-28T21:01:14-04:00",
+      "title": "Movies Route Fix",
+      "tag": "Fix",
+      "items": [
+        "Added the missing /movies server route so the new Movies page no longer falls through to the 404 page.",
+        "Kept the existing static movies.html page and Movies navigation intact.",
+        "Refreshed the changelog with the actual completion time for this fix."
+      ]
+    },
+    {
+      "id": "2026-09-28-lunar-movies",
+      "timestamp": "2026-09-28T20:58:42-04:00",
+      "title": "Lunar Movies",
+      "tag": "New",
+      "items": [
+        "Added a new Movies tab with a Netflix-inspired browsing layout, featured hero, search, category filters, movie cards, and detail panels.",
+        "Added saved movie bookmarks and a Surprise Me action.",
+        "Added a starter catalogue using official or rights-cleared Library of Congress film sources rather than unofficial streaming mirrors.",
+        "Added Movies to the global Lunar navigation and refreshed navigation caches."
+      ]
+    },
+    {
+      "id": "2026-09-28-friends-profile-clearance",
+      "timestamp": "2026-09-28T20:23:00-04:00",
+      "title": "Friends Profile Frame Clearance",
+      "tag": "Fix",
+      "items": [
+        "Added extra vertical room to the overlaid mini-profile so the bottom action row has clearance.",
+        "Adjusted the conversation offset to match the larger profile frame.",
+        "Kept the mobile profile slightly more compact while preventing clipping.",
+        "Refreshed the Friends stylesheet cache."
+      ]
+    },
+    {
+      "id": "2026-09-28-friends-profile-frame-size",
+      "timestamp": "2026-09-28T20:21:00-04:00",
+      "title": "Friends Mini-Profile Frame Size",
+      "tag": "UI",
+      "items": [
+        "Expanded the overlaid mini-profile so the avatar, profile text, mutual friends, and Friend/Block actions fit fully inside the frame.",
+        "Added more vertical room while keeping the profile layered over the conversation.",
+        "Adjusted message spacing to account for the larger profile overlay.",
+        "Refreshed the Friends stylesheet cache."
+      ]
+    },
+    {
+      "id": "2026-09-28-friends-profile-conversation-layer",
+      "timestamp": "2026-09-28T20:18:00-04:00",
+      "title": "Friends Profile Conversation Layer Fix",
+      "tag": "Fix",
+      "items": [
+        "Kept the mini-profile layered over the conversation area without affecting the message composer.",
+        "Restored the conversation to the normal flexible message layout so the composer stays anchored at the bottom.",
+        "Added top spacing to the conversation so messages can continue underneath the profile overlay.",
+        "Refreshed the Friends stylesheet cache."
+      ]
+    },
+    {
+      "id": "2026-09-28-friends-profile-layering",
+      "timestamp": "2026-09-28T20:16:00-04:00",
+      "title": "Friends Mini-Profile Layering Fix",
+      "tag": "Fix",
+      "items": [
+        "Made the conversation mini-profile an absolute overlay instead of letting it push into or sit behind the message frame.",
+        "Raised the mini-profile above the message area with explicit stacking order and glass layering.",
+        "Kept the Friend/Friended and Block controls inside the overlaid profile.",
+        "Refreshed the Friends stylesheet cache."
+      ]
+    },
+    {
+      "id": "2026-09-28-friends-mini-profile-actions",
+      "timestamp": "2026-09-28T20:13:00-04:00",
+      "title": "Friends Mini-Profile Actions",
+      "tag": "UI",
+      "items": [
+        "Added Friend/Friended and Block actions directly to the compact conversation profile.",
+        "Friend changes to Friended and disables itself when the selected user is already a friend.",
+        "Kept the actions compact so they fit inside the shortened mini-profile header.",
+        "Refreshed Friends script and stylesheet cache versions."
+      ]
+    },
+    {
+      "id": "2026-09-28-friends-scale-nav",
+      "timestamp": "2026-09-28T20:10:00-04:00",
+      "title": "Friends Scale & Navigation Fix",
+      "tag": "UI",
+      "items": [
+        "Increased the Friends sidebar, avatars, controls, profile, messages, and composer back to a more readable size.",
+        "Shortened the Friends page navigation bar so it takes less vertical space.",
+        "Moved the Friends frame lower so the navigation bar no longer overlaps it.",
+        "Refreshed the Friends stylesheet cache."
+      ]
+    },
+    {
+      "id": "2026-09-28-friends-compact-ui",
+      "timestamp": "2026-09-28T20:08:00-04:00",
+      "title": "Friends Compact UI",
+      "tag": "UI",
+      "items": [
+        "Reduced the Friends page chrome, sidebar, buttons, avatars, message spacing, and composer sizing.",
+        "Shortened the conversation profile header so the chat starts much sooner instead of leaving a large empty header area.",
+        "Tightened the Friends top bar and server rail while preserving the full message area.",
+        "Refreshed the Friends stylesheet cache so the compact layout loads immediately."
+      ]
+    },
+    {
+      "id": "2026-09-28-brighter-backgrounds",
+      "timestamp": "2026-09-28T20:03:08-04:00",
+      "title": "Brighter Backgrounds & Home Title Polish",
+      "tag": "Visual",
+      "items": [
+        "Lightened the global page background treatment so Apps, Games, Settings, Chat, Friends, and other tabs no longer get the heavy black wash.",
+        "Matched the clearer background treatment more closely to the Donate page.",
+        "Removed the black drop/fade shadow from the Lunar Proxy home title.",
+        "Refreshed Lunar stylesheet cache versions so the visual fix appears immediately."
+      ]
+    },
+    {
+      "id": "2026-09-28-friends-avatar-layout",
+      "timestamp": "2026-09-28T19:45:25-04:00",
+      "title": "Friends & Chat Avatar Layout Fix",
+      "tag": "Fix",
+      "items": [
+        "Fixed Friends sidebar/profile layout so profile pictures stay in their own column and names and usernames no longer overlap them.",
+        "Added stronger text wrapping and ellipsis handling for narrow Friends layouts.",
+        "Fixed the Friends profile header so its text stays inside the profile area instead of bleeding into the message list.",
+        "Matched Global Chat profile pictures to the Friends chat avatar treatment with consistent circular sizing, clipping, and image positioning."
+      ]
+    },
+    {
+      "id": "2026-09-28-friends-reactions-auth-fix",
+      "timestamp": "2026-09-28T19:29:20-04:00",
+      "title": "Friends, Reactions & Access Fix",
+      "tag": "Fix",
+      "items": [
+        "Restored existing Friends relationships when older saved friendship data uses legacy formats or accepted requests.",
+        "Fixed emoji reactions being rejected as unavailable by allowing the full emoji picker instead of only the original reaction set.",
+        "Kept sticker reactions supported for both Global Chat and Friends.",
+        "Raised the logged-out registration prompt above Lunar backgrounds, cursor effects, and other visual layers so it is visible and clickable.",
+        "Updated script cache versions so the fixes load immediately."
+      ]
+    },
+    {
+      "id": "2026-09-28-compose-menu-auth-gate",
+      "timestamp": "2026-09-28T19:30:00-04:00",
+      "title": "Chat Tools & Lunar Access Gate",
+      "tag": "Major Update",
+      "items": [
+        "Moved GIFs, Emoji, and Stickers into a single + menu in Global Chat and Friends.",
+        "Repositioned the GIF and Emoji/Sticker panels around the new + button.",
+        "Fixed the Emoji panel so clicks inside it no longer close it unexpectedly.",
+        "Added a blurred glass registration prompt for visitors who are not logged in.",
+        "Added Register and Log In return flows so authentication sends you back to the page you opened."
+      ]
+    },
+    {
+      "id": "2026-09-28-friends-glass-compact",
+      "timestamp": "2026-09-28T17:00:00-04:00",
+      "title": "Friends Glass & Layout Polish",
+      "tag": "UI",
+      "items": [
+        "Added a subtle glass surface across the Friends page and its panels.",
+        "Added a small gap below the top navigation so the Friends frame no longer touches it.",
+        "Tightened spacing across the sidebar, profile, messages, and composer.",
+        "Kept buttons lightly glassy with stronger contrast for important actions."
+      ]
+    },
+    {
+      "id": "2026-09-28-chat-stability",
+      "timestamp": "2026-09-28T19:01:00-04:00",
+      "title": "Chat & Friends Stability Update",
+      "tag": "Major Update",
+      "items": [
+        "Added shared message deletion with a visible Message deleted state.",
+        "Added Shift + left-click deletion for your own messages.",
+        "Unified sticker reactions with emoji reactions.",
+        "Improved sticker sizing, bookmarks, avatars, and reaction controls.",
+        "Fixed Friends chat layout and viewport sizing.",
+        "Improved picker and navigation behavior across Global Chat and Friends."
+      ]
+    },
+    {
+      "id": "2026-09-28-stickers-emojis",
+      "timestamp": "2026-09-28T18:15:00-04:00",
+      "title": "Emoji & Sticker Collection",
+      "tag": "Feature",
+      "items": [
+        "Added full emoji browsing with search and recently used emojis.",
+        "Added sticker creation and upload directly into your collection.",
+        "Added sticker reaction support for Global Chat and Friends.",
+        "Added hover-only sticker collection bookmarks."
+      ]
+    },
+    {
+      "id": "2026-09-28-glass-ui",
+      "timestamp": "2026-09-28T17:30:00-04:00",
+      "title": "Lunar Glass UI",
+      "tag": "UI",
+      "items": [
+        "Expanded the glass interface styling across chat surfaces.",
+        "Improved theme customization and cursor persistence.",
+        "Added richer picker, reaction, and profile surfaces."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <meta name="referrer" content="no-referrer">
+  <title>Lunar Account</title>
+  <link rel="stylesheet" href="/assets/css/global.css">
+  <link rel="stylesheet" href="/assets/css/nav.css?v=lunar14">
+  <link rel="stylesheet" href="/assets/css/lunar.css?v=lunar4">
+  <link rel="stylesheet" href="/assets/css/community.css?v=lunar18">
+  <script src="/assets/js/storage.js?v=lunar9"></script>
+  <script src="/assets/js/main.js?v=lunar36"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css">
+  <link rel="stylesheet" href="/assets/css/ui-stability.css?v=2">
+  <link rel="stylesheet" href="/assets/css/dashboard-refresh.css?v=3">
+</head>
+<body class="lunar-community-page">
+  <div class="nav-bar"></div>
+  <main class="account-shell">
+    <section class="account-card" id="auth-card">
+      <div class="community-kicker"><i class="fa-solid fa-moon"></i> LUNAR ACCOUNT</div>
+      <h1 id="auth-title">Welcome back</h1>
+      <p id="auth-subtitle">Log in with your username and password.</p>
+      <div class="auth-security-note" id="auth-security-note">
+        <span class="auth-security-icon"><i class="fa-solid fa-shield-halved"></i></span>
+        <span><strong>Your information is protected</strong><small>Passwords are securely hashed and never stored in plain text. When you use HTTPS, your information is encrypted while it travels between your browser and Lunar.</small></span>
+      </div>
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" data-mode="login">Log In</button>
+        <button type="button" class="auth-tab" data-mode="register">Register</button>
+      </div>
+      <form id="auth-form" class="account-form">
+        <label id="identifier-label">Username or email
+          <input id="auth-identifier" autocomplete="username" maxlength="254" required>
+        </label>
+        <label id="register-username-row" hidden>Username
+          <div class="auth-generator-row">
+            <input id="auth-username" autocomplete="username" maxlength="20" minlength="3" pattern="[a-z0-9_]{3,20}" placeholder="3–20 letters, numbers, or _">
+            <button type="button" class="auth-generator" id="generate-username" title="Generate a username"><i class="fa-solid fa-wand-magic-sparkles"></i><span>Generate</span></button>
+          </div>
+          <small>Automatically lowercase; spaces and unsupported characters are removed. Use 3–20 letters, numbers, or underscores.</small>
+        </label>
+        <label id="display-name-row" hidden>Display name
+          <div class="auth-generator-row">
+            <input id="auth-display-name" autocomplete="nickname" maxlength="20" placeholder="Up to 20 characters">
+            <button type="button" class="auth-generator" id="generate-display-name" title="Generate a display name"><i class="fa-solid fa-wand-magic-sparkles"></i><span>Generate</span></button>
+          </div>
+        </label>
+        <label>Password
+          <div class="auth-generator-row">
+            <div class="password-field">
+            <input id="auth-password" type="password" autocomplete="current-password" minlength="8" maxlength="128" required>
+            <button type="button" class="password-toggle" id="auth-password-toggle" aria-label="Show password" aria-pressed="false"><i class="fa-solid fa-eye"></i><span>Show</span></button>
+          </div>
+            <button type="button" class="auth-generator" id="generate-password" title="Generate a strong password" hidden><i class="fa-solid fa-key"></i><span>Generate</span></button>
+          </div>
+          <small id="password-helper">Use your saved password, or enter it manually.</small>
+        </label>
+        <div class="password-warning" role="note">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+          <span><strong>Remember your password.</strong> LunarProxys cannot retrieve your password if you forget it. Save it somewhere secure or use a password manager.</span>
+        </div>
+        <button class="community-primary" type="submit" id="auth-submit">Log In</button>
+        <p class="form-error" id="auth-error" role="alert"></p>
+        <button type="button" class="community-secondary" id="browse-as-guest"><i class="fa-solid fa-eye"></i> Browse as Guest</button>
+      </form>
+    </section>
+
+
+    <section class="account-card profile-card" id="profile-card" hidden>
+      <div id="profile-background" class="profile-background"></div>
+      <div class="profile-banner" id="profile-banner"></div>
+      <div class="profile-heading">
+        <div class="profile-avatar profile-avatar-large" id="profile-avatar"></div>
+        <div>
+          
+          <h1 id="profile-display"></h1>
+          <p id="profile-username"></p>
+        </div>
+      </div>
+
+      <form id="profile-form" class="account-form" novalidate>
+        <div class="form-grid">
+          <label>Username
+            <input id="profile-username-input" maxlength="20" minlength="3" pattern="[a-z0-9_]{3,20}" required>
+            <small>4–20 characters. Letters, numbers, and underscores only.</small>
+          </label>
+        </div>
+        <label>Display name
+          <input id="profile-name" maxlength="20">
+          <small>Up to 20 characters.</small>
+        </label>
+
+        <div class="upload-grid">
+          <label class="upload-box">
+            <span><i class="fa-solid fa-user"></i> Profile picture</span>
+            <input id="profile-avatar-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+            <div class="profile-image-current" id="profile-avatar-current" hidden><img alt="" loading="lazy"><span>Current profile picture</span></div>
+            <div class="profile-image-actions">
+              <button type="button" class="profile-image-action" data-profile-image-edit="avatar"><i class="fa-solid fa-pen"></i> Edit PFP</button>
+              <button type="button" class="profile-image-action secondary" data-profile-image-choose="avatar"><i class="fa-solid fa-upload"></i> Choose image</button>
+            </div>
+            <small class="profile-image-guidance"><strong>Recommended: 512 × 512 px</strong><span>Aspect ratio: 1:1 (square). Center your face or logo.</span></small>
+          </label>
+          <label class="upload-box">
+            <span><i class="fa-solid fa-panorama"></i> Profile banner</span>
+            <input id="profile-banner-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+            <div class="profile-image-current" id="profile-banner-current" hidden><img alt="" loading="lazy"><span>Current banner</span></div>
+            <div class="profile-image-actions">
+              <button type="button" class="profile-image-action" data-profile-image-edit="banner"><i class="fa-solid fa-pen"></i> Edit Banner</button>
+              <button type="button" class="profile-image-action secondary" data-profile-image-choose="banner"><i class="fa-solid fa-upload"></i> Choose image</button>
+            </div>
+            <small class="profile-image-guidance"><strong>Recommended: 1200 × 400 px</strong><span>Aspect ratio: 3:1 (wide). Keep important content near the center.</span></small>
+          </label>
+          <label class="upload-box">
+            <span><i class="fa-solid fa-image"></i> Profile background</span>
+            <input id="profile-background-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+            <div class="profile-image-current" id="profile-background-current" hidden><img alt="" loading="lazy"><span>Current background</span></div>
+            <div class="profile-image-actions">
+              <button type="button" class="profile-image-action" data-profile-image-edit="background"><i class="fa-solid fa-pen"></i> Edit Background</button>
+              <button type="button" class="profile-image-action secondary" data-profile-image-choose="background"><i class="fa-solid fa-upload"></i> Choose image</button>
+            </div>
+            <small class="profile-image-guidance"><strong>Recommended: 1600 × 900 px</strong><span>Aspect ratio: 16:9 (landscape). Use a high-resolution image for larger screens.</span></small>
+          </label>
+        </div>
+
+        <div class="form-grid">
+          <label>Status<input id="profile-status" maxlength="80" placeholder="Your status"></label>
+          <label>Bio<input id="profile-bio" maxlength="160" placeholder="A short bio"></label>
+        </div>
+
+        <button class="community-primary" id="save-profile-button" type="submit">Save Profile</button>
+        <p class="form-success" id="profile-success"></p>
+        <p class="form-error" id="profile-error" role="alert"></p>
+      </form>
+
+      <section class="profile-stickers-section account-sticker-section">
+        <h2><i class="fa-solid fa-note-sticky"></i> My Sticker Catalog <span id="account-sticker-count"></span></h2>
+        <p>Stickers you save from chat are kept on your profile and ready to send again.</p>
+        <div id="account-sticker-grid" class="profile-public-sticker-grid"></div>
+        <p class="profile-public-status" id="account-sticker-empty">No saved stickers yet. Save one from chat to build your collection.</p>
+      </section>
+
+      <div class="account-actions">
+        <a class="community-secondary" href="/chat"><i class="fa-solid fa-comments"></i> Open Global Chat</a>
+        <button class="community-secondary" id="switch-accounts-button" type="button"><i class="fa-solid fa-users"></i> Switch Accounts</button>
+        <button class="community-danger" id="logout-button" type="button">Log Out</button>
+      </div>
+
+      <section class="account-switcher" id="account-switcher" hidden>
+        <div class="account-switcher-head">
+          <div>
+            <h2>Switch Accounts</h2>
+            <p>Accounts saved on this browser can be switched without logging out first.</p>
+          </div>
+          <button type="button" id="close-account-switcher" class="account-switcher-close" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div id="saved-accounts-list" class="saved-accounts-list"></div>
+        <button type="button" id="add-account-button" class="saved-account-add"><i class="fa-solid fa-plus"></i> Add account</button>
+        <p id="account-switch-error" class="form-error"></p>
+      </section>
+    </section>
+  </main>
+  <div id="profile-image-editor" class="profile-image-editor" hidden>
+    <div class="profile-image-editor-card" role="dialog" aria-modal="true" aria-labelledby="profile-image-editor-title">
+      <div class="profile-image-editor-head">
+        <div>
+          <span class="community-kicker"><i class="fa-solid fa-wand-magic-sparkles"></i> IMAGE EDITOR</span>
+          <h2 id="profile-image-editor-title">Edit image</h2>
+          <p id="profile-image-editor-subtitle">Crop, move, rotate, stretch, and resize before uploading.</p>
+        </div>
+        <button type="button" id="profile-image-editor-close" class="profile-image-editor-close" aria-label="Cancel"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="profile-image-editor-stage">
+        <img id="profile-image-editor-image" alt="Image being edited">
+      </div>
+      <div class="profile-image-editor-controls">
+        <div class="profile-image-editor-tools">
+          <button type="button" id="profile-image-editor-crop" class="active"><i class="fa-solid fa-crop-simple"></i> Crop</button>
+          <button type="button" id="profile-image-editor-move"><i class="fa-solid fa-up-down-left-right"></i> Move</button>
+          <button type="button" id="profile-image-editor-rotate-left"><i class="fa-solid fa-rotate-left"></i></button>
+          <button type="button" id="profile-image-editor-rotate-right"><i class="fa-solid fa-rotate-right"></i></button>
+          <button type="button" id="profile-image-editor-reset"><i class="fa-solid fa-arrow-rotate-left"></i> Reset</button>
+        </div>
+        <div class="profile-image-editor-sliders">
+          <label><span>Size <b id="profile-image-editor-size-value">100%</b></span><input id="profile-image-editor-size" type="range" min="25" max="300" value="100"></label>
+          <label><span>Stretch X <b id="profile-image-editor-stretch-x-value">100%</b></span><input id="profile-image-editor-stretch-x" type="range" min="50" max="200" value="100"></label>
+          <label><span>Stretch Y <b id="profile-image-editor-stretch-y-value">100%</b></span><input id="profile-image-editor-stretch-y" type="range" min="50" max="200" value="100"></label>
+        </div>
+      </div>
+      <div class="profile-image-editor-foot">
+        <span id="profile-image-editor-status">Drag the image to move it. Resize the crop frame when Crop is active.</span>
+        <div>
+          <button type="button" id="profile-image-editor-cancel" class="community-secondary">Cancel</button>
+          <button type="button" id="profile-image-editor-save" class="community-primary"><i class="fa-solid fa-check"></i> Save Image</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script>
+  <script src="/assets/js/account.js?v=lunar11"></script>
+  <script src="/assets/js/lunar-redesign.js?v=figma16"></script>
+</body>
+</html>
