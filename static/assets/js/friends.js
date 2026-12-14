@@ -328,7 +328,7 @@ try{
     const isOwn=String(u.username||"").toLowerCase()===String(me?.username||"").toLowerCase();
     return '<div class="friends-profile-sticker-card"><img src="'+esc(s.url)+'" alt="'+esc(s.name||"Sticker")+'" loading="lazy"><button type="button" class="friends-sticker-save '+(saved?'is-saved':'')+'" data-sticker-source-id="'+esc(s.id||"")+'" data-sticker-url="'+esc(s.url)+'" data-sticker-name="'+esc(s.name||"Sticker")+'" data-sticker-emoji="'+esc(s.emoji||"")+'" data-sticker-category="'+esc(s.category||"Custom")+'" data-saved-id="'+esc(saved?.id||"")+'" '+(isOwn?'disabled aria-label="Your sticker"':'aria-label="'+(saved?'Remove saved sticker':'Save sticker')+'" title="'+(saved?'Remove from collection':'Save to collection')+'")+'><i class="fa-solid fa-bookmark"></i></button></div>';
   }).join("");
-  stickerGrid.addEventListener("click",async event=>{
+  stickerGrid.onclick=async event=>{
     const button=event.target.closest(".friends-sticker-save");
     if(!button||button.disabled)return;
     button.disabled=true;
