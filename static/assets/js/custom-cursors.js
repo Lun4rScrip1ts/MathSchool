@@ -50,10 +50,40 @@ async function hydrateCloudPresets(){
 function boot(){all().then(items=>{const a=items.find(x=>x.active);if(a)apply(a);}).catch(()=>{});}
 async function init(){const root=document.getElementById("custom-cursor-manager");if(!root||root.dataset.ready)return;root.dataset.ready="1";const $=id=>document.getElementById(id),status=$("cursor-studio-status"),select=$("cursor-preset-select");let draft={pointer:null,hover:null,text:null,hotspotX:0,hotspotY:0};const say=m=>status.textContent=m;const inputs={},labels={};
 async function acceptCursorFile(type,file){if(!file)return;try{draft[type]=await read(file);labels[type].textContent=file.name;labels[type].title=file.name;if(type==="pointer"&&draft[type].hotspotX!==undefined){draft.hotspotX=draft[type].hotspotX;draft.hotspotY=draft[type].hotspotY;$("cursor-hotspot-x").value=draft.hotspotX;$("cursor-hotspot-y").value=draft.hotspotY;}apply(draft);say(draft[type].note||type+" cursor previewed. Save it in a preset to keep it.");}catch(e){say(e.message);inputs[type].value="";}}
-TYPES.forEach(type=>{inputs[type]=root.querySelector('[data-cursor-file="'+type+'"]');labels[type]=root.querySelector('[data-cursor-file-name="'+type+'"]');const zone=root.querySelector('[data-cursor-drop="'+type+'"]'),browse=zone.querySelector(".cursor-browse-button");inputs[type].addEventListener("change",()=>acceptCursorFile(type,inputs[type].files&&inputs[type].files[0]));browse.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();inputs[type].click();});zone.addEventListener("click",e=>{if(e.target!==browse&&!e.target.closest("input[type=file]")){inputs[type].click();}});zone.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target===zone){e.preventDefault();inputs[type].click();}});});
-function stopFileNavigation(e){if(!e.dataTransfer)return;const types=Array.from(e.dataTransfer.types||[]),items=Array.from(e.dataTransfer.items||[]),files=Array.from(e.dataTransfer.files||[]);const fileDrag=types.includes("Files")||items.some(item=>item.kind==="file")||files.length>0;if(fileDrag){e.preventDefault();}}
-["dragenter","dragover","dragleave","drop"].forEach(name=>{window.addEventListener(name,stopFileNavigation,true);document.addEventListener(name,stopFileNavigation,true);});
-TYPES.forEach(type=>{const zone=root.querySelector('[data-cursor-drop="'+type+'"]');["dragenter","dragover"].forEach(name=>zone.addEventListener(name,e=>{e.preventDefault();e.stopPropagation();zone.classList.add("is-dragging");if(e.dataTransfer)e.dataTransfer.dropEffect="copy";}));["dragleave"].forEach(name=>zone.addEventListener(name,e=>{e.preventDefault();e.stopPropagation();if(!zone.contains(e.relatedTarget))zone.classList.remove("is-dragging");}));zone.addEventListener("drop",e=>{e.preventDefault();e.stopPropagation();zone.classList.remove("is-dragging");const files=Array.from(e.dataTransfer?.files||[]);if(!files.length){say("Chrome did not provide a file. Try dropping the actual .ani file from Files, not a browser download link.");return;}const file=files.find(f=>["ani","cur","png","jpg","jpeg","gif","webp","svg"].includes((f.name.split(".").pop()||"").toLowerCase()));if(!file){say("No supported cursor file found in that drop.");return;}acceptCursorFile(type,file);});});
+TYPES.forEach(type=>{
+  inputs[type]=root.querySelector('[data-cursor-file="'+type+'"]');
+  labels[type]=root.querySelector('[data-cursor-file-name="'+type+'"]');
+  const zone=root.querySelector('[data-cursor-drop="'+type+'"]');
+  const browse=zone.querySelector(".cursor-browse-button");
+  inputs[type].hidden=true;
+  inputs[type].style.display="none";
+  inputs[type].addEventListener("change",()=>acceptCursorFile(type,inputs[type].files&&inputs[type].files[0]));
+  browse.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();inputs[type].click();});
+  zone.addEventListener("click",e=>{if(e.target.closest(".cursor-browse-button"))return;if(e.target===inputs[type])return;inputs[type].click();});
+  zone.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target===zone){e.preventDefault();inputs[type].click();}});
+  ["dragenter","dragover","dragleave","drop"].forEach(name=>zone.addEventListener(name,e=>{
+    e.preventDefault();
+    e.stopPropagation();
+    if(name==="dragenter"||name==="dragover"){
+      zone.classList.add("is-dragging");
+      if(e.dataTransfer)e.dataTransfer.dropEffect="copy";
+    }else if(name==="dragleave"){
+      if(!zone.contains(e.relatedTarget))zone.classList.remove("is-dragging");
+    }else{
+      zone.classList.remove("is-dragging");
+      const files=Array.from(e.dataTransfer&&e.dataTransfer.files||[]);
+      const file=files.find(f=>["ani","cur","png","jpg","jpeg","gif","webp","svg"].includes((f.name.split(".").pop()||"").toLowerCase()));
+      if(file)acceptCursorFile(type,file);
+      else say(files.length?"That file type is not supported. Use ANI, CUR, PNG, JPG, GIF, WEBP, or SVG.":"The browser did not provide a file. Try dragging the file directly from your Files app.");
+    }
+  }));
+});
+function preventOutsideFileNavigation(e){
+  if(!e.dataTransfer)return;
+  const isFile=Array.from(e.dataTransfer.types||[]).includes("Files")||Array.from(e.dataTransfer.items||[]).some(item=>item.kind==="file");
+  if(isFile&&!e.target.closest?.("[data-cursor-drop]"))e.preventDefault();
+}
+["dragover","drop"].forEach(name=>document.addEventListener(name,preventOutsideFileNavigation));
 const refresh=async()=>{const items=await all();select.innerHTML="";if(!items.length){select.add(new Option("No saved presets",""));return;}items.sort((a,b)=>a.name.localeCompare(b.name)).forEach(x=>select.add(new Option(x.name,x.name)));const active=items.find(x=>x.active);if(active)select.value=active.name;};
 $("cursor-hotspot-x").addEventListener("input",e=>{draft.hotspotX=e.target.value;apply(draft);});$("cursor-hotspot-y").addEventListener("input",e=>{draft.hotspotY=e.target.value;apply(draft);});
 $("cursor-preset-save").addEventListener("click",async()=>{const name=$("cursor-preset-name").value.trim();if(!name)return say("Enter a preset name first.");try{const items=await all();for(const x of items)if(x.active){x.active=false;await put(x);}await put({name,pointer:draft.pointer,hover:draft.hover,text:draft.text,hotspotX:draft.hotspotX,hotspotY:draft.hotspotY,active:true,updatedAt:Date.now()});await refresh();select.value=name;await persistCloudPresets();say('Saved "'+name+'" and synced it to your Lunar account.');}catch(e){say("Could not save preset: "+e.message);}});
