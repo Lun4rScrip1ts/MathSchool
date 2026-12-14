@@ -71,6 +71,7 @@
   function openTarget(href) {
     const target = safeHref(href);
     if (!target) return;
+    if (navigateFrontendTarget(target)) return;
     if (target.startsWith("/")) { location.assign(target); return; }
     if (typeof window.navigate === "function") {
       Promise.resolve(window.navigate(target,tabsPage ? "" : "/tabs")).catch(()=>handoff(target));
@@ -215,6 +216,30 @@
     frontendFrameHost.appendChild(frame);frontendTabs.push({id,button,label,frame,path});frame.src=path;activateFrontendTab(id);return id;
   }
   function toggleFrontendWorkspace(){if(!frontendHost)return;if(!frontendTabs.length)createFrontendTab(location.pathname+location.search+location.hash);frontendWorkspaceOpen=!frontendWorkspaceOpen;document.body.classList.toggle("lunar-frontend-tabs-active",frontendWorkspaceOpen);frontendHost.hidden=!frontendWorkspaceOpen;const trigger=document.querySelector("#lunar-global-chrome .lunar-global-tabs");trigger?.classList.toggle("is-active",frontendWorkspaceOpen);trigger?.setAttribute("aria-pressed",String(frontendWorkspaceOpen));if(frontendWorkspaceOpen){frontendTabs.find(item=>item.id===frontendActiveId)?.frame.contentWindow?.focus?.();}}
+  function submitProxyQuery(tab,query){
+    if(!tab?.frame||!query)return false;
+    const submit=()=>{
+      try{
+        const doc=tab.frame.contentDocument;
+        const input=doc?.getElementById("input");
+        const form=doc?.getElementById("fv");
+        if(!input||!form)return false;
+        input.value=query;
+        form.dispatchEvent(new Event("submit",{bubbles:true,cancelable:true}));
+        return true;
+      }catch{return false}
+    };
+    if(submit())return true;
+    tab.frame.addEventListener("load",()=>{submit();},{once:true});
+    tab.frame.src="/tabs";
+    return true;
+  }
+  function navigateFrontendTarget(target){
+    const tab=frontendTabs.find(item=>item.id===frontendActiveId);
+    if(!frontendWorkspaceOpen||!tab)return false;
+    if(String(target).startsWith("/")){tab.frame.src=target;return true;}
+    return submitProxyQuery(tab,String(target));
+  }
   function buildFrontendWorkspace(root){frontendHost=el("section","lunar-frontend-tabs-host");frontendHost.id="lunar-frontend-tabs-host";frontendHost.hidden=true;const bar=el("nav","lunar-frontend-tabbar");bar.setAttribute("aria-label","Lunar page tabs");frontendTabList=el("div","lunar-frontend-tablist");frontendTabList.setAttribute("role","tablist");const add=el("button","lunar-frontend-tab-add");add.type="button";add.title="Open a new Lunar tab";add.setAttribute("aria-label","Open a new Lunar tab");add.innerHTML='<i class="fa-solid fa-plus"></i>';add.addEventListener("click",()=>createFrontendTab("/"));bar.append(frontendTabList,add);frontendFrameHost=el("div","lunar-frontend-frame-host");frontendHost.append(bar,frontendFrameHost);document.body.appendChild(frontendHost);}
 
   function buildChrome() {
@@ -268,6 +293,7 @@
         event.preventDefault();
         const query=root.querySelector(".lunar-global-search-input").value.trim();
         if(!query) return;
+        if(navigateFrontendTarget(query)) return;
         if(typeof window.navigate==="function") Promise.resolve(window.navigate(query,"/tabs")).catch(()=>handoff(query));
         else handoff(query);
       });
