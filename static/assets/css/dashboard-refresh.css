@@ -88,11 +88,6 @@ body:has(.settings-container):before{
   box-shadow:0 8px 22px rgba(116,93,232,.28)!important;transition:transform .2s ease,filter .2s ease;
 }
 .lunar-home .lunar-home-go:hover{transform:translateY(-2px);filter:brightness(1.08)}
-.lunar-home .lunar-ui-switch{
-  order:4!important;align-self:flex-start!important;margin:14px 0 0!important;padding:8px 12px;
-  border:1px solid rgba(255,255,255,.07);border-radius:12px;background:rgba(255,255,255,.025);
-  color:#a6a4bc;font-size:11px;
-}
 .lunar-home .lunar-home-actions{
   order:5!important;align-self:stretch!important;width:min(100%,900px)!important;
   display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:12px!important;margin:32px 0 0!important;
@@ -472,7 +467,6 @@ body:has(.settings-container) .settings-container>.settings-card:has(#theme-drop
   margin-left:auto!important;
   margin-right:auto!important;
 }
-.lunar-home .lunar-ui-switch{align-self:center!important}
 .lunar-home .lunar-home-actions{
   align-self:center!important;
   width:min(100%,900px)!important;
