@@ -223,9 +223,11 @@
     frame.setAttribute("title",frontendPageTitle(normalized));frame.setAttribute("loading","eager");
     frame.setAttribute("allow","fullscreen; autoplay; clipboard-read; clipboard-write; gamepad; picture-in-picture");
     frame.addEventListener("load",()=>{try{
-      const title=frame.contentDocument?.title;
-      if(title)label.textContent=title.replace(/\\s*[|—-]\\s*Lunar.*$/i,"").slice(0,32);
       const doc=frame.contentDocument;
+      const title=doc?.title;
+      if(title)label.textContent=title.replace(/\s*[|—-]\s*Lunar.*$/i,"").slice(0,32);
+      const liveTab=frontendTabs.find(item=>item.id===id);
+      if(liveTab&&doc?.location)liveTab.path=doc.location.pathname+doc.location.search+doc.location.hash;
       if(doc&&!doc.documentElement.dataset.frontendTabLinks){
         doc.documentElement.dataset.frontendTabLinks="1";
         doc.addEventListener("click",event=>{
