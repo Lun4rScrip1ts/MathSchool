@@ -1,55 +1,22 @@
 (() => {
   const applyLunarHome = () => {
-    const useNewHomeUI = store.get("homeUI") !== "old";
     const title = document.querySelector(".title");
     const splash = document.getElementById("splash");
     const logo = document.querySelector(".lunar-nav-logo");
     const brand = document.querySelector(".lunar-brand");
-    if (useNewHomeUI && brand) brand.remove();
-    if (logo) logo.setAttribute("aria-label", "Lunar Studios");
-    document.body.classList.add("ls-ready");
-    if (useNewHomeUI && title) {
+    if (brand) brand.remove();
+    if (logo) logo.setAttribute("aria-label", "Lunar Proxy");
+    document.body.classList.add("ls-ready", "lunar-home-new-ui");
+    document.body.classList.remove("lunar-home-old-ui");
+    if (title) {
       title.textContent = "Lunar Proxy";
       title.setAttribute("aria-label", "Lunar Proxy");
       title.dataset.flowBound = "1";
     }
-    if (useNewHomeUI && splash) splash.textContent = "A cleaner way to explore the web.";
+    if (splash) splash.textContent = "A cleaner way to explore the web.";
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", applyLunarHome); else applyLunarHome();
   window.setTimeout(applyLunarHome, 150);
-
-  const uiToggle = document.getElementById("lunar-ui-toggle");
-  const uiSwitch = document.getElementById("lunar-ui-switch");
-  const syncHomeUI = () => {
-    const isNew = store.get("homeUI") !== "old";
-    document.body.classList.toggle("lunar-home-old-ui", !isNew);
-    document.body.classList.toggle("lunar-home-new-ui", isNew);
-    if (uiToggle) uiToggle.setAttribute("aria-pressed", String(isNew));
-    if (uiSwitch) uiSwitch.classList.toggle("is-new", isNew);
-  };
-  uiToggle?.addEventListener("click", async () => {
-    if (uiToggle.dataset.reloading === "1") return;
-    uiToggle.dataset.reloading = "1";
-
-    const isNew = store.get("homeUI") !== "old";
-    const nextMode = isNew ? "old" : "new";
-    store.set("homeUI", nextMode);
-    syncHomeUI();
-
-    // Let the thumb visibly slide, then reload the Home page so the
-    // actual navigation/layout is rebuilt for the selected UI mode.
-    const reload = () => window.location.reload();
-    const savePromise = typeof store.flushAccountSettings === "function"
-      ? store.flushAccountSettings()
-      : Promise.resolve(true);
-
-    await Promise.race([
-      savePromise,
-      new Promise(resolve => setTimeout(resolve, 900))
-    ]);
-    window.setTimeout(reload, 180);
-  });
-  syncHomeUI();
 
   let memberRequestInFlight = false, memberTimer = null;
   const counterIds = { online: "lunar-online-count", offline: "lunar-offline-count", members: "lunar-member-count" };
