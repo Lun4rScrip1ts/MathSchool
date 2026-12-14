@@ -208,10 +208,10 @@
   function normalizeFrontendPath(path){
     try{const url=new URL(String(path||"/"),location.href);if(url.origin!==location.origin)return "";return url.pathname+url.search+url.hash;}catch{return "";}
   }
-  function createFrontendTab(path="/"){
+  function createFrontendTab(path="/",allowDuplicate=false){
     const normalized=normalizeFrontendPath(path);
     if(!normalized)return "";
-    const existing=frontendTabs.find(item=>normalizeFrontendPath(item.path)===normalized);
+    const existing=allowDuplicate?null:frontendTabs.find(item=>normalizeFrontendPath(item.path)===normalized);
     if(existing){activateFrontendTab(existing.id);return existing.id;}
     const id="ft-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,6);
     const button=el("div","lunar-frontend-tab");button.setAttribute("role","tab");button.setAttribute("aria-selected","false");
@@ -265,7 +265,7 @@
     tab.frame.title=frontendPageTitle(path);
     return true;
   }
-  function buildFrontendWorkspace(root){frontendHost=el("section","lunar-frontend-tabs-host");frontendHost.id="lunar-frontend-tabs-host";frontendHost.hidden=true;const bar=el("nav","lunar-frontend-tabbar");bar.setAttribute("aria-label","Lunar page tabs");frontendTabList=el("div","lunar-frontend-tablist");frontendTabList.setAttribute("role","tablist");const add=el("button","lunar-frontend-tab-add");add.type="button";add.title="Open a new Lunar tab";add.setAttribute("aria-label","Open a new Lunar tab");add.innerHTML='<i class="fa-solid fa-plus"></i>';add.addEventListener("click",()=>createFrontendTab("/"));bar.append(frontendTabList,add);frontendFrameHost=el("div","lunar-frontend-frame-host");frontendHost.append(bar,frontendFrameHost);document.body.appendChild(frontendHost);}
+  function buildFrontendWorkspace(root){frontendHost=el("section","lunar-frontend-tabs-host");frontendHost.id="lunar-frontend-tabs-host";frontendHost.hidden=true;const bar=el("nav","lunar-frontend-tabbar");bar.setAttribute("aria-label","Lunar page tabs");frontendTabList=el("div","lunar-frontend-tablist");frontendTabList.setAttribute("role","tablist");const add=el("button","lunar-frontend-tab-add");add.type="button";add.title="Open a new Lunar tab";add.setAttribute("aria-label","Open a new Lunar tab");add.innerHTML='<i class="fa-solid fa-plus"></i>';add.addEventListener("click",()=>createFrontendTab("/",true));bar.append(frontendTabList,add);frontendFrameHost=el("div","lunar-frontend-frame-host");frontendHost.append(bar,frontendFrameHost);document.body.appendChild(frontendHost);}
 
   function buildChrome() {
     const root=el("div","lunar-global-chrome"); root.id="lunar-global-chrome";
