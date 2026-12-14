@@ -82,3 +82,11 @@ body.lunar-home .lunar-bookmark-add{display:none!important}
 .lunar-home-add-shortcut:hover{color:#fff;transform:translateY(-2px)}
 .lunar-home-add-icon{width:58px;height:58px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.11);border-radius:50%;background:rgba(255,255,255,.075);color:#e9e6ff;font-size:19px;box-shadow:0 8px 24px rgba(0,0,0,.18);transition:background .18s ease,border-color .18s ease,box-shadow .18s ease}
 .lunar-home-add-shortcut:hover .lunar-home-add-icon{background:rgba(140,122,255,.16);border-color:rgba(173,158,255,.42);box-shadow:0 8px 28px rgba(109,91,231,.18)}
+
+/* Google-style profile actions: real account avatar plus a dedicated edit shortcut. */
+.lunar-global-profile-actions{display:flex;align-items:center;gap:10px;flex:0 0 auto;margin-left:auto}
+.lunar-global-profile-actions .lunar-global-account{width:40px;height:40px;flex:0 0 40px;margin:0;box-shadow:0 3px 12px rgba(0,0,0,.18);transition:transform .18s ease,border-color .18s ease,background .18s ease}
+.lunar-global-profile-actions .lunar-global-account:hover{transform:translateY(-1px);border-color:rgba(174,157,255,.5);background:rgba(140,122,255,.14)}
+.lunar-global-account-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.lunar-global-account-edit{color:#d8d3ff;font-size:14px}
+@media(max-width:620px){.lunar-global-profile-actions{gap:6px}.lunar-global-profile-actions .lunar-global-account{width:34px;height:34px;flex-basis:34px}}
