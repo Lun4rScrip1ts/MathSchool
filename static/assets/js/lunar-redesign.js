@@ -10,7 +10,7 @@
 
     const fixesStyle = document.createElement('link');
     fixesStyle.rel = 'stylesheet';
-    fixesStyle.href = '/assets/css/lunar-redesign-fixes.css?v=fix8';
+    fixesStyle.href = '/assets/css/lunar-redesign-fixes.css?v=fix9';
     document.head.appendChild(fixesStyle);
 
   const loadChatFixes = () => {
