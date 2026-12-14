@@ -24,3 +24,13 @@
  .friends-send{padding:7px!important;gap:5px!important}.friends-send input{padding:8px!important;font-size:11px!important}.friends-send button{width:34px!important;flex:0 0 34px!important}
  .friends-resize-grip{display:none!important}
 }
+
+/* Floating, compact Friends workspace with a clearly visible resize grip. */
+.friends-shell{position:fixed!important;left:auto!important;right:20px!important;top:9vh!important;bottom:auto!important;width:min(78vw,1000px)!important;max-width:calc(100vw - 76px)!important;height:min(80vh,680px)!important;min-height:0!important;margin:0!important;padding:0!important;box-sizing:border-box!important;overflow:hidden!important;z-index:1100!important;grid-template-columns:minmax(210px,29%) minmax(0,1fr)!important;border-radius:14px!important;box-shadow:0 18px 65px rgba(0,0,0,.48)!important}
+.friends-sidebar{border-radius:14px 0 0 14px!important}
+.friends-chat{border-radius:0 14px 14px 0!important}
+.friends-resize-grip{position:absolute!important;right:0!important;bottom:0!important;z-index:1200!important;width:42px!important;height:42px!important;display:flex!important;align-items:center!important;justify-content:center!important;border:1px solid rgba(207,190,255,.65)!important;border-right:0!important;border-bottom:0!important;border-radius:12px 0 0 0!important;background:rgba(103,79,177,.96)!important;color:#fff!important;box-shadow:0 0 18px rgba(103,79,177,.35)!important;cursor:nwse-resize!important;touch-action:none!important;opacity:1!important;font-size:21px!important}
+.friends-resize-grip:hover{background:#8065d5!important;transform:scale(1.04);transform-origin:bottom right}
+.friends-grip-dots{display:block;line-height:1;font-size:24px;transform:rotate(-45deg);pointer-events:none}
+.friends-shell.is-resizing,.friends-shell.is-resizing *{user-select:none!important}
+@media(max-width:760px){.friends-shell{left:48px!important;right:8px!important;top:8px!important;width:auto!important;max-width:none!important;height:calc(100dvh - 16px)!important;grid-template-columns:minmax(112px,40%) minmax(0,1fr)!important}.friends-resize-grip{display:none!important}}
