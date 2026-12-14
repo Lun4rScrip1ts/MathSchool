@@ -121,50 +121,7 @@ document.addEventListener("DOMContentLoaded", () => {
     document.head.appendChild(ads);
   }
 
-  const nav = document.querySelector(".nav-bar");
-
-  if (nav) {
-    const themeId = store.get("theme");
-    const lightThemes = ["Inverted", "light", "gruvboxLight", "solarizedLight"];
-    const html = `
-      <div id="icon-container">
-        <a class="icon lunar-nav-logo" href="/./" aria-label="Lunar Studios"><img src="/icons/LunarStudios.png" alt="Lunar Studios"></a>
-      </div>
-      <div class="nav-bar-right">
-        <a class="navbar-link" href="/./friends"><i class="fa-solid fa-user-group navbar-icon"></i><span>Friends</span></a>
-        <a class="navbar-link" href="/./chat"><i class="fa-solid fa-comments navbar-icon"></i><span>Chat</span></a>
-        <a class="navbar-link" href="/./projects"><i class="fa-solid fa-cube navbar-icon"></i><span>Projects</span></a>
-        <a class="navbar-link donate-nav-link" href="/./donate"><i class="fa-solid fa-heart navbar-icon"></i><span>Donate</span></a>
-        <a class="navbar-link" href="/./games"><i class="fa-solid fa-gamepad navbar-icon"></i><span>Games</span></a>
-        <a class="navbar-link" href="/./soundboard"><i class="fa-solid fa-volume-high navbar-icon"></i><span>Soundboard</span></a>
-        <a class="navbar-link" href="/./apps"><i class="fa-solid fa-table-cells navbar-icon"></i><span>Apps</span></a>
-        <a class="navbar-link" href="/./settings"><i class="fa-solid fa-gear navbar-icon settings-icon"></i><span>Settings</span></a>
-        <a class="navbar-link lunar-console-nav" href="/./lunar-console" hidden><i class="fa-solid fa-moon navbar-icon"></i><span>Lunar Console</span></a>
-        <a class="navbar-link lunar-account-nav" href="/./account"><i class="fa-solid fa-user navbar-icon"></i><span>Account</span></a>
-      </div>`;
-    nav.innerHTML = html;
-
-    const currentPath = window.location.pathname.replace(/\/$/, "") || "/";
-    nav.querySelectorAll(".navbar-link").forEach(link => {
-      try {
-        const linkPath = new URL(link.href, window.location.origin).pathname.replace(/\/$/, "") || "/";
-        const active = linkPath === currentPath || (currentPath === "/play.html" && linkPath === "/games");
-        link.classList.toggle("is-active", active);
-        if (active) link.setAttribute("aria-current", "page");
-        else link.removeAttribute("aria-current");
-      } catch {}
-    });
-
-    fetch("/api/auth/me", { credentials: "same-origin" })
-      .then(response => response.ok ? response.json() : null)
-      .then(data => {
-        const accountLink = document.querySelector(".lunar-account-nav span");
-        if (accountLink && data?.user) accountLink.textContent = "Profile";
-        const consoleLink = document.querySelector(".lunar-console-nav");
-        if (consoleLink) { const isOwner = String(data?.user?.username || "").toLowerCase() === "lunar"; consoleLink.hidden = !isOwner; consoleLink.style.display = isOwner ? "" : "none"; }
-      })
-      .catch(() => {});
-  }
+  // The single New UI sidebar is built by lunar-redesign.js. No legacy navbar is constructed here.
 
   const lunarCurrentPath = window.location.pathname.replace(/\/+$/, "") || "/";
   const isLunarGlobalChat = lunarCurrentPath === "/chat" || lunarCurrentPath === "/chat.html";
