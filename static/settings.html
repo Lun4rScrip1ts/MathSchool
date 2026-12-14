@@ -247,34 +247,53 @@
           <option value="normal-cross">Pointer Cross</option>
         </select>
         <div class="custom-cursor-manager" id="custom-cursor-manager">
-          <h4><i class="fa-solid fa-arrow-pointer"></i> Custom Cursor Studio</h4>
-          <p>Choose separate files for your normal pointer, hover cursor, and text cursor. Save named presets and reopen them later.</p>
-          <div class="cursor-upload-grid">
-            <div class="cursor-upload-card cursor-drop-zone" data-cursor-drop="pointer" role="button" tabindex="0" aria-label="Drop or choose pointer cursor">
-              <strong>Pointer</strong><span>Normal cursor</span><div class="cursor-drop-icon"><i class="fa-solid fa-arrow-pointer"></i></div>
-              <small data-cursor-file-name="pointer">Drop a cursor file here</small>
-              <button type="button" class="cursor-browse-button">Browse files</button>
-              <input type="file" accept=".cur,.ani,.png,.jpg,.jpeg,.gif,.webp,.svg,image/png,image/jpeg,image/gif,image/webp,image/svg+xml" data-cursor-file="pointer">
-            </div>
-            <div class="cursor-upload-card cursor-drop-zone" data-cursor-drop="hover" role="button" tabindex="0" aria-label="Drop or choose hover cursor">
-              <strong>Hover</strong><span>Buttons and links</span><div class="cursor-drop-icon"><i class="fa-solid fa-hand-pointer"></i></div>
-              <small data-cursor-file-name="hover">Drop a cursor file here</small>
-              <button type="button" class="cursor-browse-button">Browse files</button>
-              <input type="file" accept=".cur,.ani,.png,.jpg,.jpeg,.gif,.webp,.svg,image/png,image/jpeg,image/gif,image/webp,image/svg+xml" data-cursor-file="hover">
-            </div>
-            <div class="cursor-upload-card cursor-drop-zone" data-cursor-drop="text" role="button" tabindex="0" aria-label="Drop or choose text cursor">
-              <strong>Text</strong><span>Text fields and selectable text</span><div class="cursor-drop-icon"><i class="fa-solid fa-i-cursor"></i></div>
-              <small data-cursor-file-name="text">Drop a cursor file here</small>
-              <button type="button" class="cursor-browse-button">Browse files</button>
-              <input type="file" accept=".cur,.ani,.png,.jpg,.jpeg,.gif,.webp,.svg,image/png,image/jpeg,image/gif,image/webp,image/svg+xml" data-cursor-file="text">
-            </div>
-          </div>
-          <div class="cursor-hotspot-grid"><label>Pointer hotspot X <input type="number" min="0" max="127" value="0" id="cursor-hotspot-x"></label><label>Pointer hotspot Y <input type="number" min="0" max="127" value="0" id="cursor-hotspot-y"></label></div>
-          <div class="cursor-preset-controls"><input type="text" id="cursor-preset-name" maxlength="32" placeholder="Name this cursor preset"><select id="cursor-preset-select"><option value="">No saved presets</option></select></div>
-          <div class="cursor-preset-actions"><button type="button" class="key-button" id="cursor-preset-save">Save preset</button><button type="button" class="key-button" id="cursor-preset-load">Open preset</button><button type="button" class="key-button" id="cursor-preset-delete">Delete</button><button type="button" class="key-button" id="cursor-preset-clear">Clear custom cursors</button></div>
-          <p class="cursor-studio-note">Drop a cursor file into its matching box, or click Browse files. ANI files are decoded into frames for an in-page cursor preview; browser support can vary by ANI format.</p>
-          <p class="cursor-studio-note" id="cursor-studio-status" role="status">Presets sync to your Lunar account and are available on your other devices.</p>
-        </div>
+  <div class="cursor-studio-heading">
+    <h4><i class="fa-solid fa-arrow-pointer"></i> Custom Cursor Studio</h4>
+    <p>Drop a cursor into a slot or upload it from your device. ANI cursors remain animated on Lunar.</p>
+  </div>
+  <div class="cursor-upload-grid">
+    <div class="cursor-upload-card cursor-drop-zone" data-cursor-drop="pointer" tabindex="0" role="button" aria-label="Upload pointer cursor">
+      <strong>Pointer</strong><span>Normal cursor</span>
+      <div class="cursor-drop-icon"><i class="fa-solid fa-arrow-pointer"></i></div>
+      <img class="cursor-file-preview" data-cursor-preview="pointer" alt="">
+      <small data-cursor-file-name="pointer">Drop a cursor file here</small>
+      <button type="button" class="cursor-browse-button"><i class="fa-solid fa-upload"></i> Browse files</button>
+      <input class="cursor-file-input" type="file" accept=".ani,.cur,.ico,.png,.jpg,.jpeg,.gif,.webp,.svg,image/*" data-cursor-file="pointer" aria-label="Choose pointer cursor">
+    </div>
+    <div class="cursor-upload-card cursor-drop-zone" data-cursor-drop="hover" tabindex="0" role="button" aria-label="Upload hover cursor">
+      <strong>Hover</strong><span>Buttons and links</span>
+      <div class="cursor-drop-icon"><i class="fa-solid fa-hand-pointer"></i></div>
+      <img class="cursor-file-preview" data-cursor-preview="hover" alt="">
+      <small data-cursor-file-name="hover">Drop a cursor file here</small>
+      <button type="button" class="cursor-browse-button"><i class="fa-solid fa-upload"></i> Browse files</button>
+      <input class="cursor-file-input" type="file" accept=".ani,.cur,.ico,.png,.jpg,.jpeg,.gif,.webp,.svg,image/*" data-cursor-file="hover" aria-label="Choose hover cursor">
+    </div>
+    <div class="cursor-upload-card cursor-drop-zone" data-cursor-drop="text" tabindex="0" role="button" aria-label="Upload text cursor">
+      <strong>Text</strong><span>Text fields and selectable text</span>
+      <div class="cursor-drop-icon"><i class="fa-solid fa-i-cursor"></i></div>
+      <img class="cursor-file-preview" data-cursor-preview="text" alt="">
+      <small data-cursor-file-name="text">Drop a cursor file here</small>
+      <button type="button" class="cursor-browse-button"><i class="fa-solid fa-upload"></i> Browse files</button>
+      <input class="cursor-file-input" type="file" accept=".ani,.cur,.ico,.png,.jpg,.jpeg,.gif,.webp,.svg,image/*" data-cursor-file="text" aria-label="Choose text cursor">
+    </div>
+  </div>
+  <div class="cursor-hotspot-grid">
+    <label>Pointer hotspot X <input type="number" min="0" max="127" value="0" id="cursor-hotspot-x"></label>
+    <label>Pointer hotspot Y <input type="number" min="0" max="127" value="0" id="cursor-hotspot-y"></label>
+  </div>
+  <div class="cursor-preset-controls">
+    <input type="text" id="cursor-preset-name" maxlength="32" placeholder="Name this cursor preset">
+    <select id="cursor-preset-select"><option value="">No saved presets</option></select>
+  </div>
+  <div class="cursor-preset-actions">
+    <button type="button" class="key-button" id="cursor-preset-save">Save preset</button>
+    <button type="button" class="key-button" id="cursor-preset-load">Open preset</button>
+    <button type="button" class="key-button" id="cursor-preset-delete">Delete</button>
+    <button type="button" class="key-button" id="cursor-preset-clear">Clear custom cursors</button>
+  </div>
+  <p class="cursor-studio-note">Supports ANI, CUR, ICO, PNG, JPG, GIF, WEBP and SVG. ANI is decoded into individual frames and animated by Lunar; it is not reduced to a static cursor.</p>
+  <p class="cursor-studio-note" id="cursor-studio-status" role="status" aria-live="polite">Choose or drop a cursor to preview and activate it. Save a preset to keep it.</p>
+</div>
       </div>
 
       <div class="settings-card interface-settings-card">
@@ -357,7 +376,7 @@
       </div>
     </div>
   </div>
-  <script src="/assets/js/custom-cursors.js?v=v16"></script>
+  <script src="/assets/js/custom-cursors.js?v=v18"></script>
   <script src="/assets/js/settings.js?v=lunar24"></script>
   <script src="/assets/js/lunar-settings.js?v=lunar10"></script>
   <!-- DO NOT REMOVE-->

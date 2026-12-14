@@ -2,105 +2,438 @@
 "use strict";
 if(window.__lunarCustomCursorsInitialized)return;
 window.__lunarCustomCursorsInitialized=true;
-const DB="lunar-custom-cursors",TABLE="presets",TYPES=["pointer","hover","text"],LIMIT=180*1024,CLOUD_KEY="lunarCustomCursorPresets",CLOUD_LIMIT=19000;
-let dbPromise;
-function db(){if(dbPromise)return dbPromise;dbPromise=new Promise((resolve,reject)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains(TABLE))r.result.createObjectStore(TABLE,{keyPath:"name"});};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});return dbPromise;}
-function req(mode,fn){return db().then(d=>new Promise((resolve,reject)=>{const r=fn(d.transaction(TABLE,mode).objectStore(TABLE));r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);}));}
-const all=()=>req("readonly",s=>s.getAll()),get=n=>req("readonly",s=>s.get(n)),put=v=>req("readwrite",s=>s.put(v)),del=n=>req("readwrite",s=>s.delete(n));
-function chunkList(view,start,end){const out=[];let p=start;while(p+8<=end){const id=String.fromCharCode(...new Uint8Array(view.buffer,view.byteOffset+p,4));const size=view.getUint32(p+4,true);const data=p+8;if(data+size>end)throw Error("This cursor file is damaged.");out.push({id,data,size});p=data+size+(size&1);}return out;}
-async function extractAniFrames(buffer){const view=new DataView(buffer);if(view.byteLength<12||String.fromCharCode(...new Uint8Array(buffer,0,4))!=="RIFF"||String.fromCharCode(...new Uint8Array(buffer,8,4))!=="ACON")throw Error("This is not a valid Windows animated cursor (ANI) file.");const chunks=chunkList(view,12,Math.min(view.byteLength,view.getUint32(4,true)+8));let frameChunks=[],rates=[],sequence=[],header=null;for(const c of chunks){if(c.id==="anih"&&c.size>=36){header={frames:view.getUint32(c.data+4,true),steps:view.getUint32(c.data+8,true),defaultRate:view.getUint32(c.data+28,true)};}else if(c.id==="rate"&&c.size>=4){for(let p=c.data;p+4<=c.data+c.size;p+=4)rates.push(view.getUint32(p,true));}else if(c.id==="seq "&&c.size>=4){for(let p=c.data;p+4<=c.data+c.size;p+=4)sequence.push(view.getUint32(p,true));}else if(c.id==="LIST"&&c.size>=4&&String.fromCharCode(...new Uint8Array(buffer,c.data,4))==="fram"){frameChunks=chunkList(view,c.data+4,c.data+c.size).filter(x=>x.id==="icon");}}if(!frameChunks.length)throw Error("No animation frames were found in this ANI file.");const decoded=await Promise.all(frameChunks.slice(0,20).map((c,i)=>decodeCurToPng(buffer.slice(c.data,c.data+c.size),"frame-"+i+".cur")));const order=(sequence.length?sequence:decoded.map((_,i)=>i)).filter(i=>i<decoded.length);const frames=order.map(i=>decoded[i]);if(!frames.length)throw Error("The ANI file did not contain any usable cursor frames.");const defaultRate=header?.defaultRate||6;const durations=order.map((_,i)=>Math.max(40,Math.min(1000,((rates[i]||defaultRate)||6)*1000/60)));return{frames,durations};}
-async function decodeCurToPng(curBuffer,fileName){const v=new DataView(curBuffer);if(v.byteLength<22||v.getUint16(0,true)!==0||![1,2].includes(v.getUint16(2,true))||v.getUint16(4,true)<1)throw Error("This cursor frame is not valid.");const isCur=v.getUint16(2,true)===2,hotspotX=isCur?v.getUint16(10,true):0,hotspotY=isCur?v.getUint16(12,true):0,bytes=v.getUint32(14,true),offset=v.getUint32(18,true);if(offset>v.byteLength||bytes>v.byteLength-offset)throw Error("The cursor image data is incomplete.");const pngSignature=[137,80,78,71,13,10,26,10],isPng=offset+8<=v.byteLength&&pngSignature.every((n,i)=>v.getUint8(offset+i)===n);let sourceCanvas;if(isPng){const blob=new Blob([curBuffer.slice(offset,offset+bytes)],{type:"image/png"});let bitmap;try{bitmap=await createImageBitmap(blob);}catch{throw Error("Chrome could not decode a PNG frame inside this ANI cursor.");}sourceCanvas=document.createElement("canvas");sourceCanvas.width=bitmap.width;sourceCanvas.height=bitmap.height;sourceCanvas.getContext("2d").drawImage(bitmap,0,0);bitmap.close?.();}else{if(offset+40>v.byteLength)throw Error("This cursor frame is incomplete.");const dibHeader=v.getUint32(offset,true),width=v.getInt32(offset+4,true),rawHeight=v.getInt32(offset+8,true),planes=v.getUint16(offset+12,true),bpp=v.getUint16(offset+14,true),compression=v.getUint32(offset+16,true),used=v.getUint32(offset+32,true);const height=Math.floor(Math.abs(rawHeight)/(isCur?2:1));if(dibHeader<40||width<1||height<1||width>256||height>256||planes!==1||compression!==0||![8,24,32].includes(bpp))throw Error("This ANI uses a compressed cursor frame that Lunar cannot decode yet. Try exporting the cursor as a standard .ani or .cur file.");const paletteCount=bpp===8?(used||256):0,paletteStart=offset+dibHeader,pixelStart=paletteStart+paletteCount*4,stride=Math.floor((width*bpp+31)/32)*4,maskStride=Math.floor((width+31)/32)*4,maskStart=pixelStart+stride*height;if(maskStart+maskStride*height>offset+bytes)throw Error("The cursor frame is incomplete.");sourceCanvas=document.createElement("canvas");sourceCanvas.width=width;sourceCanvas.height=height;const ctx=sourceCanvas.getContext("2d",{willReadFrequently:true}),image=ctx.createImageData(width,height);for(let y=0;y<height;y++){const sy=rawHeight>0?height-1-y:y;for(let x=0;x<width;x++){const i=(y*width+x)*4,src=pixelStart+sy*stride+x*(bpp/8);let rr,gg,bb,aa=255;if(bpp===8){const pi=v.getUint8(src),po=paletteStart+pi*4;if(po+4>pixelStart)throw Error("Cursor palette is invalid.");bb=v.getUint8(po);gg=v.getUint8(po+1);rr=v.getUint8(po+2);const pa=v.getUint8(po+3);if(pa)aa=pa;}else{bb=v.getUint8(src);gg=v.getUint8(src+1);rr=v.getUint8(src+2);if(bpp===32){const pa=v.getUint8(src+3);if(pa)aa=pa;}}const maskByte=v.getUint8(maskStart+sy*maskStride+(x>>3));if(maskByte&(0x80>>(x&7)))aa=0;image.data[i]=rr;image.data[i+1]=gg;image.data[i+2]=bb;image.data[i+3]=aa;}}ctx.putImageData(image,0,0);}const out=document.createElement("canvas");out.width=32;out.height=32;const octx=out.getContext("2d"),scale=Math.min(32/sourceCanvas.width,32/sourceCanvas.height),w=Math.max(1,Math.round(sourceCanvas.width*scale)),h=Math.max(1,Math.round(sourceCanvas.height*scale));octx.clearRect(0,0,32,32);octx.drawImage(sourceCanvas,0,0,w,h);return{data:out.toDataURL("image/png"),name:fileName,hotspotX:Math.min(31,hotspotX),hotspotY:Math.min(31,hotspotY)};}
-async function read(file){const ext=(file.name.split(".").pop()||"").toLowerCase();if(file.size>LIMIT)return Promise.reject(Error("Each cursor file must be 180 KB or smaller."));if(ext==="ani"){const ani=await extractAniFrames(await file.arrayBuffer());const first=ani.frames[0];return{...first,name:file.name,frames:ani.frames,durations:ani.durations,format:"animated",note:"Animated ANI cursor loaded. Animation is rendered inside Lunar Proxy only."};}if(ext==="cur"){const result=await decodeCurToPng(await file.arrayBuffer(),file.name);return{...result,format:"static"};}if(!["png","jpg","jpeg","gif","webp","svg"].includes(ext))throw Error("Use ANI, CUR, PNG, JPG, GIF, WEBP, or SVG cursor files.");return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=()=>{const canvas=document.createElement("canvas");canvas.width=32;canvas.height=32;const ctx=canvas.getContext("2d");const scale=Math.min(32/img.naturalWidth,32/img.naturalHeight);const w=Math.max(1,Math.round(img.naturalWidth*scale)),h=Math.max(1,Math.round(img.naturalHeight*scale));ctx.clearRect(0,0,32,32);ctx.drawImage(img,0,0,w,h);resolve({data:canvas.toDataURL("image/png"),name:file.name});};img.onerror=()=>reject(Error("Chrome could not decode that cursor image."));img.src=reader.result;};reader.onerror=()=>reject(Error("Could not read this file."));reader.readAsDataURL(file);});}
-function deactivateLegacy(){try{document.getElementById("pointer-canvas")?.remove();["lunar-comet-cursor","lunar-spark-cursor","lunar-crosshair-cursor","lunar-soft-glow-cursor","lunar-ring-cursor","rainbow-trail-cursor","blue-orbs-glow","blue-orbs-core","lunar-triangular-cursor"].forEach(id=>document.getElementById(id)?.remove());document.body.className=document.body.className.split(/\s+/).filter(name=>!(name.startsWith("lunar-")&&name.includes("cursor"))).join(" ");document.documentElement.classList.remove("lunar-pointer-active","lunar-triangular-cursor-active");}catch{}}
-function deactivateCustom(){const style=document.getElementById("lunar-custom-cursor-style");if(style)style.remove();if(overlay)overlay.remove();overlay=null;overlayState.cursors=null;document.body?.classList.remove("lunar-user-cursor-active");all().then(items=>items.forEach(item=>{if(item.active){item.active=false;put(item);}})).catch(()=>{});}
-let overlay=null,overlayStyle=null,overlayState={cursors:null,role:"pointer",x:-100,y:-100,frame:0,frameAt:0,lastRole:"pointer"};
-function cursorRole(target){if(!target)return"pointer";if(target.closest("input:not([type=button]):not([type=submit]):not([type=checkbox]):not([type=radio]):not([type=file]),textarea,[contenteditable=true],[contenteditable=\\"\\"]"))return"text";if(target.closest("a,button,[role=button],summary,label[for],select,input[type=button],input[type=submit],.key-button,.navbar-link"))return"hover";return"pointer";}
-function animatedCursorFrame(cursor,now){if(!cursor)return null;const frames=cursor.frames;if(!Array.isArray(frames)||!frames.length)return cursor;let total=0;const durations=cursor.durations||[];for(let i=0;i<frames.length;i++)total+=durations[i]||100;let t=now%Math.max(1,total);for(let i=0;i<frames.length;i++){const d=durations[i]||100;if(t<d)return frames[i];t-=d;}return frames[0];}
-function ensureCursorOverlay(){if(overlay)return;overlay=document.createElement("img");overlay.id="lunar-animated-cursor-overlay";overlay.alt="";overlay.setAttribute("aria-hidden","true");overlay.style.cssText="position:fixed;left:0;top:0;width:32px;height:32px;pointer-events:none;z-index:2147483647;display:none;object-fit:contain;transform:translate3d(-100px,-100px,0);";document.documentElement.appendChild(overlay);document.addEventListener("pointermove",e=>{overlayState.x=e.clientX;overlayState.y=e.clientY;overlayState.role=cursorRole(e.target);},{capture:true,passive:true});document.addEventListener("pointerover",e=>{overlayState.role=cursorRole(e.target);},{capture:true,passive:true});document.addEventListener("pointerout",e=>{if(!e.relatedTarget)overlayState.role="pointer";},{capture:true,passive:true});const tick=now=>{if(overlay&&overlayState.cursors){const role=overlayState.role,c=overlayState.cursors[role]||overlayState.cursors.pointer;const frame=animatedCursorFrame(c,now);if(frame?.data){const src=frame.data;if(overlay.dataset.src!==src){overlay.src=src;overlay.dataset.src=src;}const hx=role==="pointer"?(c.hotspotX??overlayState.cursors.hotspotX??0):0,hy=role==="pointer"?(c.hotspotY??overlayState.cursors.hotspotY??0):0;overlay.style.transform="translate3d("+(overlayState.x-hx)+"px,"+(overlayState.y-hy)+"px,0)";overlay.style.display=overlayState.x<0?"none":"block";}else overlay.style.display="none";}requestAnimationFrame(tick);};requestAnimationFrame(tick);}
-function apply(c){deactivateLegacy();const hasAnimation=[c.pointer,c.hover,c.text].some(x=>x&&Array.isArray(x.frames)&&x.frames.length>1);let style=document.getElementById("lunar-custom-cursor-style");if(!style){style=document.createElement("style");style.id="lunar-custom-cursor-style";document.head.appendChild(style);}if(hasAnimation){ensureCursorOverlay();overlayState.cursors={pointer:c.pointer,hover:c.hover,text:c.text,hotspotX:c.hotspotX,hotspotY:c.hotspotY};overlayState.frameAt=0;style.textContent="html body,html body *{cursor:none!important}";return;}if(overlay)overlay.style.display="none";overlayState.cursors=null;document.body?.classList.add("lunar-user-cursor-active");const rule=(v,f,h)=>v&&v.data?"url("+JSON.stringify(v.data)+") "+h+", "+f:f;const hx=Math.max(0,Math.min(31,Number(c.hotspotX)||0)),hy=Math.max(0,Math.min(31,Number(c.hotspotY)||0));const p=rule(c.pointer,"auto",hx+" "+hy),h=c.hover?rule(c.hover,"pointer","0 0"):p,t=c.text?rule(c.text,"text","0 0"):p;style.textContent="html body.lunar-user-cursor-active,html body.lunar-user-cursor-active *{cursor:"+p+"!important}html body.lunar-user-cursor-active a,html body.lunar-user-cursor-active button,html body.lunar-user-cursor-active [role=button],html body.lunar-user-cursor-active summary,html body.lunar-user-cursor-active label[for],html body.lunar-user-cursor-active input[type=button],html body.lunar-user-cursor-active input[type=submit],html body.lunar-user-cursor-active select,html body.lunar-user-cursor-active .key-button,html body.lunar-user-cursor-active .navbar-link{cursor:"+h+"!important}html body.lunar-user-cursor-active input:not([type=button]):not([type=submit]):not([type=checkbox]):not([type=radio]):not([type=file]),html body.lunar-user-cursor-active textarea,html body.lunar-user-cursor-active [contenteditable=true],html body.lunar-user-cursor-active [contenteditable=\\"\\"]{cursor:"+t+"!important}";}
-async function persistCloudPresets(){
-  if(!window.store)return false;
-  const items=await all();
-  const payload=JSON.stringify(items);
-  if(payload.length>CLOUD_LIMIT)throw Error("These cursor presets are too large to sync. Use smaller cursor images.");
-  window.store.set(CLOUD_KEY,payload);
-  if(typeof window.store.flushAccountSettings==="function"){
-    const saved=await window.store.flushAccountSettings();
-    if(!saved)throw Error("Could not sync cursor presets to your Lunar account. Check your connection and try again.");
-  }
-  return true;
+
+const DB="lunar-custom-cursors",TABLE="presets",TYPES=["pointer","hover","text"];
+const FILE_LIMIT=2*1024*1024,CLOUD_KEY="lunarCustomCursorPresets",CLOUD_LIMIT=19000;
+let databasePromise;
+
+function openDatabase(){
+  if(databasePromise)return databasePromise;
+  databasePromise=new Promise((resolve,reject)=>{
+    const request=indexedDB.open(DB,1);
+    request.onupgradeneeded=()=>{
+      if(!request.result.objectStoreNames.contains(TABLE))request.result.createObjectStore(TABLE,{keyPath:"name"});
+    };
+    request.onsuccess=()=>resolve(request.result);
+    request.onerror=()=>reject(request.error||new Error("Could not open cursor storage."));
+  });
+  return databasePromise;
 }
-async function hydrateCloudPresets(){
+function storeRequest(mode,callback){
+  return openDatabase().then(database=>new Promise((resolve,reject)=>{
+    const transaction=database.transaction(TABLE,mode);
+    const request=callback(transaction.objectStore(TABLE));
+    request.onsuccess=()=>resolve(request.result);
+    request.onerror=()=>reject(request.error||new Error("Cursor storage failed."));
+    transaction.onabort=()=>reject(transaction.error||new Error("Cursor storage was interrupted."));
+  }));
+}
+const all=()=>storeRequest("readonly",store=>store.getAll());
+const get=name=>storeRequest("readonly",store=>store.get(name));
+const put=value=>storeRequest("readwrite",store=>store.put(value));
+const del=name=>storeRequest("readwrite",store=>store.delete(name));
+
+function fourCC(view,offset){
+  return String.fromCharCode(view.getUint8(offset),view.getUint8(offset+1),view.getUint8(offset+2),view.getUint8(offset+3));
+}
+function chunks(view,start,end){
+  const result=[];
+  let offset=start;
+  while(offset+8<=end){
+    const id=fourCC(view,offset),size=view.getUint32(offset+4,true),data=offset+8;
+    if(size>end-data)throw new Error("The ANI file contains an invalid data chunk.");
+    result.push({id,data,size});
+    offset=data+size+(size&1);
+  }
+  return result;
+}
+function toCursor(canvas,name,hotX,hotY){
+  const output=document.createElement("canvas");
+  output.width=32;output.height=32;
+  const context=output.getContext("2d");
+  const scale=Math.min(32/canvas.width,32/canvas.height);
+  const width=Math.max(1,Math.round(canvas.width*scale));
+  const height=Math.max(1,Math.round(canvas.height*scale));
+  context.clearRect(0,0,32,32);
+  context.drawImage(canvas,0,0,width,height);
+  return {data:output.toDataURL("image/png"),name,hotspotX:Math.max(0,Math.min(31,Number(hotX)||0)),hotspotY:Math.max(0,Math.min(31,Number(hotY)||0))};
+}
+
+async function decodeIcon(buffer,name){
+  const view=new DataView(buffer);
+  if(view.byteLength<22||view.getUint16(0,true)!==0)throw new Error("This is not a valid CUR or ICO file.");
+  const type=view.getUint16(2,true),count=view.getUint16(4,true);
+  if((type!==1&&type!==2)||count<1)throw new Error("Unsupported cursor image header.");
+  let chosen=null;
+  for(let i=0;i<count;i++){
+    const entry=6+i*16;
+    if(entry+16>view.byteLength)break;
+    const width=view.getUint8(entry)||256,height=view.getUint8(entry+1)||256;
+    const bytes=view.getUint32(entry+8,true),offset=view.getUint32(entry+12,true);
+    if(!bytes||offset>view.byteLength||bytes>view.byteLength-offset)continue;
+    if(!chosen||width*height>chosen.width*chosen.height){
+      chosen={width,height,bytes,offset,hotX:type===2?view.getUint16(entry+4,true):0,hotY:type===2?view.getUint16(entry+6,true):0};
+    }
+  }
+  if(!chosen)throw new Error("No readable image was found inside the cursor file.");
+  const png=[137,80,78,71,13,10,26,10];
+  const isPng=chosen.offset+8<=view.byteLength&&png.every((byte,i)=>view.getUint8(chosen.offset+i)===byte);
+  let source;
+
+  if(isPng){
+    const blob=new Blob([buffer.slice(chosen.offset,chosen.offset+chosen.bytes)],{type:"image/png"});
+    let bitmap;
+    try{bitmap=await createImageBitmap(blob);}catch{throw new Error("Chrome could not decode the PNG frame inside this cursor.");}
+    source=document.createElement("canvas");
+    source.width=bitmap.width;source.height=bitmap.height;
+    source.getContext("2d").drawImage(bitmap,0,0);
+    if(bitmap.close)bitmap.close();
+  }else{
+    const base=chosen.offset;
+    if(base+40>view.byteLength)throw new Error("The cursor bitmap header is incomplete.");
+    const header=view.getUint32(base,true),width=view.getInt32(base+4,true),rawHeight=view.getInt32(base+8,true);
+    const planes=view.getUint16(base+12,true),bpp=view.getUint16(base+14,true);
+    const compression=view.getUint32(base+16,true),colorsUsed=view.getUint32(base+32,true);
+    const height=Math.floor(Math.abs(rawHeight)/2);
+    if(header<40||width<1||height<1||width>256||height>256||planes!==1||compression!==0||![1,4,8,24,32].includes(bpp)){
+      throw new Error("This cursor uses a compressed bitmap format that Lunar cannot decode.");
+    }
+    const paletteCount=bpp<=8?(colorsUsed||(1<<bpp)):0;
+    const palette=base+header,pixels=palette+paletteCount*4;
+    const stride=Math.floor((width*bpp+31)/32)*4,maskStride=Math.floor((width+31)/32)*4;
+    const pixelEnd=pixels+stride*height,limit=chosen.offset+chosen.bytes;
+    const hasMask=pixelEnd+maskStride*height<=limit;
+    if(pixelEnd>limit)throw new Error("The cursor bitmap pixels are incomplete.");
+    source=document.createElement("canvas");source.width=width;source.height=height;
+    const context=source.getContext("2d",{willReadFrequently:true}),image=context.createImageData(width,height);
+    let alphaChannelHasValues=false;
+    for(let y=0;y<height;y++){
+      const sourceY=rawHeight>0?height-1-y:y;
+      for(let x=0;x<width;x++){
+        const index=(y*width+x)*4,row=pixels+sourceY*stride;
+        let red=0,green=0,blue=0,alpha=255;
+        if(bpp<=8){
+          let colorIndex=0;
+          if(bpp===8)colorIndex=view.getUint8(row+x);
+          else if(bpp===4){const packed=view.getUint8(row+Math.floor(x/2));colorIndex=x%2===0?packed>>4:packed&15;}
+          else{const packed=view.getUint8(row+Math.floor(x/8));colorIndex=(packed>>(7-x%8))&1;}
+          const color=palette+colorIndex*4;
+          if(color+4>pixels)throw new Error("The cursor color palette is invalid.");
+          blue=view.getUint8(color);green=view.getUint8(color+1);red=view.getUint8(color+2);
+          const paletteAlpha=view.getUint8(color+3);if(paletteAlpha)alpha=paletteAlpha;
+        }else{
+          const sourcePixel=row+x*(bpp/8);
+          blue=view.getUint8(sourcePixel);green=view.getUint8(sourcePixel+1);red=view.getUint8(sourcePixel+2);
+          if(bpp===32){alpha=view.getUint8(sourcePixel+3);if(alpha)alphaChannelHasValues=true;}
+        }
+        if(hasMask){
+          const mask=view.getUint8(pixelEnd+sourceY*maskStride+Math.floor(x/8));
+          if(mask&(0x80>>(x%8)))alpha=0;
+        }
+        image.data[index]=red;image.data[index+1]=green;image.data[index+2]=blue;image.data[index+3]=alpha;
+      }
+    }
+    if(bpp===32&&!alphaChannelHasValues){
+      for(let i=3;i<image.data.length;i+=4)if(!hasMask||image.data[i]!==0)image.data[i]=255;
+    }
+    context.putImageData(image,0,0);
+  }
+  return toCursor(source,name,chosen.hotX,chosen.hotY);
+}
+
+async function decodeAni(buffer,name){
+  const view=new DataView(buffer);
+  if(view.byteLength<12||fourCC(view,0)!=="RIFF"||fourCC(view,8)!=="ACON")throw new Error("This is not a valid Windows ANI file.");
+  const top=chunks(view,12,Math.min(view.byteLength,view.getUint32(4,true)+8));
+  let frameChunks=[],rates=[],sequence=[],header={steps:0,defaultRate:6};
+  for(const item of top){
+    if(item.id==="anih"&&item.size>=36){
+      header={steps:view.getUint32(item.data+8,true),defaultRate:view.getUint32(item.data+28,true)||6};
+    }else if(item.id==="rate"){
+      for(let p=item.data;p+4<=item.data+item.size;p+=4)rates.push(view.getUint32(p,true));
+    }else if(item.id==="seq "){
+      for(let p=item.data;p+4<=item.data+item.size;p+=4)sequence.push(view.getUint32(p,true));
+    }else if(item.id==="LIST"&&item.size>=4&&fourCC(view,item.data)==="fram"){
+      frameChunks=chunks(view,item.data+4,item.data+item.size).filter(part=>part.id==="icon");
+    }
+  }
+  if(!frameChunks.length)throw new Error("No animation frames were found inside this ANI file.");
+  const decoded=await Promise.all(frameChunks.slice(0,64).map((part,index)=>decodeIcon(buffer.slice(part.data,part.data+part.size),name+" frame "+(index+1))));
+  const order=sequence.length?sequence:Array.from({length:Math.max(1,header.steps||decoded.length)},(_,i)=>i%decoded.length);
+  const steps=order.filter(index=>index>=0&&index<decoded.length);
+  if(!steps.length)throw new Error("The ANI animation sequence refers to missing frames.");
+  return{
+    frames:steps.map(index=>decoded[index]),
+    durations:steps.map((_,index)=>Math.max(40,Math.min(1000,Math.round((rates[index]||header.defaultRate||6)*1000/60))))
+  };
+}
+
+async function read(file){
+  const extension=(file.name.split(".").pop()||"").toLowerCase();
+  if(file.size>FILE_LIMIT)throw new Error("Cursor files must be 2 MB or smaller.");
+  if(extension==="ani"){
+    const animation=await decodeAni(await file.arrayBuffer(),file.name);
+    return {...animation.frames[0],name:file.name,frames:animation.frames,durations:animation.durations,format:"animated",note:"Animated ANI loaded: "+animation.frames.length+" frames. It is playing as your Lunar cursor."};
+  }
+  if(extension==="cur"||extension==="ico")return {...await decodeIcon(await file.arrayBuffer(),file.name),format:"static"};
+  if(!["png","jpg","jpeg","gif","webp","svg"].includes(extension))throw new Error("Use ANI, CUR, ICO, PNG, JPG, GIF, WEBP, or SVG.");
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onerror=()=>reject(new Error("Could not read this cursor file."));
+    reader.onload=()=>{
+      const image=new Image();
+      image.onerror=()=>reject(new Error("Chrome could not decode this image."));
+      image.onload=()=>{
+        const canvas=document.createElement("canvas");canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;
+        canvas.getContext("2d").drawImage(image,0,0);
+        resolve({...toCursor(canvas,file.name,0,0),format:"static"});
+      };
+      image.src=reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+let overlay=null;
+const overlayState={cursors:null,role:"pointer",x:-100,y:-100,lastData:""};
+function cursorRole(target){
+  if(!target||!target.closest)return "pointer";
+  if(target.closest('input:not([type="button"]):not([type="submit"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]),textarea,[contenteditable="true"]'))return "text";
+  if(target.closest('a,button,[role="button"],summary,label[for],select,input[type="button"],input[type="submit"],.key-button,.navbar-link'))return "hover";
+  return "pointer";
+}
+function frameFor(cursor,time){
+  if(!cursor||!Array.isArray(cursor.frames)||!cursor.frames.length)return cursor;
+  const durations=cursor.durations||[];
+  const total=cursor.frames.reduce((sum,frame,index)=>sum+(durations[index]||100),0);
+  let position=time%Math.max(1,total);
+  for(let i=0;i<cursor.frames.length;i++){
+    const duration=durations[i]||100;
+    if(position<duration)return cursor.frames[i];
+    position-=duration;
+  }
+  return cursor.frames[0];
+}
+function ensureOverlay(){
+  if(overlay)return;
+  overlay=document.createElement("img");overlay.id="lunar-animated-cursor-overlay";overlay.alt="";
+  overlay.setAttribute("aria-hidden","true");
+  overlay.style.cssText="position:fixed;left:0;top:0;width:32px;height:32px;pointer-events:none;z-index:2147483647;display:none;object-fit:contain;transform:translate3d(-100px,-100px,0);";
+  document.documentElement.appendChild(overlay);
+  document.addEventListener("pointermove",event=>{overlayState.x=event.clientX;overlayState.y=event.clientY;overlayState.role=cursorRole(event.target);},{capture:true,passive:true});
+  document.addEventListener("pointerover",event=>{overlayState.role=cursorRole(event.target);},{capture:true,passive:true});
+  document.addEventListener("pointerout",event=>{if(!event.relatedTarget)overlayState.role="pointer";},{capture:true,passive:true});
+  const tick=time=>{
+    if(overlay&&overlayState.cursors){
+      const role=overlayState.role,cursor=overlayState.cursors[role]||overlayState.cursors.pointer,frame=frameFor(cursor,time);
+      if(frame&&frame.data){
+        if(overlayState.lastData!==frame.data){overlay.src=frame.data;overlayState.lastData=frame.data;}
+        const hotX=role==="pointer"?(cursor.hotspotX??overlayState.cursors.hotspotX??0):0;
+        const hotY=role==="pointer"?(cursor.hotspotY??overlayState.cursors.hotspotY??0):0;
+        overlay.style.transform="translate3d("+(overlayState.x-hotX)+"px,"+(overlayState.y-hotY)+"px,0)";
+        overlay.style.display=overlayState.x<0?"none":"block";
+      }else overlay.style.display="none";
+    }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+function deactivateLegacy(){
+  ["pointer-canvas","lunar-comet-cursor","lunar-spark-cursor","lunar-crosshair-cursor","lunar-soft-glow-cursor","lunar-ring-cursor","rainbow-trail-cursor","blue-orbs-glow","blue-orbs-core","lunar-triangular-cursor"].forEach(id=>document.getElementById(id)?.remove());
+  document.body.classList.remove("lunar-user-cursor-active");
+  document.documentElement.classList.remove("lunar-pointer-active","lunar-triangular-cursor-active");
+}
+function apply(cursors){
+  deactivateLegacy();
+  const hasAnimation=TYPES.some(type=>cursors[type]&&Array.isArray(cursors[type].frames)&&cursors[type].frames.length>1);
+  let style=document.getElementById("lunar-custom-cursor-style");
+  if(!style){style=document.createElement("style");style.id="lunar-custom-cursor-style";document.head.appendChild(style);}
+  if(hasAnimation){
+    ensureOverlay();
+    overlayState.cursors={pointer:cursors.pointer,hover:cursors.hover,text:cursors.text,hotspotX:cursors.hotspotX,hotspotY:cursors.hotspotY};
+    style.textContent="html body,html body *{cursor:none!important}";
+    return;
+  }
+  overlayState.cursors=null;
+  if(overlay)overlay.style.display="none";
+  const rule=(item,fallback,hotspot)=>item&&item.data?"url("+JSON.stringify(item.data)+") "+hotspot+", "+fallback:fallback;
+  const x=Math.max(0,Math.min(31,Number(cursors.hotspotX)||0)),y=Math.max(0,Math.min(31,Number(cursors.hotspotY)||0));
+  const pointer=rule(cursors.pointer,"auto",x+" "+y);
+  const hover=cursors.hover?rule(cursors.hover,"pointer","0 0"):pointer;
+  const text=cursors.text?rule(cursors.text,"text","0 0"):pointer;
+  style.textContent=
+    "html body,html body *{cursor:"+pointer+"!important}"+
+    "html body a,html body button,html body [role=button],html body summary,html body label[for],html body select,html body input[type=button],html body input[type=submit],html body .key-button,html body .navbar-link{cursor:"+hover+"!important}"+
+    'html body input:not([type="button"]):not([type="submit"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]),html body textarea,html body [contenteditable="true"]{cursor:'+text+'!important}';
+}
+
+async function syncPresets(){
+  if(!window.store)return {synced:false,reason:"Account storage is unavailable."};
+  const items=await all(),payload=JSON.stringify(items);
+  if(payload.length>CLOUD_LIMIT)return {synced:false,reason:"The preset is saved on this device, but the animated cursor is too large for account sync."};
+  try{
+    window.store.set(CLOUD_KEY,payload);
+    if(typeof window.store.flushAccountSettings==="function"){
+      const result=await window.store.flushAccountSettings();
+      if(!result)return {synced:false,reason:"The preset is saved on this device, but account sync could not finish."};
+    }
+    return {synced:true};
+  }catch(error){return {synced:false,reason:"The preset is saved on this device, but account sync failed: "+error.message};}
+}
+async function hydratePresets(){
   try{
     if(window.__lunarAccountSettingsPromise)await window.__lunarAccountSettingsPromise;
-    const raw=window.store?.get(CLOUD_KEY);
+    const raw=window.store&&window.store.get(CLOUD_KEY);
     if(raw){
-      const cloud=JSON.parse(raw);
-      if(!Array.isArray(cloud))throw Error("Saved cursor data is invalid.");
-      const clean=cloud.filter(x=>x&&typeof x.name==="string").slice(0,40);
+      const remote=JSON.parse(raw);
+      if(!Array.isArray(remote))throw new Error("Saved cursor data is invalid.");
       const local=await all();
       for(const item of local)await del(item.name);
-      for(const item of clean)await put(item);
+      for(const item of remote.filter(item=>item&&typeof item.name==="string").slice(0,40))await put(item);
     }else{
       const local=await all();
-      if(local.length)await persistCloudPresets();
+      if(local.length)await syncPresets();
     }
   }catch(error){console.warn("[Lunar cursors] Account sync unavailable:",error);}
 }
-function boot(){all().then(items=>{const a=items.find(x=>x.active);if(a)apply(a);}).catch(()=>{});}
-async function init(){const root=document.getElementById("custom-cursor-manager");if(!root||root.dataset.ready)return;root.dataset.ready="1";const $=id=>document.getElementById(id),status=$("cursor-studio-status"),select=$("cursor-preset-select");let draft={pointer:null,hover:null,text:null,hotspotX:0,hotspotY:0};const say=m=>status.textContent=m;const inputs={},labels={};
-async function acceptCursorFile(type,file){if(!file)return;try{draft[type]=await read(file);labels[type].textContent=file.name;labels[type].title=file.name;if(type==="pointer"&&draft[type].hotspotX!==undefined){draft.hotspotX=draft[type].hotspotX;draft.hotspotY=draft[type].hotspotY;$("cursor-hotspot-x").value=draft.hotspotX;$("cursor-hotspot-y").value=draft.hotspotY;}apply(draft);say(draft[type].note||type+" cursor previewed. Save it in a preset to keep it.");}catch(e){say(e.message);inputs[type].value="";}}
-TYPES.forEach(type=>{
-  inputs[type]=root.querySelector('[data-cursor-file="'+type+'"]');
-  labels[type]=root.querySelector('[data-cursor-file-name="'+type+'"]');
-  const zone=root.querySelector('[data-cursor-drop="'+type+'"]');
-  const browse=zone.querySelector(".cursor-browse-button");
-  inputs[type].hidden=true;
-  inputs[type].style.display="none";
-  inputs[type].addEventListener("change",()=>acceptCursorFile(type,inputs[type].files&&inputs[type].files[0]));
-  browse.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();inputs[type].click();});
-  zone.addEventListener("click",e=>{if(e.target.closest(".cursor-browse-button"))return;if(e.target===inputs[type])return;inputs[type].click();});
-  zone.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target===zone){e.preventDefault();inputs[type].click();}});
-  ["dragenter","dragover","dragleave","drop"].forEach(name=>zone.addEventListener(name,e=>{
-    e.preventDefault();
-    e.stopPropagation();
-    if(name==="dragenter"||name==="dragover"){
-      zone.classList.add("is-dragging");
-      if(e.dataTransfer)e.dataTransfer.dropEffect="copy";
-    }else if(name==="dragleave"){
-      if(!zone.contains(e.relatedTarget))zone.classList.remove("is-dragging");
-    }else{
-      zone.classList.remove("is-dragging");
-      const files=Array.from(e.dataTransfer&&e.dataTransfer.files||[]);
-      const file=files.find(f=>["ani","cur","png","jpg","jpeg","gif","webp","svg"].includes((f.name.split(".").pop()||"").toLowerCase()));
-      if(file)acceptCursorFile(type,file);
-      else say(files.length?"That file type is not supported. Use ANI, CUR, PNG, JPG, GIF, WEBP, or SVG.":"The browser did not provide a file. Try dragging the file directly from your Files app.");
+function applySaved(){
+  all().then(items=>{const active=items.find(item=>item.active);if(active)apply(active);}).catch(error=>console.warn("[Lunar cursors] Could not apply saved cursor:",error));
+}
+
+async function init(){
+  const root=document.getElementById("custom-cursor-manager");
+  if(!root||root.dataset.ready==="1")return;
+  root.dataset.ready="1";
+  const byId=id=>document.getElementById(id),status=byId("cursor-studio-status"),select=byId("cursor-preset-select");
+  const draft={pointer:null,hover:null,text:null,hotspotX:0,hotspotY:0};
+  const inputs={},labels={},previews={},zones={};
+  const say=message=>{status.textContent=message;};
+  function show(type,cursor,name){
+    labels[type].textContent=name||"Drop a cursor file here";
+    labels[type].title=name||"";
+    previews[type].src=cursor&&cursor.data?cursor.data:"";
+    previews[type].hidden=!(cursor&&cursor.data);
+    zones[type].classList.toggle("has-file",!!cursor);
+  }
+  async function acceptFile(type,file){
+    if(!file)return;
+    say("Loading "+file.name+"...");
+    try{
+      const cursor=await read(file);
+      draft[type]=cursor;
+      show(type,cursor,file.name);
+      if(type==="pointer"&&cursor.hotspotX!==undefined){
+        draft.hotspotX=cursor.hotspotX;draft.hotspotY=cursor.hotspotY;
+        byId("cursor-hotspot-x").value=draft.hotspotX;byId("cursor-hotspot-y").value=draft.hotspotY;
+      }
+      apply(draft);
+      say(cursor.note||file.name+" loaded and activated. Save a preset to keep it.");
+    }catch(error){say("Could not load "+file.name+": "+error.message);}
+    finally{inputs[type].value="";}
+  }
+  function droppedFiles(event){
+    let files=Array.from(event.dataTransfer&&event.dataTransfer.files||[]);
+    if(!files.length&&event.dataTransfer){
+      files=Array.from(event.dataTransfer.items||[]).filter(item=>item.kind==="file").map(item=>item.getAsFile()).filter(Boolean);
     }
-  }));
-});
-function preventOutsideFileNavigation(e){
-  if(!e.dataTransfer)return;
-  const isFile=Array.from(e.dataTransfer.types||[]).includes("Files")||Array.from(e.dataTransfer.items||[]).some(item=>item.kind==="file");
-  if(isFile&&!e.target.closest?.("[data-cursor-drop]"))e.preventDefault();
+    return files;
+  }
+
+  TYPES.forEach(type=>{
+    inputs[type]=root.querySelector('[data-cursor-file="'+type+'"]');
+    labels[type]=root.querySelector('[data-cursor-file-name="'+type+'"]');
+    previews[type]=root.querySelector('[data-cursor-preview="'+type+'"]');
+    zones[type]=root.querySelector('[data-cursor-drop="'+type+'"]');
+    const input=inputs[type],zone=zones[type],browse=zone.querySelector(".cursor-browse-button");
+    input.addEventListener("click",event=>event.stopPropagation());
+    input.addEventListener("change",()=>acceptFile(type,input.files&&input.files[0]));
+    browse.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();input.click();});
+    zone.addEventListener("click",event=>{if(event.target.closest(".cursor-browse-button"))return;input.click();});
+    zone.addEventListener("keydown",event=>{if((event.key==="Enter"||event.key===" ")&&event.target===zone){event.preventDefault();input.click();}});
+    let depth=0;
+    zone.addEventListener("dragenter",event=>{event.preventDefault();event.stopPropagation();depth++;zone.classList.add("is-dragging");});
+    zone.addEventListener("dragover",event=>{event.preventDefault();event.stopPropagation();if(event.dataTransfer)event.dataTransfer.dropEffect="copy";zone.classList.add("is-dragging");});
+    zone.addEventListener("dragleave",event=>{event.preventDefault();event.stopPropagation();depth=Math.max(0,depth-1);if(!depth)zone.classList.remove("is-dragging");});
+    zone.addEventListener("drop",event=>{
+      event.preventDefault();event.stopPropagation();depth=0;zone.classList.remove("is-dragging");
+      const files=droppedFiles(event);
+      const supported=files.find(file=>["ani","cur","ico","png","jpg","jpeg","gif","webp","svg"].includes((file.name.split(".").pop()||"").toLowerCase()));
+      if(supported)acceptFile(type,supported);
+      else say(files.length?"Unsupported file. Use ANI, CUR, ICO, PNG, JPG, GIF, WEBP or SVG.":"No file was provided by the browser. Drag the actual file from your Files app.");
+    });
+  });
+
+  // Stop the browser navigating to a dropped file, without blocking the drop-zone handler.
+  function preventFileNavigation(event){
+    if(!event.dataTransfer)return;
+    const isFile=Array.from(event.dataTransfer.types||[]).includes("Files")||Array.from(event.dataTransfer.items||[]).some(item=>item.kind==="file");
+    if(isFile&&(event.type==="dragover"||event.type==="drop"))event.preventDefault();
+  }
+  window.addEventListener("dragover",preventFileNavigation,true);
+  window.addEventListener("drop",preventFileNavigation,true);
+
+  async function refresh(){
+    const items=await all();select.innerHTML="";
+    if(!items.length){select.add(new Option("No saved presets",""));return;}
+    items.sort((a,b)=>a.name.localeCompare(b.name)).forEach(item=>select.add(new Option(item.name,item.name)));
+    const active=items.find(item=>item.active);if(active)select.value=active.name;
+  }
+  byId("cursor-hotspot-x").addEventListener("input",event=>{draft.hotspotX=event.target.value;apply(draft);});
+  byId("cursor-hotspot-y").addEventListener("input",event=>{draft.hotspotY=event.target.value;apply(draft);});
+
+  byId("cursor-preset-save").addEventListener("click",async()=>{
+    const name=byId("cursor-preset-name").value.trim();if(!name){say("Enter a preset name first.");return;}
+    try{
+      const items=await all();for(const item of items){if(item.active){item.active=false;await put(item);}}
+      await put({name,pointer:draft.pointer,hover:draft.hover,text:draft.text,hotspotX:draft.hotspotX,hotspotY:draft.hotspotY,active:true,updatedAt:Date.now()});
+      await refresh();select.value=name;
+      const result=await syncPresets();
+      say(result.synced?'Saved "'+name+'" and synced it to your Lunar account.':'Saved "'+name+'" on this device. '+result.reason);
+    }catch(error){say("Could not save preset: "+error.message);}
+  });
+  byId("cursor-preset-load").addEventListener("click",async()=>{
+    if(!select.value){say("Choose a saved cursor preset first.");return;}
+    try{
+      const item=await get(select.value);if(!item)throw new Error("Preset not found.");
+      Object.assign(draft,{pointer:item.pointer||null,hover:item.hover||null,text:item.text||null,hotspotX:item.hotspotX||0,hotspotY:item.hotspotY||0});
+      byId("cursor-hotspot-x").value=draft.hotspotX;byId("cursor-hotspot-y").value=draft.hotspotY;
+      TYPES.forEach(type=>show(type,draft[type],draft[type]?draft[type].name:"Drop a cursor file here"));
+      apply(draft);
+      const items=await all();for(const preset of items){preset.active=preset.name===item.name;await put(preset);}
+      const result=await syncPresets();
+      say(result.synced?'Opened "'+item.name+'". It is active on your Lunar account.':'Opened "'+item.name+'" on this device. '+result.reason);
+    }catch(error){say("Could not open preset: "+error.message);}
+  });
+  byId("cursor-preset-delete").addEventListener("click",async()=>{
+    if(!select.value){say("Choose a saved preset first.");return;}
+    try{await del(select.value);await refresh();const result=await syncPresets();say(result.synced?"Preset deleted.":"Preset deleted on this device. "+result.reason);}
+    catch(error){say("Could not delete preset: "+error.message);}
+  });
+  byId("cursor-preset-clear").addEventListener("click",async()=>{
+    Object.assign(draft,{pointer:null,hover:null,text:null,hotspotX:0,hotspotY:0});apply(draft);
+    TYPES.forEach(type=>{show(type,null,"Drop a cursor file here");inputs[type].value="";});
+    try{
+      const items=await all();for(const item of items){item.active=false;await put(item);}
+      const result=await syncPresets();say(result.synced?"Custom cursors cleared. Saved presets remain available.":"Custom cursors cleared on this device. "+result.reason);
+    }catch(error){say("Could not clear custom cursors: "+error.message);}
+  });
+
+  await refresh();
+  const items=await all(),active=items.find(item=>item.active);
+  if(active){
+    Object.assign(draft,{pointer:active.pointer||null,hover:active.hover||null,text:active.text||null,hotspotX:active.hotspotX||0,hotspotY:active.hotspotY||0});
+    byId("cursor-hotspot-x").value=draft.hotspotX;byId("cursor-hotspot-y").value=draft.hotspotY;
+    TYPES.forEach(type=>show(type,draft[type],draft[type]?draft[type].name:"Drop a cursor file here"));
+  }
 }
-["dragover","drop"].forEach(name=>document.addEventListener(name,preventOutsideFileNavigation));
-const refresh=async()=>{const items=await all();select.innerHTML="";if(!items.length){select.add(new Option("No saved presets",""));return;}items.sort((a,b)=>a.name.localeCompare(b.name)).forEach(x=>select.add(new Option(x.name,x.name)));const active=items.find(x=>x.active);if(active)select.value=active.name;};
-$("cursor-hotspot-x").addEventListener("input",e=>{draft.hotspotX=e.target.value;apply(draft);});$("cursor-hotspot-y").addEventListener("input",e=>{draft.hotspotY=e.target.value;apply(draft);});
-$("cursor-preset-save").addEventListener("click",async()=>{const name=$("cursor-preset-name").value.trim();if(!name)return say("Enter a preset name first.");try{const items=await all();for(const x of items)if(x.active){x.active=false;await put(x);}await put({name,pointer:draft.pointer,hover:draft.hover,text:draft.text,hotspotX:draft.hotspotX,hotspotY:draft.hotspotY,active:true,updatedAt:Date.now()});await refresh();select.value=name;await persistCloudPresets();say('Saved "'+name+'" and synced it to your Lunar account.');}catch(e){say("Could not save preset: "+e.message);}});
-$("cursor-preset-load").addEventListener("click",async()=>{if(!select.value)return say("Choose a preset first.");const x=await get(select.value);if(!x)return say("Preset not found.");draft={pointer:x.pointer||null,hover:x.hover||null,text:x.text||null,hotspotX:x.hotspotX||0,hotspotY:x.hotspotY||0};$("cursor-hotspot-x").value=draft.hotspotX;$("cursor-hotspot-y").value=draft.hotspotY;TYPES.forEach(t=>labels[t].textContent=draft[t]?draft[t].name:"No custom file selected");apply(draft);const items=await all();for(const item of items){item.active=item.name===x.name;await put(item);}await persistCloudPresets();say('Opened "'+x.name+'". It is active on your Lunar account.');});
-$("cursor-preset-delete").addEventListener("click",async()=>{if(!select.value)return say("Choose a preset first.");await del(select.value);await refresh();await persistCloudPresets();say("Preset deleted from your account.");});
-$("cursor-preset-clear").addEventListener("click",async()=>{draft={pointer:null,hover:null,text:null,hotspotX:0,hotspotY:0};apply(draft);TYPES.forEach(t=>{labels[t].textContent="No custom file selected";inputs[t].value="";});const items=await all();for(const x of items){x.active=false;await put(x);}await persistCloudPresets();say("Custom cursors cleared. Saved presets remain available on your account.");});
-refresh().then(async()=>{const items=await all(),a=items.find(x=>x.active);if(a){draft={pointer:a.pointer||null,hover:a.hover||null,text:a.text||null,hotspotX:a.hotspotX||0,hotspotY:a.hotspotY||0};select.value=a.name;$("cursor-hotspot-x").value=draft.hotspotX;$("cursor-hotspot-y").value=draft.hotspotY;TYPES.forEach(t=>labels[t].textContent=draft[t]?draft[t].name:"No custom file selected");}}).catch(e=>say(e.message));}
-window.LunarCustomCursors={apply:apply,init:init,deactivate:deactivateCustom,applySaved:boot};
-window.addEventListener("pageshow",()=>{if(window.__lunarCloudCursorReady)boot();});
-async function startCursorSystem(){
-  try{
-    if(window.__lunarAccountSettingsPromise)await window.__lunarAccountSettingsPromise;
-    await hydrateCloudPresets();
-    window.__lunarCloudCursorReady=true;
-  }catch(error){console.warn("[Lunar cursors] Could not load account presets:",error);}
-  boot();
-  init();
+
+window.LunarCustomCursors={apply,init,deactivate:()=>{const style=document.getElementById("lunar-custom-cursor-style");if(style)style.remove();if(overlay)overlay.style.display="none";overlayState.cursors=null;},applySaved};
+window.addEventListener("pageshow",()=>{if(window.__lunarCloudCursorReady)applySaved();});
+async function start(){
+  try{if(window.__lunarAccountSettingsPromise)await window.__lunarAccountSettingsPromise;await hydratePresets();window.__lunarCloudCursorReady=true;}
+  catch(error){console.warn("[Lunar cursors] Account sync unavailable:",error);}
+  applySaved();
+  init().catch(error=>console.error("[Lunar cursors] Studio initialization failed:",error));
 }
-if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",startCursorSystem,{once:true});else startCursorSystem();
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
 })();
