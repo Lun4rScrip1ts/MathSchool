@@ -136,6 +136,10 @@ if (!vendorMap) {
   app.use("/assets/scramjet/", express.static(scramjetPath, jsStaticOptions));
 }
 
+app.get("/profile/:username", generalLimiter, (_req, res) => {
+  res.sendFile(path.join(SERVE_DIR, "profile.html"));
+});
+
 const routes = [
   { path: "/apps", file: "apps.html" },
   { path: "/games", file: "games.html" },
