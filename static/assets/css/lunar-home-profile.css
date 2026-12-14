@@ -63,3 +63,13 @@ body.lunar-home .lunar-account-mini:focus-visible { outline:2px solid #b6a7ff!im
 #friends-profile-stickers .friends-sticker-save.is-saved{opacity:1!important}
 #friends-profile-stickers .friends-sticker-save.is-saved{background:rgba(255,202,66,.2)!important;border-color:#ffcf4d!important;color:#ffcf4d!important}
 #friends-profile-stickers .friends-sticker-save:disabled{cursor:default!important;opacity:0!important}
+
+#friends-profile-stickers{
+  display:grid!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  gap:6px!important;
+  margin-top:12px!important;
+}
+@media(max-width:520px){
+  #friends-profile-stickers{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
