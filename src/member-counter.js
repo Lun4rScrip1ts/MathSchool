@@ -20,7 +20,7 @@ async function readSiteStats() {
 }
 
 async function actualCounts() {
-  const state = await readJson(COMMUNITY_FILE, { users: {}, sessions: {} });
+  const state = await readJson(path.join(DATA_DIR, "community.json"), { users: {}, sessions: {} });
   const users = state.users && typeof state.users === "object" ? state.users : {};
   const sessions = state.sessions && typeof state.sessions === "object" ? state.sessions : {};
   const cutoff = Date.now() - 2 * 60 * 1000;
