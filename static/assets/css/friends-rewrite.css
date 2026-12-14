@@ -34,3 +34,16 @@
 .friends-grip-dots{display:block;line-height:1;font-size:24px;transform:rotate(-45deg);pointer-events:none}
 .friends-shell.is-resizing,.friends-shell.is-resizing *{user-select:none!important}
 @media(max-width:760px){.friends-shell{left:48px!important;right:8px!important;top:8px!important;width:auto!important;max-width:none!important;height:calc(100dvh - 16px)!important;grid-template-columns:minmax(112px,40%) minmax(0,1fr)!important}.friends-resize-grip{display:none!important}}
+
+/* Keep the DM composer pinned inside the visible Friends panel. */
+.friends-shell{width:min(88vw,1120px)!important;height:min(88dvh,820px)!important;max-width:calc(100vw - 76px)!important;max-height:calc(100dvh - 24px)!important}
+.friends-chat{display:flex!important;flex-direction:column!important;min-height:0!important;height:100%!important;overflow:hidden!important}
+.friends-dm{display:flex!important;flex:1 1 0!important;flex-direction:column!important;min-height:0!important;height:100%!important;max-height:100%!important;overflow:hidden!important}
+.friends-dm[hidden]{display:none!important}
+.dm-head{flex:0 0 auto!important;min-height:54px!important}
+.friends-messages{flex:1 1 0!important;min-height:0!important;height:auto!important;overflow-y:auto!important;overscroll-behavior:contain!important}
+.friends-send{position:relative!important;z-index:5!important;display:flex!important;flex:0 0 auto!important;min-height:62px!important;max-height:none!important;box-sizing:border-box!important;background:#10121b!important;padding:10px 54px 10px 12px!important;margin:0!important;border-top:1px solid #393449!important}
+.friends-send input{display:block!important;flex:1 1 auto!important;min-width:0!important;width:100%!important;min-height:40px!important;box-sizing:border-box!important}
+.friends-send button{display:grid!important;place-items:center!important;flex:0 0 42px!important;width:42px!important;height:42px!important}
+.friends-resize-grip{width:38px!important;height:38px!important}
+@media(max-width:760px){.friends-shell{height:calc(100dvh - 16px)!important;max-height:calc(100dvh - 16px)!important}.friends-send{padding:7px 44px 7px 7px!important;min-height:52px!important}.friends-send input{min-height:36px!important}.friends-send button{width:34px!important;height:36px!important;flex-basis:34px!important}}
