@@ -4,7 +4,7 @@
   "type": "module",
   "engines": {
     "npm": ">=7.0.0",
-    "node": ">=16.0.0"
+    "node": ">=20.0.0"
   },
   "scripts": {
     "start": "node src/server.js",
@@ -14,7 +14,7 @@
     "lint": "biome lint --write ."
   },
   "author": "Lunar Proxy",
-  "license": "GPL-3.0-or-later",
+  "license": "AGPL-3.0",
   "dependencies": {
     "@mercuryworkshop/bare-mux": "^2.1.9",
     "@mercuryworkshop/epoxy-transport": "2.1.28",
@@ -24,7 +24,6 @@
     "@titaniumnetwork-dev/ultraviolet": "^3.2.10",
     "chalk": "^5.4.1",
     "cookie-parser": "^1.4.7",
-    "cors": "^2.8.5",
     "dotenv": "^17.2.0",
     "express": "^4.21.2",
     "express-basic-auth": "^1.2.1",

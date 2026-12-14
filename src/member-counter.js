@@ -4,7 +4,6 @@ import express from "express";
 
 const router = express.Router();
 const DATA_DIR = process.env.LUNAR_DATA_DIR || process.env.RAILWAY_VOLUME_MOUNT_PATH || path.join(process.cwd(), "data");
-const COMMUNITY_FILE = path.join(DATA_DIR, "community.json");
 const SITE_STATS_FILE = path.join(DATA_DIR, "site-stats.json");
 
 async function readJson(file, fallback) {
@@ -51,25 +50,21 @@ async function actualCounts() {
   return { online, offline: Math.max(0, members - online), members, allTimeLogins: Number(stats.allTimeLogins || 0), memberList };
 }
 
-// The Friends API updates lastSeen in its in-memory state, but the member counter
-// reads the persisted community.json file. Persist the heartbeat here so both
-// systems see the same online state across requests and pages.
+// Community state has a single writer in community.js. This endpoint only
+// verifies the persisted session; it must never rewrite community.json.
 router.get("/presence/heartbeat", async (req, res) => {
   try {
-    const state = await readJson(COMMUNITY_FILE, { users: {}, sessions: {} });
+    const state = await readJson(path.join(DATA_DIR, "community.json"), { users: {}, sessions: {} });
     const token = req.cookies?.lunar_session;
     const session = token ? state.sessions?.[token] : null;
-    if (!session || session.kind !== "active" || !state.users?.[session.userId]) {
+    const user = session ? state.users?.[session.userId] : null;
+    if (!session || session.kind !== "active" || !user || user.kickedAt || Date.now() > Number(session.expiresAt || 0)) {
       return res.status(401).json({ online: false });
     }
-
-    session.lastSeen = Date.now();
-    await fs.mkdir(DATA_DIR, { recursive: true });
-    await fs.writeFile(COMMUNITY_FILE, JSON.stringify(state, null, 2), "utf8");
     res.set("Cache-Control", "no-store");
-    res.json({ online: true, lastSeen: session.lastSeen });
+    res.json({ online: true, lastSeen: Number(session.lastSeen) || null });
   } catch (error) {
-    console.warn("[Lunar Presence] Heartbeat failed:", error.message);
+    console.warn("[Lunar Presence] Heartbeat check failed:", error.message);
     res.status(500).json({ online: false });
   }
 });

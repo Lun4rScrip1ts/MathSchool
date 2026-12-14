@@ -1,3 +1,4 @@
+import "dotenv/config";
 import { existsSync, readFileSync } from "node:fs";
 import http from "node:http";
 import { spawn } from "node:child_process";
@@ -39,8 +40,8 @@ const app = express();
 app.set("trust proxy", 1);
 const PORT = Number(process.env.PORT) || 16723;
 
-wisp.options.allow_loopback_ips = true;
-wisp.options.allow_private_ips = true;
+wisp.options.allow_loopback_ips = false;
+wisp.options.allow_private_ips = false;
 
 const generalLimiter = rateLimit({
   windowMs: 60 * 1000,
@@ -59,17 +60,14 @@ const aiLimiter = rateLimit({
 });
 
 if (config.challenge !== false) {
-  console.log(chalk.green("🔒 Password protection is enabled! Listing logins below"));
-  Object.entries(config.users).forEach(([username, password]) => {
-    console.log(chalk.blue(`Username: ${username}, Password: ${password}`));
-  });
+  console.log(chalk.green("🔒 Password protection is enabled."));
   app.use(basicAuth({ users: config.users, challenge: true }));
 }
 
 mountGhGames(app);
 
 app.use(cookieParser());
-app.use(express.json({ limit: "110mb" }));
+app.use(express.json({ limit: "2mb" }));
 app.use(express.urlencoded({ extended: true }));
 
 app.use("/api", generalLimiter);
@@ -143,7 +141,6 @@ app.get("/profile/:username", generalLimiter, (_req, res) => {
 const routes = [
   { path: "/apps", file: "apps.html" },
   { path: "/games", file: "games.html" },
-  { path: "/movies", file: "movies.html" },
   { path: "/soundboard", file: "soundboard.html" },
   { path: "/play.html", file: "games.html" },
   { path: "/settings", file: "settings.html" },
@@ -168,9 +165,12 @@ app.use(generalLimiter, (_req, res) => {
   res.status(404).sendFile(path.join(SERVE_DIR, "404.html"));
 });
 
-app.use(generalLimiter, (err, _req, res, _next) => {
-  console.error(err.stack);
-  res.status(500).sendFile(path.join(SERVE_DIR, "404.html"));
+app.use((err, _req, res, _next) => {
+  console.error("[Lunar Server] Request failed:", err?.stack || err);
+  if (res.headersSent) return;
+  const code = Number(err?.status || err?.statusCode);
+  const status = code >= 400 && code < 600 ? code : 500;
+  res.status(status).json({ error: status === 413 ? "Request body is too large." : status === 400 ? "Invalid request body." : "Internal server error." });
 });
 
 server.on("request", (req, res) => {
