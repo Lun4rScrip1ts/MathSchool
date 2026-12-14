@@ -1,0 +1,253 @@
+(() => {
+  "use strict";
+  if (window.__lunarSearchBookmarksReady) return;
+  window.__lunarSearchBookmarksReady = true;
+  const tabsPage = location.pathname.replace(/\/+$/, "") === "/tabs";
+  const key = "lunarBookmarks";
+  const max = 24;
+  const presets = [
+    ["Games","/games","fa-solid fa-gamepad"],["Apps","/apps","fa-solid fa-table-cells"],
+    ["Friends","/friends","fa-solid fa-user-group"],["Chat","/chat","fa-solid fa-comments"],
+    ["Soundboard","/soundboard","fa-solid fa-volume-high"],["Projects","/projects","fa-solid fa-cube"],
+    ["Settings","/settings","fa-solid fa-gear"],["Profile","/account","fa-solid fa-user"]
+  ];
+  const icons = [
+    ["fa-solid fa-link","Link"],["fa-solid fa-star","Star"],["fa-solid fa-globe","Website"],
+    ["fa-solid fa-bookmark","Bookmark"],["fa-solid fa-music","Music"],["fa-solid fa-code","Code"],
+    ["fa-solid fa-heart","Heart"],["fa-solid fa-user","Profile"]
+  ];
+  const allowedIcons = new Set(presets.map(x=>x[2]).concat(icons.map(x=>x[0])));
+  let items = [];
+  let list;
+  let modal;
+  let customPanel;
+  let presetPanel;
+
+  const el = (tag, cls, text) => {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  };
+  const id = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+
+  function safeHref(raw) {
+    const value = String(raw || "").trim();
+    if (!value) return "";
+    if (value.startsWith("/") && !value.startsWith("//")) return value;
+    let candidate = value;
+    if (!/^[a-z][a-z0-9+.-]*:/i.test(candidate)) candidate = "https://" + candidate;
+    try {
+      const url = new URL(candidate, location.origin);
+      return url.protocol === "http:" || url.protocol === "https:" ? url.href : "";
+    } catch { return ""; }
+  }
+
+  function read() {
+    try {
+      const raw = window.store && store.get(key);
+      const parsed = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(parsed)) return [];
+      return parsed.slice(0,max).map(x => {
+        if (!x || typeof x !== "object") return null;
+        const href = safeHref(x.href);
+        const name = String(x.name || "").trim().slice(0,32);
+        if (!href || !name) return null;
+        return { id:String(x.id || id()), name, href, icon:allowedIcons.has(x.icon) ? x.icon : "fa-solid fa-link" };
+      }).filter(Boolean);
+    } catch { return []; }
+  }
+
+  function toast(message) {
+    window.dispatchEvent(new CustomEvent("lunar:toast",{detail:message}));
+  }
+
+  function save() {
+    try { if (window.store) store.set(key,JSON.stringify(items)); } catch {}
+    render();
+  }
+
+  function openTarget(href) {
+    const target = safeHref(href);
+    if (!target) return;
+    if (target.startsWith("/")) { location.assign(target); return; }
+    if (typeof window.navigate === "function") {
+      Promise.resolve(window.navigate(target,tabsPage ? "" : "/tabs")).catch(()=>handoff(target));
+    } else handoff(target);
+  }
+
+  function handoff(query) {
+    try { sessionStorage.setItem("lunarPendingGlobalSearch",query); } catch {}
+    location.assign("/");
+  }
+
+  function add(item) {
+    const href = safeHref(item && item.href);
+    const name = String(item && item.name || "").trim().slice(0,32);
+    const icon = allowedIcons.has(item && item.icon) ? item.icon : "fa-solid fa-link";
+    if (!href || !name) return false;
+    const index = items.findIndex(x=>x.href===href);
+    if (index >= 0) items[index] = {...items[index],name,icon};
+    else {
+      if (items.length >= max) { toast("You can save up to "+max+" shortcuts."); return false; }
+      items.push({id:id(),name,href,icon});
+    }
+    save();
+    closeModal();
+    toast(name+" added to bookmarks");
+    return true;
+  }
+
+  function remove(bookmarkId) {
+    items = items.filter(x=>x.id!==bookmarkId);
+    save();
+    toast("Bookmark removed");
+  }
+
+  function render() {
+    if (!list) return;
+    list.replaceChildren();
+    items.forEach(item=>{
+      const chip=el("div","lunar-bookmark-chip");
+      const open=el("button","lunar-bookmark-open");
+      open.type="button"; open.title="Open "+item.name;
+      const icon=el("i",item.icon); icon.setAttribute("aria-hidden","true");
+      open.append(icon,el("span","",item.name));
+      open.addEventListener("click",()=>openTarget(item.href));
+      const removeButton=el("button","lunar-bookmark-remove");
+      removeButton.type="button"; removeButton.title="Remove bookmark";
+      removeButton.setAttribute("aria-label","Remove "+item.name+" bookmark");
+      removeButton.innerHTML='<i class="fa-solid fa-xmark" aria-hidden="true"></i>';
+      removeButton.addEventListener("click",()=>remove(item.id));
+      chip.append(open,removeButton); list.appendChild(chip);
+    });
+    const bar=list.closest(".lunar-bookmarks-bar");
+    if(bar) bar.classList.toggle("is-empty",items.length===0);
+  }
+
+  function closeModal() {
+    if(!modal) return;
+    modal.hidden=true;
+    modal.classList.remove("is-open");
+    document.body.classList.remove("lunar-bookmark-modal-open");
+  }
+
+  function openModal(prefill) {
+    if(!modal) return;
+    const hasPrefill=!!(prefill && (prefill.url || prefill.title));
+    modal.querySelector("#lunar-bookmark-title").textContent=hasPrefill ? "Save this page" : "Add shortcut";
+    presetPanel.hidden=hasPrefill;
+    customPanel.hidden=!hasPrefill;
+    modal.querySelector("#lunar-bookmark-custom-title").textContent=hasPrefill ? "Save this page" : "Add a custom page";
+    modal.querySelector("#lunar-bookmark-name").value=String(prefill && prefill.title || "").slice(0,32);
+    modal.querySelector("#lunar-bookmark-url").value=safeHref(prefill && prefill.url);
+    modal.querySelector("#lunar-bookmark-icon").value=allowedIcons.has(prefill && prefill.icon) ? prefill.icon : "fa-solid fa-link";
+    modal.hidden=false;
+    document.body.classList.add("lunar-bookmark-modal-open");
+    requestAnimationFrame(()=>{modal.classList.add("is-open"); if(hasPrefill) modal.querySelector("#lunar-bookmark-name").focus();});
+  }
+
+  function buildModal() {
+    modal=el("div","lunar-bookmark-modal"); modal.id="lunar-bookmark-modal"; modal.hidden=true;
+    modal.innerHTML=
+      '<div class="lunar-bookmark-backdrop" data-bookmark-close></div>'+
+      '<section class="lunar-bookmark-dialog" role="dialog" aria-modal="true" aria-labelledby="lunar-bookmark-title">'+
+        '<header class="lunar-bookmark-dialog-head"><div><span class="lunar-bookmark-kicker">LUNAR SHORTCUTS</span><h2 id="lunar-bookmark-title">Add shortcut</h2><p>Choose a Lunar page or save a custom website.</p></div><button type="button" class="lunar-bookmark-close" data-bookmark-close aria-label="Close"><i class="fa-solid fa-xmark"></i></button></header>'+
+        '<div class="lunar-bookmark-presets"></div>'+
+        '<section class="lunar-bookmark-custom" hidden><h3 id="lunar-bookmark-custom-title">Add a custom page</h3><form id="lunar-bookmark-form">'+
+          '<label>Shortcut name<input id="lunar-bookmark-name" maxlength="32" required placeholder="My favorite page"></label>'+
+          '<label>Page address<input id="lunar-bookmark-url" maxlength="2048" required placeholder="https://example.com"></label>'+
+          '<label>Icon<select id="lunar-bookmark-icon"></select></label>'+
+          '<div class="lunar-bookmark-form-actions"><button type="button" class="lunar-bookmark-cancel" data-bookmark-back>Back</button><button type="submit" class="lunar-bookmark-save"><i class="fa-solid fa-bookmark"></i> Save shortcut</button></div>'+
+        '</form></section></section>';
+    document.body.appendChild(modal);
+    presetPanel=modal.querySelector(".lunar-bookmark-presets");
+    customPanel=modal.querySelector(".lunar-bookmark-custom");
+    const grid=presetPanel;
+    presets.forEach(p=>{
+      const button=el("button","lunar-bookmark-preset"); button.type="button";
+      button.append(el("i",p[2]),el("span","",p[0]));
+      button.addEventListener("click",()=>add({name:p[0],href:p[1],icon:p[2]}));
+      grid.appendChild(button);
+    });
+    const custom=el("button","lunar-bookmark-preset lunar-bookmark-preset-custom"); custom.type="button";
+    custom.append(el("i","fa-solid fa-link"),el("span","","Custom page"));
+    custom.addEventListener("click",()=>{customPanel.hidden=false;grid.hidden=true;modal.querySelector("#lunar-bookmark-name").focus();});
+    grid.appendChild(custom);
+    const iconSelect=modal.querySelector("#lunar-bookmark-icon");
+    icons.forEach(([value,label])=>{const option=document.createElement("option");option.value=value;option.textContent=label;iconSelect.appendChild(option);});
+    modal.querySelector("[data-bookmark-back]").addEventListener("click",()=>{customPanel.hidden=true;grid.hidden=false;});
+    modal.querySelectorAll("[data-bookmark-close]").forEach(node=>node.addEventListener("click",closeModal));
+    modal.querySelector("#lunar-bookmark-form").addEventListener("submit",event=>{
+      event.preventDefault();
+      const urlInput=modal.querySelector("#lunar-bookmark-url");
+      if(!safeHref(urlInput.value)){urlInput.setCustomValidity("Enter a valid website or Lunar page address.");urlInput.reportValidity();return;}
+      urlInput.setCustomValidity("");
+      add({name:modal.querySelector("#lunar-bookmark-name").value,href:urlInput.value,icon:iconSelect.value});
+    });
+    document.addEventListener("keydown",event=>{if(event.key==="Escape" && !modal.hidden) closeModal();});
+  }
+
+  function buildChrome() {
+    const root=el("div","lunar-global-chrome"); root.id="lunar-global-chrome";
+    if(tabsPage) {
+      root.classList.add("lunar-global-chrome-tabs");
+      root.innerHTML='<nav class="lunar-bookmarks-bar" aria-label="Bookmarks"><div class="lunar-bookmark-list"></div><button type="button" class="lunar-bookmark-add"><i class="fa-solid fa-plus"></i><span>Add shortcut</span></button></nav>';
+    } else {
+      root.innerHTML=
+        '<header class="lunar-global-searchbar"><a class="lunar-global-mark" href="/" aria-label="Lunar Proxy home">L <span>|</span> P</a>'+
+        '<form class="lunar-global-search-form" role="search"><i class="fa-solid fa-magnifying-glass lunar-global-search-icon"></i><input class="lunar-global-search-input" type="search" placeholder="Search or enter a URL" autocomplete="off" spellcheck="false" aria-label="Search or enter a URL"><button class="lunar-global-search-submit" type="submit">Search</button></form>'+
+        '<a class="lunar-global-account" href="/account" aria-label="Account"><span>A</span></a></header>'+
+        '<nav class="lunar-bookmarks-bar" aria-label="Bookmarks"><div class="lunar-bookmark-list"></div><button type="button" class="lunar-bookmark-add"><i class="fa-solid fa-plus"></i><span>Add shortcut</span></button></nav>';
+    }
+    document.body.insertBefore(root,document.body.firstChild);
+    list=root.querySelector(".lunar-bookmark-list");
+    root.querySelector(".lunar-bookmark-add").addEventListener("click",()=>openModal(null));
+    if(!tabsPage) {
+      root.querySelector(".lunar-global-search-form").addEventListener("submit",event=>{
+        event.preventDefault();
+        const query=root.querySelector(".lunar-global-search-input").value.trim();
+        if(!query) return;
+        if(typeof window.navigate==="function") Promise.resolve(window.navigate(query,"/tabs")).catch(()=>handoff(query));
+        else handoff(query);
+      });
+      fetch("/api/auth/me",{credentials:"same-origin",cache:"no-store"}).then(r=>r.ok?r.json():null).then(data=>{
+        if(!data || !data.user) return;
+        const account=root.querySelector(".lunar-global-account");
+        if(data.user.avatarUrl){const img=document.createElement("img");img.src=data.user.avatarUrl;img.alt="";account.replaceChildren(img);}
+        else account.querySelector("span").textContent=String(data.user.displayName||data.user.username||"A").slice(0,1).toUpperCase();
+        account.title=data.user.displayName||data.user.username||"Account";
+      }).catch(()=>{});
+    }
+  }
+
+  async function init() {
+    if(window.__lunarAccountSettingsPromise) { try { await window.__lunarAccountSettingsPromise; } catch {} }
+    else if(window.store && typeof store.loadAccountSettings==="function") { try { await store.loadAccountSettings(); } catch {} }
+    const newUI=!window.store || store.get("homeUI")!=="old";
+    document.body.classList.add(newUI?"lunar-global-ui-new":"lunar-global-ui-old");
+    buildChrome(); buildModal(); items=read(); render();
+    if(!tabsPage && document.body.classList.contains("lunar-home")) {
+      const title=document.querySelector(".lunar-home .title"); if(title) title.textContent="Lunar Proxy";
+      const splash=document.querySelector(".lunar-home #splash"); if(splash) splash.hidden=true;
+      const oldSearch=document.querySelector(".lunar-home .search-container"); if(oldSearch) oldSearch.hidden=true;
+      const quick=document.querySelector(".lunar-home .lunar-quick"); if(quick) quick.hidden=true;
+    }
+    window.lunarBookmarks={
+      getAll:()=>items.map(x=>({...x})),
+      add:item=>add(item||{}),
+      remove:remove,
+      openAddModal:options=>openModal(options||null)
+    };
+    window.addEventListener("lunar:bookmark-page",event=>openModal(event.detail||null));
+    window.addEventListener("storage",event=>{
+      if(event.key==="cfg" && window.store){store.reload();items=read();render();}
+    });
+    let pending="";
+    try{pending=sessionStorage.getItem("lunarPendingGlobalSearch")||"";if(pending)sessionStorage.removeItem("lunarPendingGlobalSearch");}catch{}
+    if(pending && typeof window.navigate==="function") Promise.resolve(window.navigate(pending,"/tabs")).catch(()=>{});
+  }
+
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",init,{once:true});
+  else init();
+})();
