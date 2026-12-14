@@ -466,7 +466,8 @@ document.addEventListener("DOMContentLoaded", () => {
             const address=document.querySelector(".browser-bar #input");
             if(!url && address) url=cleanAddress(address.value);
             if(!url) { try { url=frame.contentWindow.location.href; } catch { url=frame.src || ""; } }
-            window.lunarOpenContextMenu(event.clientX,event.clientY,{frame,url,title:doc.title || "Current tab"});
+            const rect=frame.getBoundingClientRect();
+            window.lunarOpenContextMenu(rect.left+event.clientX,rect.top+event.clientY,{frame,url,title:doc.title || "Current tab"});
           },true);
         } catch {}
       };
@@ -610,11 +611,11 @@ document.addEventListener("click", event => {
       const script=document.createElement("script");
       script.src=src;script.dataset[marker]="true";script.async=true;document.head.appendChild(script);
     };
-    addStyle("lunar-global-search-bookmarks-css","/assets/css/lunar-global-search-bookmarks.css?v=3");
+    addStyle("lunar-global-search-bookmarks-css","/assets/css/lunar-global-search-bookmarks.css?v=4");
     addStyle("lunar-context-menu-css","/assets/css/lunar-context-menu.css?v=1");
     addStyle("lunar-theme-studio-css","/assets/css/lunar-theme-studio.css?v=1");
-    addScript('script[data-lunar-search-bookmarks]',"/assets/js/lunar-global-search-bookmarks.js?v=3","lunarSearchBookmarks");
-    addScript('script[data-lunar-theme-studio]',"/assets/js/lunar-theme-studio.js?v=1","lunarThemeStudio");
+    addScript('script[data-lunar-search-bookmarks]',"/assets/js/lunar-global-search-bookmarks.js?v=4","lunarSearchBookmarks");
+    addScript('script[data-lunar-theme-studio]',"/assets/js/lunar-theme-studio.js?v=2","lunarThemeStudio");
     // Pages added later still receive the same single New UI sidebar.
     if(location.pathname.replace(/\/+$/,"")!=="/tabs") addScript('script[src*="/assets/js/lunar-redesign.js"]',"/assets/js/lunar-redesign.js?v=figma15","lunarRedesignLoader");
   };
