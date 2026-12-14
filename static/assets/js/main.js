@@ -563,10 +563,10 @@ document.addEventListener("click", event => {
     if (document.querySelector('script[data-lunar-search-bookmarks]')) return;
     const css = document.createElement("link");
     css.rel = "stylesheet";
-    css.href = "/assets/css/lunar-global-search-bookmarks.css?v=1";
+    css.href = "/assets/css/lunar-global-search-bookmarks.css?v=2";
     document.head.appendChild(css);
     const script = document.createElement("script");
-    script.src = "/assets/js/lunar-global-search-bookmarks.js?v=1";
+    script.src = "/assets/js/lunar-global-search-bookmarks.js?v=2";
     script.dataset.lunarSearchBookmarks = "true";
     script.async = true;
     document.head.appendChild(script);
