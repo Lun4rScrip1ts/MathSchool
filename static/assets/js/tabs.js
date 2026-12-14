@@ -364,7 +364,7 @@ document.addEventListener("DOMContentLoaded", () => {
     openInNewTab(destination);
   }
 
-  function createNewTab() {
+  function createNewTab(options = {}) {
     const newTab = document.createElement("li");
     const tabTitle = document.createElement("span");
     const newIframe = document.createElement("iframe");
@@ -381,9 +381,25 @@ document.addEventListener("DOMContentLoaded", () => {
     const closeButton = document.createElement("button");
     closeButton.classList.add("close-tab");
     closeButton.innerHTML = "&#10005;";
+    closeButton.type = "button";
+    closeButton.title = "Close tab";
+    closeButton.setAttribute("aria-label", "Close tab");
     closeButton.addEventListener("click", closeTab);
 
+    const duplicateButton = document.createElement("button");
+    duplicateButton.type = "button";
+    duplicateButton.className = "duplicate-tab";
+    duplicateButton.innerHTML = '<i class="fa-regular fa-copy" aria-hidden="true"></i>';
+    duplicateButton.title = "Duplicate tab";
+    duplicateButton.setAttribute("aria-label", "Duplicate tab");
+    duplicateButton.addEventListener("click", event => {
+      event.stopPropagation();
+      const frame = iframeContainer.querySelector('[data-tab-id="' + newTab.dataset.tabId + '"]');
+      if (frame) createNewTab({ src: frame.src, url: frame.dataset.tabUrl || "" });
+    });
+
     newTab.appendChild(tabTitle);
+    newTab.appendChild(duplicateButton);
     newTab.appendChild(closeButton);
     tabList.appendChild(newTab);
 
@@ -396,7 +412,8 @@ document.addEventListener("DOMContentLoaded", () => {
     newIframe.addEventListener("load", () => {
       try {
         const title = newIframe.contentDocument?.title;
-        tabTitle.textContent = title && title.length > 1 ? title : "Tab";
+        tabTitle.textContent = title && title.length > 1 ? title : "New tab";
+        newTab.title = tabTitle.textContent;
 
         newIframe.contentWindow.open = url => {
           const proxyUrl = window.__mkurl ? window.__mkurl(url) : `/uv/${__uv$config.encodeUrl(url)}`;
@@ -428,7 +445,10 @@ document.addEventListener("DOMContentLoaded", () => {
     const storedUrl = sessionStorage.getItem("URL");
 
     let src;
-    if (tabCounter === 1) {
+    if (options.src) {
+      src = options.src;
+      if (options.url) newIframe.dataset.tabUrl = options.url;
+    } else if (tabCounter === 1) {
       src = goUrl ? (goUrl.includes("/gh-games/") ? window.location.origin + goUrl : resolveStoredUrl(goUrl)) : "/";
     } else if (storedUrl) {
       src = resolveStoredUrl(storedUrl);
