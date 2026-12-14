@@ -364,3 +364,16 @@ body.red-circle-cursor *:hover {
   top: 0;
   left: 0;
 }
+
+/* Lunar site-wide visual polish: consistent search-first surfaces without moving controls. */
+:root{--lunar-polish-border:rgba(255,255,255,.09);--lunar-polish-surface:rgba(255,255,255,.045);--lunar-polish-focus:rgba(164,145,255,.42)}
+.nav-bar,.settings-card,.column,.account-card,.chat-card,.movies-hero,.movies-toolbar,.movie-section,.donate-hero,.support-card,.cash-card{border-color:var(--lunar-polish-border)!important;box-shadow:0 16px 42px rgba(0,0,0,.18)!important}
+input:not([type="checkbox"]):not([type="radio"]),select,textarea{border-radius:11px}
+input:not([type="checkbox"]):not([type="radio"]):focus,select:focus,textarea:focus{outline:none;border-color:var(--lunar-polish-focus)!important;box-shadow:0 0 0 3px rgba(150,126,255,.09)!important}
+button,a{ -webkit-tap-highlight-color:transparent }
+button{transition:background-color .16s ease,border-color .16s ease,color .16s ease,box-shadow .16s ease}
+.lunar-home .search-container form{position:relative}
+.lunar-home .truncate{border:1px solid var(--lunar-polish-border)!important;background:rgba(255,255,255,.055)!important;box-shadow:0 16px 44px rgba(0,0,0,.2)!important}
+.lunar-home .truncate:focus{border-color:var(--lunar-polish-focus)!important;box-shadow:0 0 0 4px rgba(150,126,255,.1),0 18px 48px rgba(0,0,0,.24)!important}
+.lunar-quick a,.navbar-link{transition:background-color .16s ease,border-color .16s ease,color .16s ease!important}
+@media(prefers-reduced-motion:reduce){button,a,input,select,textarea{transition:none!important}}
