@@ -43,3 +43,19 @@ html[data-lunar-theme-style="glass"] .settings-card,html[data-lunar-theme-style=
 html[data-lunar-theme-style="neon"] .lunar-global-search-form,html[data-lunar-theme-style="neon"] .lunar-context-menu{box-shadow:0 0 0 1px var(--border),0 0 26px var(--accent)!important}
 html[data-lunar-theme-style="minimal"] .settings-card,html[data-lunar-theme-style="minimal"] .account-card{box-shadow:0 8px 24px rgba(0,0,0,.08)!important}
 #legacy-theme-selector{display:none!important}
+/* Theme-aware global browser chrome and action controls. */
+html[data-lunar-theme-style] #lunar-global-chrome{background:var(--surface-nav)!important;border-color:var(--border)!important;color:var(--text)!important}
+html[data-lunar-theme-style] .lunar-global-search-form{background:var(--surface-input)!important;border-color:var(--border)!important}
+html[data-lunar-theme-style] .lunar-global-search-form:focus-within{border-color:var(--accent)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)!important}
+html[data-lunar-theme-style] .lunar-global-search-input{color:var(--text)!important}
+html[data-lunar-theme-style] .lunar-global-search-submit{background:var(--accent)!important;color:var(--accent-text)!important}
+html[data-lunar-theme-style] .lunar-global-account{background:var(--surface-button)!important;border-color:var(--border)!important;color:var(--text)!important}
+html[data-lunar-theme-style] .lunar-bookmark-chip{background:var(--surface)!important;border-color:var(--border)!important}
+html[data-lunar-theme-style] .lunar-bookmark-open{color:var(--text)!important}
+html[data-lunar-theme-style] .lunar-bookmark-open i{color:var(--accent)!important}
+html[data-lunar-theme-style] .lunar-bookmark-add{background:var(--surface-button)!important;border-color:var(--border-strong)!important;color:var(--text)!important}
+html[data-lunar-theme-style] .lunar-context-menu{background:var(--surface-card)!important;border-color:var(--border)!important;color:var(--text)!important}
+html[data-lunar-theme-style] .lunar-context-item{color:var(--text)!important}
+html[data-lunar-theme-style] .lunar-context-item>i{color:var(--accent)!important}
+html[data-lunar-theme-style] .lunar-side-link{color:var(--text-muted)!important}
+html[data-lunar-theme-style] .lunar-side-link.is-active{background:var(--surface-nav-active)!important;color:var(--text)!important;border-color:var(--border-strong)!important}
