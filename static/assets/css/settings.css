@@ -537,3 +537,8 @@ body.interface-glass .settings-card.interface-settings-card label{
 .custom-cursor-manager .cursor-drop-zone small{font-size:11px;color:#aab9c6}
 .custom-cursor-manager .cursor-drop-zone.is-dragging{border-color:#66c9f1;background:rgba(20,92,125,.28);transform:none;box-shadow:0 0 0 4px rgba(80,184,226,.12)}
 .custom-cursor-manager .cursor-browse-button{z-index:4}
+
+/* Upload zones should only highlight during an actual file drag. */
+.custom-cursor-manager .cursor-drop-zone:hover{border-color:rgba(75,151,190,.48)!important;background:rgba(0,25,39,.62)!important;transform:none!important}
+.custom-cursor-manager .cursor-drop-zone.is-dragging{border-color:#66c9f1!important;background:rgba(20,92,125,.28)!important;box-shadow:0 0 0 4px rgba(80,184,226,.12)!important}
+.custom-cursor-manager .cursor-drop-zone .cursor-browse-button:hover{border-color:rgba(180,163,255,.7)!important;background:rgba(132,111,255,.3)!important}
