@@ -78,7 +78,7 @@ body#no #lunar-global-chrome.lunar-global-chrome-tabs{top:92px;left:0;right:0}
 
 /* The homepage uses a larger centered Add shortcut control beneath its title. */
 body.lunar-home .lunar-bookmark-add{display:none!important}
-.lunar-home-add-shortcut{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;margin:22px auto 0;padding:0;border:0;background:transparent;color:rgba(235,234,255,.72);font:600 12px Inter,system-ui,sans-serif;cursor:pointer;transition:color .18s ease,transform .18s ease}
+.lunar-home-add-shortcut{order:3!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;margin:22px auto 0;padding:0;border:0;background:transparent;color:rgba(235,234,255,.72);font:600 12px Inter,system-ui,sans-serif;cursor:pointer;transition:color .18s ease,transform .18s ease}
 .lunar-home-add-shortcut:hover{color:#fff;transform:translateY(-2px)}
 .lunar-home-add-icon{width:58px;height:58px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.11);border-radius:50%;background:rgba(255,255,255,.075);color:#e9e6ff;font-size:19px;box-shadow:0 8px 24px rgba(0,0,0,.18);transition:background .18s ease,border-color .18s ease,box-shadow .18s ease}
 .lunar-home-add-shortcut:hover .lunar-home-add-icon{background:rgba(140,122,255,.16);border-color:rgba(173,158,255,.42);box-shadow:0 8px 28px rgba(109,91,231,.18)}
