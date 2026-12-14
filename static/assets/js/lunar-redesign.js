@@ -1,14 +1,6 @@
 (() => {
   const path = window.location.pathname.replace(/\/$/, '') || '/';
   const start = () => {
-    const useNewUI = store.get("homeUI") !== "old";
-
-    // Old UI is intentionally the original site-wide interface. Do not inject
-    // any of the refined redesign CSS/navigation when Old UI is selected.
-    if (!useNewUI) {
-      document.body?.classList.add("lunar-site-old-ui");
-      return;
-    }
     document.body?.classList.add("lunar-site-new-ui");
 
     const style = document.createElement('link');
