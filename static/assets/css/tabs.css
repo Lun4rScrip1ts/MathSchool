@@ -387,3 +387,22 @@ body#no > .browser-bar .browser-right .browser-button {
    top: 92px !important;
    height: calc(100% - 92px) !important;
 }
+
+/* Refined bookmark-style browser tabs. Toolbar geometry and control positions remain unchanged. */
+body#no > .browser{background:linear-gradient(180deg,rgba(18,21,29,.98),rgba(11,14,20,.98))!important;border-bottom:1px solid rgba(255,255,255,.09)!important;box-shadow:0 5px 20px rgba(0,0,0,.18)!important}
+body#no > .browser #tab-list{gap:5px!important;min-width:0!important;flex:1 1 auto!important}
+body#no > .browser #tab-list li{position:relative!important;min-width:120px!important;max-width:220px!important;height:32px!important;box-sizing:border-box!important;padding:0 7px 0 12px!important;gap:6px!important;justify-content:flex-start!important;background:rgba(255,255,255,.045)!important;border:1px solid rgba(255,255,255,.055)!important;border-bottom-color:transparent!important;border-radius:9px 9px 5px 5px!important;color:rgba(235,238,248,.7)!important;transition:background .16s ease,border-color .16s ease,color .16s ease!important}
+body#no > .browser #tab-list li:hover{background:rgba(255,255,255,.085)!important;color:#fff!important;border-color:rgba(255,255,255,.12)!important}
+body#no > .browser #tab-list li.active{background:linear-gradient(180deg,rgba(38,42,55,.98),rgba(27,30,40,.98))!important;border-color:rgba(170,151,255,.32)!important;border-bottom-color:rgba(170,151,255,.55)!important;color:#fff!important}
+body#no > .browser #tab-list li .t{display:block!important;min-width:0!important;flex:1 1 auto!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;font:500 12px/1.2 Inter,system-ui,sans-serif!important}
+body#no > .browser #tab-list li button{display:inline-flex!important;flex:0 0 19px!important;width:19px!important;height:19px!important;min-width:19px!important;align-items:center!important;justify-content:center!important;margin:0!important;padding:0!important;border:0!important;border-radius:5px!important;background:transparent!important;color:rgba(230,232,242,.52)!important;font-size:11px!important;opacity:.55!important;cursor:pointer!important}
+body#no > .browser #tab-list li:hover button,body#no > .browser #tab-list li.active button{opacity:1!important}
+body#no > .browser #tab-list li button:hover{background:rgba(255,255,255,.12)!important;color:#fff!important}
+body#no > .browser #add-tab{background:rgba(255,255,255,.055)!important;border:1px solid rgba(255,255,255,.09)!important;border-radius:8px!important;color:rgba(240,241,250,.8)!important}
+body#no > .browser #add-tab:hover{background:rgba(155,135,255,.16)!important;border-color:rgba(170,151,255,.35)!important;color:#fff!important}
+body#no > .browser-bar{background:rgba(13,16,23,.98)!important;border-bottom:1px solid rgba(255,255,255,.075)!important}
+body#no > .browser-bar .browser-button{color:rgba(226,230,241,.72)!important}
+body#no > .browser-bar .browser-button:hover{color:#fff!important;background:rgba(255,255,255,.09)!important}
+body#no > .browser-bar .bar{background:rgba(255,255,255,.055)!important;border:1px solid rgba(255,255,255,.085)!important;border-radius:11px!important;color:#f4f5fb!important}
+body#no > .browser-bar .bar:focus{background:rgba(255,255,255,.075)!important;border-color:rgba(169,149,255,.42)!important;box-shadow:0 0 0 3px rgba(150,126,255,.1)!important}
+@media(max-width:620px){body#no > .browser #tab-list li{min-width:88px!important;max-width:145px!important}body#no > .browser #tab-list li .duplicate-tab{display:none!important}}
