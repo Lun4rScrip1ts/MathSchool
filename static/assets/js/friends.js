@@ -353,7 +353,10 @@ try{
   stickerGrid.innerHTML=(u.stickers||[]).slice(0,12).map(s=>{
     const saved=ownedStickers.find(item=>item.sourceUrl===s.url||item.sourceId===s.id||item.url===s.url);
     const isOwn=String(u.username||"").toLowerCase()===String(me?.username||"").toLowerCase();
-    return '<div class="friends-profile-sticker-card"><img src="'+esc(s.url)+'" alt="'+esc(s.name||"Sticker")+'" loading="eager" decoding="async"><button type="button" class="friends-sticker-save '+(saved?'is-saved':'')+'" data-sticker-source-id="'+esc(s.id||"")+'" data-sticker-url="'+esc(s.url)+'" data-sticker-name="'+esc(s.name||"Sticker")+'" data-sticker-emoji="'+esc(s.emoji||"")+'" data-sticker-category="'+esc(s.category||"Custom")+'" data-saved-id="'+esc(saved?.id||"")+'" '+(isOwn?'disabled aria-label="Your sticker"':'aria-label="'+(saved?'Remove saved sticker':'Save sticker')+'" title="'+(saved?'Remove from collection':'Save to collection')+'")+'><i class="fa-solid fa-bookmark"></i></button></div>';
+    const saveLabel=saved?"Remove saved sticker":"Save sticker";
+    const saveTitle=saved?"Remove from collection":"Save to collection";
+    const saveAttributes=isOwn?'disabled aria-label="Your sticker"':'aria-label="'+saveLabel+'" title="'+saveTitle+'"';
+    return '<div class="friends-profile-sticker-card"><img src="'+esc(s.url)+'" alt="'+esc(s.name||"Sticker")+'" loading="eager" decoding="async"><button type="button" class="friends-sticker-save '+(saved?"is-saved":"")+'" data-sticker-source-id="'+esc(s.id||"")+'" data-sticker-url="'+esc(s.url)+'" data-sticker-name="'+esc(s.name||"Sticker")+'" data-sticker-emoji="'+esc(s.emoji||"")+'" data-sticker-category="'+esc(s.category||"Custom")+'" data-saved-id="'+esc(saved?.id||"")+'" '+saveAttributes+'><i class="fa-solid fa-bookmark"></i></button></div>';
   }).join("");
   stickerGrid.onclick=async event=>{
     const button=event.target.closest(".friends-sticker-save");
