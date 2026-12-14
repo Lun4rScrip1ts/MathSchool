@@ -234,6 +234,13 @@
       const splash=document.querySelector(".lunar-home #splash"); if(splash) splash.hidden=true;
       const oldSearch=document.querySelector(".lunar-home .search-container"); if(oldSearch) oldSearch.hidden=true;
       const quick=document.querySelector(".lunar-home .lunar-quick"); if(quick) quick.hidden=true;
+      if(title && !document.querySelector(".lunar-home-add-shortcut")) {
+        const homeAdd=el("button","lunar-home-add-shortcut");
+        homeAdd.type="button";
+        homeAdd.innerHTML='<span class="lunar-home-add-icon"><i class="fa-solid fa-plus" aria-hidden="true"></i></span><span>Add shortcut</span>';
+        homeAdd.addEventListener("click",()=>openModal(null));
+        title.insertAdjacentElement("afterend",homeAdd);
+      }
     }
     window.lunarBookmarks={
       getAll:()=>items.map(x=>({...x})),
