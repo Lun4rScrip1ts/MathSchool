@@ -1,0 +1,73 @@
+/* Shared fixed search and user bookmarks layer for Lunar Proxy */
+#lunar-global-chrome{position:fixed!important;top:0;left:88px;right:0;z-index:1850;display:flex;flex-direction:column;color:#f5f6ff;background:linear-gradient(180deg,rgba(9,12,22,.97),rgba(9,12,22,.91));border-bottom:1px solid rgba(255,255,255,.075);box-shadow:0 12px 34px rgba(0,0,0,.17);backdrop-filter:blur(20px) saturate(130%);-webkit-backdrop-filter:blur(20px) saturate(130%);font-family:Inter,system-ui,sans-serif}
+body.lunar-global-ui-old #lunar-global-chrome{top:84px;left:14px;right:14px;border:1px solid rgba(255,255,255,.08);border-radius:16px}
+.lunar-global-searchbar{height:66px;min-height:66px;display:flex;align-items:center;gap:18px;padding:0 24px;box-sizing:border-box}
+.lunar-global-mark{width:62px;flex:0 0 62px;display:flex;align-items:center;justify-content:center;gap:4px;text-decoration:none;color:#e8e5ff;font-size:19px;font-weight:850;letter-spacing:.04em;text-shadow:0 0 18px rgba(153,132,255,.28)}
+.lunar-global-mark span{color:#9584ff;opacity:.85;font-weight:500}
+.lunar-global-search-form{height:44px;max-width:900px;flex:1 1 auto;display:flex;align-items:center;gap:12px;padding:0 8px 0 15px;box-sizing:border-box;border:1px solid rgba(255,255,255,.115);border-radius:999px;background:rgba(255,255,255,.065);box-shadow:inset 0 1px 0 rgba(255,255,255,.035),0 6px 22px rgba(0,0,0,.14);transition:border-color .18s ease,background .18s ease,box-shadow .18s ease}
+.lunar-global-search-form:focus-within{border-color:rgba(160,143,255,.55);background:rgba(255,255,255,.085);box-shadow:0 0 0 3px rgba(139,118,255,.12),0 8px 28px rgba(0,0,0,.18)}
+.lunar-global-search-icon{flex:0 0 20px;color:rgba(235,235,255,.56);font-size:15px}
+.lunar-global-search-input{flex:1 1 auto;min-width:0;height:40px!important;padding:0!important;border:0!important;outline:0!important;background:transparent!important;box-shadow:none!important;color:#f7f7ff!important;font:400 14px/1.2 Inter,system-ui,sans-serif!important}
+.lunar-global-search-input::placeholder{color:rgba(230,231,245,.43)!important}
+.lunar-global-search-submit{height:32px;min-width:72px;padding:0 15px;border:0;border-radius:999px;background:linear-gradient(135deg,#8f82ff,#6d5be7);color:#fff;font:650 12px Inter,system-ui,sans-serif;cursor:pointer}
+.lunar-global-search-submit:hover{filter:brightness(1.08)}
+.lunar-global-account{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;margin-left:auto;border:1px solid rgba(255,255,255,.14);border-radius:50%;background:rgba(255,255,255,.075);color:#fff;text-decoration:none;font-size:13px;font-weight:750;overflow:hidden}
+.lunar-global-account img{width:100%;height:100%;object-fit:cover}
+.lunar-bookmarks-bar{min-height:44px;display:flex;align-items:center;gap:8px;padding:0 22px 8px;box-sizing:border-box;overflow:hidden}
+.lunar-bookmark-list{min-width:0;flex:1 1 auto;display:flex;align-items:center;gap:7px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;white-space:nowrap}
+.lunar-bookmark-list::-webkit-scrollbar{display:none}
+.lunar-bookmarks-bar.is-empty{justify-content:center}
+.lunar-bookmarks-bar.is-empty .lunar-bookmark-list{display:none}
+.lunar-bookmark-chip{position:relative;flex:0 0 auto;display:flex;align-items:center;gap:0;height:32px;padding:0 4px 0 0;border:1px solid rgba(255,255,255,.075);border-radius:10px;background:rgba(255,255,255,.045)}
+.lunar-bookmark-chip:hover{background:rgba(255,255,255,.085);border-color:rgba(166,151,255,.22)}
+.lunar-bookmark-open{height:30px;max-width:180px;display:inline-flex;align-items:center;gap:8px;padding:0 8px;border:0;background:transparent;color:rgba(241,242,255,.74);font:500 11px Inter,system-ui,sans-serif;cursor:pointer}
+.lunar-bookmark-open i{color:#a99bff;font-size:12px}
+.lunar-bookmark-open span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lunar-bookmark-remove{width:19px;height:23px;display:grid;place-items:center;padding:0;border:0;border-radius:6px;background:transparent;color:rgba(230,230,245,.35);font-size:10px;cursor:pointer;opacity:.45}
+.lunar-bookmark-chip:hover .lunar-bookmark-remove,.lunar-bookmark-remove:focus-visible{opacity:1}
+.lunar-bookmark-remove:hover{background:rgba(255,90,115,.13);color:#ff9aaa}
+.lunar-bookmark-add{height:32px;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 13px;border:1px dashed rgba(173,158,255,.32);border-radius:10px;background:rgba(132,112,255,.08);color:#d2cbff;font:600 11px Inter,system-ui,sans-serif;cursor:pointer}
+.lunar-bookmark-add:hover{background:rgba(132,112,255,.16);border-color:rgba(173,158,255,.56)}
+.lunar-bookmark-add.is-centered{min-width:154px;height:38px;border-style:solid;border-radius:12px;font-size:12px}
+.lunar-home .main{padding-top:154px!important}
+.lunar-home .title{font-size:clamp(48px,7vw,78px)!important;letter-spacing:-.055em!important;text-shadow:0 10px 34px rgba(115,100,255,.18)!important}
+.lunar-home #splash[hidden],.lunar-home .search-container[hidden],.lunar-home .lunar-quick[hidden],.lunar-home .lunar-url-warning{display:none!important}
+body.lunar-global-ui-new .friends-app,body.lunar-global-ui-new .community-shell,body.lunar-global-ui-new .account-shell,body.lunar-global-ui-new .donate-page,body.lunar-global-ui-new .settings-container,body.lunar-global-ui-new .projects-page,body.lunar-global-ui-new .soundboard-shell,body.lunar-global-ui-new .movies-shell{padding-top:132px!important}
+body.lunar-global-ui-new .main:not(.lunar-home .main){padding-top:132px!important}
+body.lunar-global-ui-old .main{top:194px!important}
+body.lunar-global-ui-old .friends-app,body.lunar-global-ui-old .community-shell,body.lunar-global-ui-old .account-shell,body.lunar-global-ui-old .donate-page,body.lunar-global-ui-old .settings-container,body.lunar-global-ui-old .projects-page,body.lunar-global-ui-old .soundboard-shell,body.lunar-global-ui-old .movies-shell{padding-top:194px!important}
+#lunar-global-chrome.lunar-global-chrome-tabs{top:92px;left:0;right:0;z-index:120;box-shadow:0 4px 18px rgba(0,0,0,.2)}
+.lunar-global-chrome-tabs .lunar-bookmarks-bar{min-height:42px;padding:0 14px 6px}
+body#no #frame-container iframe,body#no #frame-container iframe.active{top:134px!important;height:calc(100% - 134px)!important}
+body#no.fullscreen #lunar-global-chrome{display:none!important}
+.lunar-bookmark-modal{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:20px;opacity:0;visibility:hidden;transition:opacity .18s ease,visibility .18s ease}
+.lunar-bookmark-modal[hidden]{display:none!important}
+.lunar-bookmark-modal.is-open{opacity:1;visibility:visible}
+.lunar-bookmark-backdrop{position:absolute;inset:0;background:rgba(2,4,10,.72);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
+.lunar-bookmark-dialog{position:relative;width:min(560px,100%);max-height:min(680px,90vh);overflow:auto;padding:25px;border:1px solid rgba(255,255,255,.14);border-radius:24px;background:linear-gradient(145deg,rgba(24,27,43,.98),rgba(10,13,23,.98));box-shadow:0 30px 100px rgba(0,0,0,.48),inset 0 1px 0 rgba(255,255,255,.06);color:#f4f4ff;transform:translateY(10px) scale(.99);transition:transform .2s ease}
+.lunar-bookmark-modal.is-open .lunar-bookmark-dialog{transform:translateY(0) scale(1)}
+.lunar-bookmark-dialog-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:22px}
+.lunar-bookmark-kicker{color:#a99bff;font-size:9px;font-weight:850;letter-spacing:.18em}
+.lunar-bookmark-dialog h2{margin:6px 0 5px;font-size:25px;letter-spacing:-.04em}
+.lunar-bookmark-dialog-head p{margin:0;color:rgba(230,231,245,.52);font-size:12px;line-height:1.5;text-align:left}
+.lunar-bookmark-close{width:34px;height:34px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.1);border-radius:10px;background:rgba(255,255,255,.06);color:rgba(255,255,255,.7);cursor:pointer}
+.lunar-bookmark-presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.lunar-bookmark-preset{min-height:86px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:12px;border:1px solid rgba(255,255,255,.09);border-radius:15px;background:rgba(255,255,255,.045);color:#e9e8ff;font:600 12px Inter,system-ui,sans-serif;cursor:pointer}
+.lunar-bookmark-preset:hover{transform:translateY(-2px);border-color:rgba(164,148,255,.4);background:rgba(135,115,255,.12)}
+.lunar-bookmark-preset i{font-size:19px;color:#a99bff}
+.lunar-bookmark-preset-custom{border-style:dashed}
+.lunar-bookmark-custom[hidden],.lunar-bookmark-presets[hidden]{display:none!important}
+.lunar-bookmark-custom h3{margin:0 0 15px;font-size:16px}
+.lunar-bookmark-custom form{display:grid;gap:12px}
+.lunar-bookmark-custom label{display:grid;gap:7px;color:rgba(235,235,250,.7);font-size:11px;font-weight:650}
+.lunar-bookmark-custom input,.lunar-bookmark-custom select{width:100%;height:42px;box-sizing:border-box;padding:0 12px;border:1px solid rgba(255,255,255,.12);border-radius:11px;background:rgba(255,255,255,.06);color:#fff;font:400 13px Inter,system-ui,sans-serif;outline:none}
+.lunar-bookmark-custom select option{background:#171a28;color:#fff}
+.lunar-bookmark-custom input:focus,.lunar-bookmark-custom select:focus{border-color:rgba(164,148,255,.55);box-shadow:0 0 0 3px rgba(140,122,255,.1)}
+.lunar-bookmark-form-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:6px}
+.lunar-bookmark-form-actions button{height:38px;padding:0 14px;border-radius:10px;font:600 12px Inter,system-ui,sans-serif;cursor:pointer}
+.lunar-bookmark-cancel{border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);color:rgba(255,255,255,.7)}
+.lunar-bookmark-save{border:0;background:linear-gradient(135deg,#8f82ff,#6d5be7);color:#fff}
+body.lunar-bookmark-modal-open{overflow:hidden}
+@media(max-width:900px){#lunar-global-chrome{left:88px}body.lunar-global-ui-old #lunar-global-chrome{left:9px;right:9px}.lunar-global-searchbar{padding:0 12px;gap:9px}.lunar-global-mark{width:46px;flex-basis:46px;font-size:15px}.lunar-global-account{width:34px;height:34px;flex-basis:34px}.lunar-bookmarks-bar{padding-left:12px;padding-right:12px}}
+@media(max-width:620px){#lunar-global-chrome{left:0!important}.lunar-global-searchbar{height:60px;min-height:60px;gap:7px;padding:0 10px}.lunar-global-mark{width:40px;flex-basis:40px;font-size:14px}.lunar-global-search-form{height:40px;gap:8px;padding-left:11px}.lunar-global-search-submit{min-width:54px;padding:0 9px;font-size:10px}.lunar-global-account{width:32px;height:32px;flex-basis:32px}.lunar-bookmarks-bar{min-height:40px;padding:0 8px 6px;gap:6px}.lunar-bookmark-add{height:30px;padding:0 9px;font-size:10px}.lunar-bookmark-open{max-width:125px;padding:0 7px;gap:6px}.lunar-bookmark-presets{grid-template-columns:repeat(2,minmax(0,1fr))}.lunar-bookmark-dialog{padding:19px;border-radius:20px}}
+@media(prefers-reduced-motion:reduce){.lunar-global-search-form,.lunar-global-search-submit,.lunar-bookmark-chip,.lunar-bookmark-add,.lunar-bookmark-dialog{transition:none!important}}
