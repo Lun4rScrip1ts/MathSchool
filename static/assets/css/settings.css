@@ -528,3 +528,12 @@ body.interface-glass .settings-card.interface-settings-card label{
 .cursor-browse-button{position:relative;z-index:3;margin:2px 0 0!important;padding:7px 13px!important;border:1px solid rgba(169,151,255,.35)!important;border-radius:9px!important;background:rgba(132,111,255,.18)!important;color:#eeeaff!important;font-size:11px!important;cursor:pointer!important}
 .cursor-drop-zone input[type=file]{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;opacity:0!important;cursor:pointer!important;z-index:2!important}
 .cursor-drop-zone small{max-width:100%;overflow-wrap:anywhere}
+
+/* Use the whole dashed panel as the drop target; only the browse control opens the picker. */
+.custom-cursor-manager .cursor-drop-zone{min-height:210px;padding:20px 14px;border:2px dashed rgba(75,151,190,.48);border-radius:12px;background:rgba(0,25,39,.62);cursor:copy}
+.custom-cursor-manager .cursor-drop-zone:after{display:none!important}
+.custom-cursor-manager .cursor-drop-zone input[type=file]{display:none!important}
+.custom-cursor-manager .cursor-drop-zone .cursor-drop-icon{width:48px;height:48px;border:0;background:transparent;font-size:28px}
+.custom-cursor-manager .cursor-drop-zone small{font-size:11px;color:#aab9c6}
+.custom-cursor-manager .cursor-drop-zone.is-dragging{border-color:#66c9f1;background:rgba(20,92,125,.28);transform:none;box-shadow:0 0 0 4px rgba(80,184,226,.12)}
+.custom-cursor-manager .cursor-browse-button{z-index:4}
