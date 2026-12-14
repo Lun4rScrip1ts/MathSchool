@@ -58,7 +58,7 @@
     root.style.setProperty("background",theme.v.background,"important");
     if(document.body){document.body.style.setProperty("background",theme.v.background,"important");document.body.style.setProperty("color",theme.v.text,"important");}
     refreshPreview();refreshSelected();syncColorInputs();
-    if(persist&&window.store){store.set(ACTIVE,JSON.stringify(theme));store.set("theme","lunarStudio");}
+    if(persist&&window.store){store.set(ACTIVE,JSON.stringify(theme));}
   }
   function refreshPreview(){
     if(!section||!current)return;
