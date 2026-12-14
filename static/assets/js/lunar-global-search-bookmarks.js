@@ -228,8 +228,7 @@
   async function init() {
     if(window.__lunarAccountSettingsPromise) { try { await window.__lunarAccountSettingsPromise; } catch {} }
     else if(window.store && typeof store.loadAccountSettings==="function") { try { await store.loadAccountSettings(); } catch {} }
-    const newUI=!window.store || store.get("homeUI")!=="old";
-    document.body.classList.add(newUI?"lunar-global-ui-new":"lunar-global-ui-old");
+    document.body.classList.add("lunar-global-ui-new");
     buildChrome(); buildModal(); items=read(); render();
     if(!tabsPage && document.body.classList.contains("lunar-home")) {
       const title=document.querySelector(".lunar-home .title"); if(title) title.textContent="Lunar Proxy";
