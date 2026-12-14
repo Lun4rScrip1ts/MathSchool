@@ -1793,6 +1793,32 @@ router.post("/chat/messages/:id/forward", requireUser, async (req, res) => {
   res.status(201).json({ message: publicDmMessage(message, req.user.id) });
 });
 
+router.post("/stickers/save", requireUser, async (req, res) => {
+  const sourceId = cleanText(req.body?.sourceId, 80);
+  const url = cleanText(req.body?.url, 1000);
+  const name = cleanText(req.body?.name, 50) || "Sticker";
+  const emoji = cleanText(req.body?.emoji, 8);
+  const category = cleanText(req.body?.category, 24) || "Custom";
+  const creatorUsername = cleanText(req.body?.creatorUsername, USERNAME_MAX);
+  if (!sourceId || !/^\/uploads\/[A-Za-z0-9._-]+\.(png|jpe?g|webp|gif)$/i.test(url)) return res.status(400).json({ error: "Invalid sticker." });
+  if (!Array.isArray(req.user.stickers)) req.user.stickers = [];
+  const existing = req.user.stickers.find(item => item.sourceUrl === url || item.sourceId === sourceId);
+  if (!existing) {
+    req.user.stickers.unshift({ id: randomUUID(), sourceId, sourceUrl: url, url, name, emoji, category, savedFromUsername: creatorUsername, createdAt: new Date().toISOString() });
+    req.user.stickers = req.user.stickers.slice(0, MAX_STICKERS);
+    await persist();
+  }
+  res.json({ stickers: req.user.stickers });
+});
+router.delete("/stickers/saved/:id", requireUser, async (req, res) => {
+  if (!Array.isArray(req.user.stickers)) req.user.stickers = [];
+  const before = req.user.stickers.length;
+  req.user.stickers = req.user.stickers.filter(item => item.id !== req.params.id || !item.sourceUrl);
+  if (req.user.stickers.length === before) return res.status(404).json({ error: "Saved sticker not found." });
+  await persist();
+  res.json({ stickers: req.user.stickers });
+});
+
 router.post("/stickers/create", requireUser, async (req, res) => {
   try {
     const name = cleanText(req.body?.name, 50) || "My Sticker";
@@ -1938,7 +1964,7 @@ function publicGifFavorite(gif) {
     id: cleanText(gif.id, 100),
     title: cleanText(gif.title, 120),
     url: cleanText(gif.url, 1000),
-    preview: cleanText(gif.preview || gif.url, 1000),
+    preview: cleanText(gif.url || gif.preview, 1000),
   };
 }
 

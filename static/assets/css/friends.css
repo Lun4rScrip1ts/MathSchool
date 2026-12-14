@@ -1609,3 +1609,13 @@
 /* Preserve the avatar column for grouped DM messages so text starts in one column. */
 .lunar-friends-page #dm-messages .dm-message.is-grouped .dm-avatar{display:grid!important;visibility:hidden!important;flex:0 0 36px!important;width:36px!important;min-width:36px!important;height:36px!important;min-height:36px!important;}
 .lunar-friends-page #dm-messages .dm-message.is-grouped .dm-message-content{margin-left:0!important;}
+
+/* Remove inherited left offset from the centered Friends workspace. */
+.lunar-friends-page .friends-app{margin-left:0!important;left:50%!important;transform:translateX(-50%)!important;width:min(calc(100vw - 112px),1380px)!important}
+@media(max-width:760px){.lunar-friends-page .friends-app{left:0!important;transform:none!important;width:100vw!important;margin-left:0!important}}
+.lunar-friends-page .friends-profile-sticker-card{position:relative!important;min-width:0!important;aspect-ratio:1!important;overflow:hidden!important;border:1px solid var(--friends-border)!important;border-radius:9px!important;background:#1d2026!important}
+.lunar-friends-page .friends-profile-sticker-card>img{display:block!important;width:100%!important;height:100%!important;object-fit:contain!important;background:#1d2026!important}
+.lunar-friends-page .friends-sticker-save{position:absolute!important;top:5px!important;right:5px!important;width:27px!important;height:27px!important;display:grid!important;place-items:center!important;padding:0!important;border:1px solid rgba(255,255,255,.22)!important;border-radius:8px!important;background:rgba(8,10,16,.82)!important;color:#d7d9e2!important;cursor:pointer!important;opacity:0!important;transition:opacity .15s ease,background .15s ease,color .15s ease!important}
+.lunar-friends-page .friends-profile-sticker-card:hover .friends-sticker-save,.lunar-friends-page .friends-sticker-save:focus-visible,.lunar-friends-page .friends-sticker-save.is-saved{opacity:1!important}
+.lunar-friends-page .friends-sticker-save.is-saved{background:rgba(255,202,66,.2)!important;border-color:#ffcf4d!important;color:#ffcf4d!important}
+.lunar-friends-page .friends-sticker-save:disabled{cursor:default!important}

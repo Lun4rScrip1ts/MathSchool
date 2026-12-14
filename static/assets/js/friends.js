@@ -321,7 +321,29 @@ try{
   if(!roleManager){roleManager=document.createElement("div");roleManager.id="friends-profile-role-manager";$("friends-profile-roles").after(roleManager);}
   roleManager.innerHTML="";
   renderProfileRoleManager(roleManager,u);
-  $("friends-profile-stickers").innerHTML=(u.stickers||[]).slice(0,12).map(s=>'<img src="'+esc(s.url)+'" alt="'+esc(s.name||"Sticker")+'" loading="lazy">').join("");
+  const stickerGrid=$("friends-profile-stickers");
+  const ownedStickers=Array.isArray(me?.stickers)?me.stickers:[];
+  stickerGrid.innerHTML=(u.stickers||[]).slice(0,12).map(s=>{
+    const saved=ownedStickers.find(item=>item.sourceUrl===s.url||item.sourceId===s.id||item.url===s.url);
+    const isOwn=String(u.username||"").toLowerCase()===String(me?.username||"").toLowerCase();
+    return '<div class="friends-profile-sticker-card"><img src="'+esc(s.url)+'" alt="'+esc(s.name||"Sticker")+'" loading="lazy"><button type="button" class="friends-sticker-save '+(saved?'is-saved':'')+'" data-sticker-source-id="'+esc(s.id||"")+'" data-sticker-url="'+esc(s.url)+'" data-sticker-name="'+esc(s.name||"Sticker")+'" data-sticker-emoji="'+esc(s.emoji||"")+'" data-sticker-category="'+esc(s.category||"Custom")+'" data-saved-id="'+esc(saved?.id||"")+'" '+(isOwn?'disabled aria-label="Your sticker"':'aria-label="'+(saved?'Remove saved sticker':'Save sticker')+'" title="'+(saved?'Remove from collection':'Save to collection')+'")+'><i class="fa-solid fa-bookmark"></i></button></div>';
+  }).join("");
+  stickerGrid.addEventListener("click",async event=>{
+    const button=event.target.closest(".friends-sticker-save");
+    if(!button||button.disabled)return;
+    button.disabled=true;
+    try{
+      if(button.dataset.savedId){
+        const result=await api("/api/stickers/saved/"+encodeURIComponent(button.dataset.savedId),{method:"DELETE"});
+        me.stickers=result.stickers||[];button.dataset.savedId="";button.classList.remove("is-saved");
+        button.title="Save to collection";button.setAttribute("aria-label","Save sticker");toast("Sticker removed from your collection.");
+      }else{
+        const result=await api("/api/stickers/save",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sourceId:button.dataset.stickerSourceId,url:button.dataset.stickerUrl,name:button.dataset.stickerName,emoji:button.dataset.stickerEmoji,category:button.dataset.stickerCategory,creatorUsername:u.username})});
+        me.stickers=result.stickers||[];const saved=me.stickers.find(item=>item.sourceUrl===button.dataset.stickerUrl||item.sourceId===button.dataset.stickerSourceId);
+        button.dataset.savedId=saved?.id||"";button.classList.add("is-saved");button.title="Remove from collection";button.setAttribute("aria-label","Remove saved sticker");toast("Sticker saved to your collection.");
+      }
+    }catch(error){toast(error.message)}finally{button.disabled=false}
+  });
   $("friends-profile-banner").style.backgroundImage=u.bannerUrl?`url("${String(u.bannerUrl).replace(/"/g, '\\\\"')}")`:"none";
   const profileCard=modal.querySelector(".friends-profile-card");
   if(profileCard){const bg=u.backgroundUrl||"";profileCard.style.backgroundImage=bg?`linear-gradient(180deg,rgba(10,12,17,.18),rgba(10,12,17,.94) 62%),url("${String(bg).replace(/"/g, '\\\\"')}")`:"linear-gradient(180deg,#20242d,#17191e)";profileCard.style.backgroundSize=bg?"cover":"auto";profileCard.style.backgroundPosition="center";}
@@ -806,7 +828,7 @@ function gifObject(g){
     id:g.id,
     title:g.title||"GIF",
     url:g.images?.original?.url||g.images?.fixed_width?.url,
-    preview:g.images?.fixed_width?.url||g.images?.downsized?.url||g.images?.original?.url
+    preview:g.images?.original?.url||g.images?.downsized?.url||g.images?.fixed_width?.url
   }
 }
 async function loadGlobalGifs(){
@@ -834,7 +856,7 @@ async function loadGlobalGifs(){
 }
 function renderGlobalGifs(list){
   giphyGrid.innerHTML=(list||[]).map(g=>
-    '<button class="gif-card" data-global-gif-id="'+esc(g.id)+'"><img src="'+esc(g.preview||g.url)+'" alt=""><span class="gif-fav '+(giphyTab==="favorites"?"is-saved":"")+'" title="'+(giphyTab==="favorites"?"Saved GIF":"Save GIF")+'"><i class="fa-'+(giphyTab==="favorites"?"solid":"regular")+' fa-bookmark"></i></span></button>'
+    '<button class="gif-card" data-global-gif-id="'+esc(g.id)+'"><img src="'+esc(g.url||g.preview)+'" alt=""><span class="gif-fav '+(giphyTab==="favorites"?"is-saved":"")+'" title="'+(giphyTab==="favorites"?"Saved GIF":"Save GIF")+'"><i class="fa-'+(giphyTab==="favorites"?"solid":"regular")+' fa-bookmark"></i></span></button>'
   ).join("");
   giphyStatus.textContent=list?.length?"":"No GIFs found.";
 }

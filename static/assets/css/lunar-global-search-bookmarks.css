@@ -352,3 +352,36 @@ body.lunar-global-ui-new .lunar-soundboard-page{
   body.lunar-global-ui-new .soundboard-shell{padding-top:132px!important}
   body.lunar-global-ui-new .lunar-console-page{margin-top:132px!important}
 }
+
+/* Keep the complete shortcut dialog inside the viewport, independent of page layout. */
+.lunar-bookmark-modal{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;min-height:100dvh!important;max-height:100dvh!important;box-sizing:border-box!important;display:grid!important;place-items:center!important;overflow-y:auto!important;padding:clamp(12px,3vh,28px) 16px!important;z-index:2147483647!important;isolation:isolate!important}
+.lunar-bookmark-modal[hidden]{display:none!important}.lunar-bookmark-modal[aria-hidden="false"]{display:grid!important}
+.lunar-bookmark-backdrop{position:fixed!important;inset:0!important;z-index:0!important}
+.lunar-bookmark-dialog{position:relative!important;z-index:1!important;width:min(560px,calc(100vw - 32px))!important;max-height:calc(100dvh - 32px)!important;margin:auto!important;overflow-y:auto!important;overscroll-behavior:contain!important;box-sizing:border-box!important}
+@media(max-height:620px){.lunar-bookmark-modal{align-items:start!important;padding:10px 12px!important}.lunar-bookmark-dialog{max-height:calc(100dvh - 20px)!important;padding:17px!important}.lunar-bookmark-dialog-head{margin-bottom:12px!important}.lunar-bookmark-presets{gap:7px!important}.lunar-bookmark-preset{min-height:66px!important;padding:9px!important}}
+.lunar-global-searchbar{height:66px!important;min-height:66px!important;max-height:66px!important;flex:0 0 66px!important;box-sizing:border-box!important}
+.lunar-bookmarks-bar{height:44px!important;min-height:44px!important;max-height:44px!important;flex:0 0 44px!important;overflow:hidden!important;box-sizing:border-box!important}
+.lunar-bookmark-list{min-width:0!important;max-width:100%!important;flex:1 1 0!important;overflow-x:auto!important;overflow-y:hidden!important}
+body.lunar-global-ui-new #lunar-global-chrome{top:0!important;left:88px!important;right:0!important;width:auto!important;max-width:none!important}
+body.lunar-global-ui-new .settings-container{width:calc(100% - 88px)!important;max-width:none!important;margin-left:88px!important;padding:142px 24px 32px!important;box-sizing:border-box!important}
+.lunar-global-tabs.is-active{background:rgba(140,122,255,.28)!important;border-color:rgba(174,157,255,.62)!important;color:#fff!important}
+.lunar-frontend-tabs-host{position:fixed!important;inset:110px 0 0 0!important;z-index:1700!important;display:flex!important;flex-direction:column!important;min-width:0!important;min-height:0!important;background:#090b12!important}
+.lunar-frontend-tabs-host[hidden]{display:none!important}
+.lunar-frontend-tabbar{height:38px!important;min-height:38px!important;display:flex!important;align-items:center!important;gap:7px!important;padding:3px 12px!important;box-sizing:border-box!important;background:rgba(13,15,25,.98)!important;border-bottom:1px solid rgba(255,255,255,.08)!important;overflow:hidden!important}
+.lunar-frontend-tablist{display:flex!important;align-items:center!important;gap:5px!important;min-width:0!important;flex:1 1 auto!important;height:100%!important;overflow-x:auto!important;scrollbar-width:none!important}
+.lunar-frontend-tablist::-webkit-scrollbar{display:none!important}
+.lunar-frontend-tab{height:30px!important;min-width:105px!important;max-width:220px!important;display:flex!important;align-items:center!important;gap:4px!important;padding:0 5px 0 10px!important;border:1px solid rgba(255,255,255,.08)!important;border-radius:9px 9px 5px 5px!important;background:rgba(255,255,255,.04)!important}
+.lunar-frontend-tab.active{background:rgba(43,45,62,.98)!important;border-color:rgba(170,151,255,.42)!important}
+.lunar-frontend-tab-label{flex:1 1 auto!important;min-width:0!important;height:100%!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;border:0!important;background:transparent!important;color:rgba(239,240,250,.75)!important;text-align:left!important;font:500 11px Inter,system-ui,sans-serif!important;cursor:pointer!important}
+.lunar-frontend-tab.active .lunar-frontend-tab-label{color:#fff!important}
+.lunar-frontend-tab-close,.lunar-frontend-tab-add{width:22px!important;height:22px!important;min-width:22px!important;display:grid!important;place-items:center!important;padding:0!important;border:0!important;border-radius:6px!important;background:transparent!important;color:rgba(230,232,242,.58)!important;cursor:pointer!important}
+.lunar-frontend-tab-close:hover,.lunar-frontend-tab-add:hover{background:rgba(255,255,255,.12)!important;color:#fff!important}
+.lunar-frontend-tab-add{width:28px!important;height:28px!important;min-width:28px!important;border:1px solid rgba(255,255,255,.12)!important;background:rgba(255,255,255,.05)!important}
+.lunar-frontend-frame-host{position:relative!important;flex:1 1 auto!important;min-height:0!important;overflow:hidden!important}
+.lunar-frontend-frame{position:absolute!important;inset:0!important;display:none!important;width:100%!important;height:100%!important;border:0!important;background:#090b12!important}
+.lunar-frontend-frame.active{display:block!important}
+body.lunar-frontend-tabs-active{overflow:hidden!important}
+body.lunar-frontend-tabs-active>:not(#lunar-global-chrome):not(#lunar-frontend-tabs-host):not(#lunar-bookmark-modal){display:none!important}
+body.lunar-frontend-tabs-active #lunar-global-chrome{z-index:2147482000!important}
+body.lunar-frontend-tabs-active .lunar-bookmark-modal{z-index:2147483647!important}
+@media(max-width:620px){.lunar-frontend-tabs-host{top:104px!important}.lunar-frontend-tabbar{height:36px!important;min-height:36px!important;padding:3px 7px!important}.lunar-frontend-tab{min-width:86px!important;max-width:150px!important}}
