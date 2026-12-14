@@ -343,7 +343,7 @@ try{
         button.dataset.savedId=saved?.id||"";button.classList.add("is-saved");button.title="Remove from collection";button.setAttribute("aria-label","Remove saved sticker");toast("Sticker saved to your collection.");
       }
     }catch(error){toast(error.message)}finally{button.disabled=false}
-  });
+  };
   $("friends-profile-banner").style.backgroundImage=u.bannerUrl?`url("${String(u.bannerUrl).replace(/"/g, '\\\\"')}")`:"none";
   const profileCard=modal.querySelector(".friends-profile-card");
   if(profileCard){const bg=u.backgroundUrl||"";profileCard.style.backgroundImage=bg?`linear-gradient(180deg,rgba(10,12,17,.18),rgba(10,12,17,.94) 62%),url("${String(bg).replace(/"/g, '\\\\"')}")`:"linear-gradient(180deg,#20242d,#17191e)";profileCard.style.backgroundSize=bg?"cover":"auto";profileCard.style.backgroundPosition="center";}
