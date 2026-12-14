@@ -520,3 +520,11 @@ body.interface-glass .settings-card.interface-settings-card label{
 .custom-cursor-manager .cursor-upload-card:after{content:"Choose cursor file";display:flex;align-items:center;justify-content:center;min-height:34px;margin-top:4px;padding:0 10px;border:1px solid rgba(169,151,255,.35);border-radius:9px;background:linear-gradient(135deg,rgba(132,111,255,.28),rgba(90,74,190,.16));color:#e8e2ff;font-size:11px;font-weight:800;pointer-events:none}
 .custom-cursor-manager .cursor-preset-actions button{min-height:38px!important;border:1px solid rgba(169,151,255,.3)!important;border-radius:10px!important;background:linear-gradient(135deg,rgba(132,111,255,.22),rgba(90,74,190,.12))!important;color:#eeeaff!important;cursor:pointer!important;transition:transform .16s,border-color .16s,background .16s!important}
 .custom-cursor-manager .cursor-preset-actions button:hover{transform:translateY(-1px)!important;border-color:rgba(180,163,255,.7)!important;background:rgba(132,111,255,.3)!important}
+
+/* Drag-and-drop cursor slots */
+.custom-cursor-manager .cursor-drop-zone{position:relative;align-items:center;justify-content:flex-start;min-height:190px;text-align:center;border:1.5px dashed rgba(169,151,255,.42);background:linear-gradient(155deg,rgba(122,99,255,.09),rgba(255,255,255,.025));transition:border-color .16s,background .16s,transform .16s}
+.custom-cursor-manager .cursor-drop-zone.is-dragging{border-color:#b7a5ff;background:rgba(132,111,255,.2);transform:scale(1.025);box-shadow:0 0 0 3px rgba(132,111,255,.12)}
+.cursor-drop-icon{display:grid;place-items:center;width:42px;height:42px;margin:7px auto 2px;border:1px solid rgba(169,151,255,.25);border-radius:13px;background:rgba(132,111,255,.12);color:#c9bcff;font-size:19px}
+.cursor-browse-button{position:relative;z-index:3;margin:2px 0 0!important;padding:7px 13px!important;border:1px solid rgba(169,151,255,.35)!important;border-radius:9px!important;background:rgba(132,111,255,.18)!important;color:#eeeaff!important;font-size:11px!important;cursor:pointer!important}
+.cursor-drop-zone input[type=file]{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;opacity:0!important;cursor:pointer!important;z-index:2!important}
+.cursor-drop-zone small{max-width:100%;overflow-wrap:anywhere}
