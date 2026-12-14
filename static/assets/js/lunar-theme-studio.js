@@ -33,10 +33,17 @@
       "--surface-active":v.buttonHover,"--surface-nav":v.nav,"--surface-nav-active":v.button,
       "--border":v.border,"--border-subtle":v.border,"--border-strong":v.accent,
       "--text":v.text,"--text-muted":v.muted,"--text-faint":v.faint,
-      "--accent":v.accent,"--accent-hover":v.accentHover,"--accent-text":current?.id==="cloud-light"?"#ffffff":v.text,
+      "--accent":v.accent,"--accent-hover":v.accentHover,"--accent-text":contrastText(v.accent),
       "--toggle-on":v.accent,"--toggle-off":v.button,"--toggle-knob":"#ffffff",
       "--tab":v.surface,"--tab-active":v.button,"--tab-hover":v.buttonHover,"--tab-border":v.border
     };
+  }
+  function contrastText(hex){
+    const value=String(hex||"#ffffff").replace("#","");
+    if(!/^[0-9a-f]{6}$/i.test(value))return "#ffffff";
+    const parts=[0,2,4].map(i=>parseInt(value.slice(i,i+2),16)/255).map(c=>c<=0.04045?c/12.92:Math.pow((c+0.055)/1.055,2.4));
+    const luminance=.2126*parts[0]+.7152*parts[1]+.0722*parts[2];
+    return luminance>.42?"#11131a":"#ffffff";
   }
   function apply(theme,persist){
     if(!theme?.v)return;
@@ -56,7 +63,7 @@
     root.style.setProperty("--lg-accent-2",theme.v.accentHover);
     root.style.setProperty("--lg-glow",theme.v.accent+"55");
     root.style.setProperty("background",theme.v.background,"important");
-    if(document.body){document.body.style.setProperty("background",theme.v.background,"important");document.body.style.setProperty("color",theme.v.text,"important");}
+    if(document.body)document.body.style.setProperty("color",theme.v.text,"important");
     refreshPreview();refreshSelected();syncColorInputs();
     if(persist&&window.store){store.set(ACTIVE,JSON.stringify(theme));}
   }
