@@ -37,6 +37,7 @@
       ['/friends','fa-user-group','Friends'],
       ['/chat','fa-comments','Chat'],
       ['/projects','fa-cube','Projects'],
+      ['/donate','fa-heart','Donate'],
       ['/apps','fa-table-cells','Apps'],
       ['/games','fa-gamepad','Games'],
       ['/soundboard','fa-volume-high','Soundboard'],
