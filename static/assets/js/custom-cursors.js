@@ -5,34 +5,59 @@ window.__lunarCustomCursorsInitialized=true;
 
 const DB="lunar-custom-cursors",TABLE="presets",TYPES=["pointer","hover","text"];
 const FILE_LIMIT=2*1024*1024,CLOUD_KEY="lunarCustomCursorPresets",CLOUD_LIMIT=19000;
-let databasePromise;
-
 function openDatabase(){
-  if(databasePromise)return databasePromise;
-  databasePromise=new Promise((resolve,reject)=>{
-    const request=indexedDB.open(DB,1);
+  return new Promise((resolve,reject)=>{
+    let request;
+    try{request=indexedDB.open(DB,1);}catch(error){reject(error);return;}
     request.onupgradeneeded=()=>{
-      if(!request.result.objectStoreNames.contains(TABLE))request.result.createObjectStore(TABLE,{keyPath:"name"});
+      const database=request.result;
+      if(!database.objectStoreNames.contains(TABLE))database.createObjectStore(TABLE,{keyPath:"name"});
     };
-    request.onsuccess=()=>resolve(request.result);
+    request.onsuccess=()=>{
+      const database=request.result;
+      database.onversionchange=()=>{try{database.close();}catch{}};
+      resolve(database);
+    };
     request.onerror=()=>reject(request.error||new Error("Could not open cursor storage."));
+    request.onblocked=()=>reject(new Error("Cursor storage is busy in another tab. Close the other Lunar tab and retry."));
   });
-  return databasePromise;
 }
-function storeRequest(mode,callback){
+function storeRequest(mode,callback,attempt){
+  const retryCount=attempt||0;
   return openDatabase().then(database=>new Promise((resolve,reject)=>{
-    const transaction=database.transaction(TABLE,mode);
-    const request=callback(transaction.objectStore(TABLE));
-    request.onsuccess=()=>resolve(request.result);
-    request.onerror=()=>reject(request.error||new Error("Cursor storage failed."));
-    transaction.onabort=()=>reject(transaction.error||new Error("Cursor storage was interrupted."));
-  }));
+    let transaction,request,result,settled=false;
+    const finish=(error,value)=>{
+      if(settled)return;
+      settled=true;
+      try{database.close();}catch{}
+      if(error){
+        const retryable=error.name==="InvalidStateError"||/closing|closed|connection/i.test(error.message||"");
+        if(retryable&&retryCount<2)storeRequest(mode,callback,retryCount+1).then(resolve,reject);
+        else reject(error);
+      }else resolve(value);
+    };
+    try{
+      transaction=database.transaction(TABLE,mode);
+      request=callback(transaction.objectStore(TABLE));
+    }catch(error){
+      finish(error);
+      return;
+    }
+    request.onsuccess=()=>{result=request.result;};
+    request.onerror=()=>{};
+    transaction.oncomplete=()=>finish(null,result);
+    transaction.onerror=()=>finish(transaction.error||request.error||new Error("Cursor storage transaction failed."));
+    transaction.onabort=()=>finish(transaction.error||request.error||new Error("Cursor storage transaction was aborted."));
+  })).catch(error=>{
+    const retryable=error.name==="InvalidStateError"||/closing|closed|connection/i.test(error.message||"");
+    if(retryable&&retryCount<2)return storeRequest(mode,callback,retryCount+1);
+    throw error;
+  });
 }
 const all=()=>storeRequest("readonly",store=>store.getAll());
 const get=name=>storeRequest("readonly",store=>store.get(name));
 const put=value=>storeRequest("readwrite",store=>store.put(value));
 const del=name=>storeRequest("readwrite",store=>store.delete(name));
-
 function fourCC(view,offset){
   return String.fromCharCode(view.getUint8(offset),view.getUint8(offset+1),view.getUint8(offset+2),view.getUint8(offset+3));
 }

@@ -90,6 +90,14 @@ function reconstructSafeUrl(raw) {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+  // Load custom cursors on every Lunar page, not only Settings.
+  // Settings has its own script tag, so this guard prevents duplicates.
+  if (!window.LunarCustomCursors && !document.querySelector('script[src*="custom-cursors.js"],script[data-lunar-custom-cursors]')) {
+    const cursorScript = document.createElement("script");
+    cursorScript.src = "/assets/js/custom-cursors.js?v=v19";
+    cursorScript.dataset.lunarCustomCursors = "true";
+    document.body.appendChild(cursorScript);
+  }
   // Shared presence/deployment services run on every page, including proxy/search/game contexts.
   if (!document.querySelector('script[data-lunar-global-presence]')) {
     const presence=document.createElement("script");
