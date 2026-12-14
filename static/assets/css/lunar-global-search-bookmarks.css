@@ -1,6 +1,5 @@
 /* Shared fixed search and user bookmarks layer for Lunar Proxy */
 #lunar-global-chrome{position:fixed!important;top:0;left:88px;right:0;z-index:1850;display:flex;flex-direction:column;color:#f5f6ff;background:linear-gradient(180deg,rgba(9,12,22,.97),rgba(9,12,22,.91));border-bottom:1px solid rgba(255,255,255,.075);box-shadow:0 12px 34px rgba(0,0,0,.17);backdrop-filter:blur(20px) saturate(130%);-webkit-backdrop-filter:blur(20px) saturate(130%);font-family:Inter,system-ui,sans-serif}
-body.lunar-global-ui-old #lunar-global-chrome{top:84px;left:14px;right:14px;border:1px solid rgba(255,255,255,.08);border-radius:16px}
 .lunar-global-searchbar{height:66px;min-height:66px;display:flex;align-items:center;gap:18px;padding:0 24px;box-sizing:border-box}
 .lunar-global-mark{width:62px;flex:0 0 62px;display:flex;align-items:center;justify-content:center;gap:4px;text-decoration:none;color:#e8e5ff;font-size:19px;font-weight:850;letter-spacing:.04em;text-shadow:0 0 18px rgba(153,132,255,.28)}
 .lunar-global-mark span{color:#9584ff;opacity:.85;font-weight:500}
@@ -34,8 +33,6 @@ body.lunar-global-ui-old #lunar-global-chrome{top:84px;left:14px;right:14px;bord
 .lunar-home #splash[hidden],.lunar-home .search-container[hidden],.lunar-home .lunar-quick[hidden],.lunar-home .lunar-url-warning{display:none!important}
 body.lunar-global-ui-new .friends-app,body.lunar-global-ui-new .community-shell,body.lunar-global-ui-new .account-shell,body.lunar-global-ui-new .donate-page,body.lunar-global-ui-new .settings-container,body.lunar-global-ui-new .projects-page,body.lunar-global-ui-new .soundboard-shell,body.lunar-global-ui-new .movies-shell{padding-top:132px!important}
 body.lunar-global-ui-new .main:not(.lunar-home .main){padding-top:132px!important}
-body.lunar-global-ui-old .main{top:194px!important}
-body.lunar-global-ui-old .friends-app,body.lunar-global-ui-old .community-shell,body.lunar-global-ui-old .account-shell,body.lunar-global-ui-old .donate-page,body.lunar-global-ui-old .settings-container,body.lunar-global-ui-old .projects-page,body.lunar-global-ui-old .soundboard-shell,body.lunar-global-ui-old .movies-shell{padding-top:194px!important}
 #lunar-global-chrome.lunar-global-chrome-tabs{top:92px;left:0;right:0;z-index:120;box-shadow:0 4px 18px rgba(0,0,0,.2)}
 .lunar-global-chrome-tabs .lunar-bookmarks-bar{min-height:42px;padding:0 14px 6px}
 body#no #frame-container iframe,body#no #frame-container iframe.active{top:134px!important;height:calc(100% - 134px)!important}
