@@ -1,6 +1,17 @@
 (() => {
   "use strict";
-  if (window.self !== window.top) return;
+  // The cloak window is an about:blank page containing the real Lunar page in
+  // a same-origin iframe. Allow the global chrome inside that iframe, but keep
+  // it disabled in ordinary embedded frames (proxy content, widgets, etc.).
+  let isCloakFrame = false;
+  if (window.self !== window.top) {
+    try {
+      isCloakFrame = window.parent.location.href === "about:blank";
+    } catch {
+      isCloakFrame = false;
+    }
+    if (!isCloakFrame) return;
+  }
   if (window.__lunarSearchBookmarksReady) return;
   window.__lunarSearchBookmarksReady = true;
   const tabsPage = location.pathname.replace(/\/+$/, "") === "/tabs";
