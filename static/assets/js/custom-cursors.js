@@ -219,12 +219,21 @@ async function read(file){
   });
 }
 
-let overlay=null,activeCursorSet=null;
-const overlayState={cursors:null,role:"pointer",x:-100,y:-100,currentX:-100,currentY:-100,lastTime:0,lastData:"",smoothingMs:0};
+let overlay=null,activeCursorSet=null,proxyFrameObserver=null;
+const proxyFrameBindings=new Map();
+const FRAME_STYLE_ID="lunar-custom-cursor-frame-style";
+const HIDE_CURSOR_CSS=
+  "html:not(#lunar-cursor-never) body:not(#lunar-cursor-never),"+
+  "html:not(#lunar-cursor-never) body:not(#lunar-cursor-never) *,"+
+  "html:not(#lunar-cursor-never) body:not(#lunar-cursor-never) *::before,"+
+  "html:not(#lunar-cursor-never) body:not(#lunar-cursor-never) *::after{cursor:none!important}";
+const overlayState={cursors:null,role:"pointer",x:-100,y:-100,currentX:-100,currentY:-100,lastTime:0,lastData:"",smoothingMs:0,sizePx:32};
 function cursorRole(target){
-  if(!target||!target.closest)return "pointer";
-  if(target.closest('input:not([type="button"]):not([type="submit"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]),textarea,[contenteditable="true"]'))return "text";
-  if(target.closest('a,button,[role="button"],summary,label[for],select,input[type="button"],input[type="submit"],.key-button,.navbar-link'))return "hover";
+  if(!target)return "pointer";
+  const element=target.nodeType===1?target:target.parentElement;
+  if(!element||!element.closest)return "pointer";
+  if(element.closest('input:not([type="button"]):not([type="submit"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]),textarea,[contenteditable="true"],[role="textbox"]'))return "text";
+  if(element.closest('a,button,[role="button"],summary,label[for],select,input[type="button"],input[type="submit"],.key-button,.navbar-link'))return "hover";
   return "pointer";
 }
 function frameFor(cursor,time){
@@ -239,22 +248,108 @@ function frameFor(cursor,time){
   }
   return cursor.frames[0];
 }
+function cleanupProxyFrame(frame){
+  const binding=proxyFrameBindings.get(frame);
+  if(!binding)return;
+  try{binding.win.removeEventListener("pointermove",binding.track,true);}catch{}
+  try{binding.doc?.getElementById(FRAME_STYLE_ID)?.remove();}catch{}
+  try{
+    if(binding.originalCursor.value)frame.style.setProperty("cursor",binding.originalCursor.value,binding.originalCursor.priority);
+    else frame.style.removeProperty("cursor");
+  }catch{}
+  proxyFrameBindings.delete(frame);
+}
+function bridgeProxyFrame(frame){
+  if(!overlayState.cursors||!frame||!frame.isConnected)return;
+  let doc=null,win=null;
+  try{win=frame.contentWindow;doc=frame.contentDocument;}catch{}
+  if(!win)return;
+  const current=proxyFrameBindings.get(frame);
+  if(current&&current.doc===doc&&current.win===win)return;
+  cleanupProxyFrame(frame);
+  // Lunar-owned pages render their own cursor inside the frame.
+  try{if(win.LunarCustomCursors)return;}catch{}
+  const originalCursor={value:frame.style.getPropertyValue("cursor"),priority:frame.style.getPropertyPriority("cursor")};
+  try{frame.style.setProperty("cursor","none","important");}catch{}
+  try{
+    if(doc&&doc.documentElement){
+      let frameStyle=doc.getElementById(FRAME_STYLE_ID);
+      if(!frameStyle){
+        frameStyle=doc.createElement("style");
+        frameStyle.id=FRAME_STYLE_ID;
+        (doc.head||doc.documentElement).appendChild(frameStyle);
+      }
+      frameStyle.textContent=HIDE_CURSOR_CSS;
+    }
+  }catch{}
+  const track=event=>{
+    if(!overlayState.cursors||event.pointerType==="touch")return;
+    try{
+      const rect=frame.getBoundingClientRect();
+      const scaleX=rect.width/(frame.offsetWidth||rect.width||1);
+      const scaleY=rect.height/(frame.offsetHeight||rect.height||1);
+      overlayState.x=rect.left+event.clientX*scaleX;
+      overlayState.y=rect.top+event.clientY*scaleY;
+      overlayState.role=cursorRole(event.target);
+      if(overlayState.currentX<0||overlayState.currentY<0){
+        overlayState.currentX=overlayState.x;
+        overlayState.currentY=overlayState.y;
+      }
+    }catch{}
+  };
+  try{win.addEventListener("pointermove",track,true);}catch{}
+  proxyFrameBindings.set(frame,{doc,win,track,originalCursor});
+}
+function setupProxyFrameTracking(){
+  const container=document.getElementById("frame-container");
+  if(!container||!overlayState.cursors)return;
+  const register=frame=>{
+    if(!frame||frame.tagName!=="IFRAME")return;
+    if(frame.dataset.lunarCursorBridgeBound!=="1"){
+      frame.dataset.lunarCursorBridgeBound="1";
+      frame.addEventListener("load",()=>bridgeProxyFrame(frame));
+    }
+    bridgeProxyFrame(frame);
+  };
+  container.querySelectorAll("iframe").forEach(register);
+  if(!proxyFrameObserver){
+    proxyFrameObserver=new MutationObserver(records=>{
+      for(const record of records)for(const node of record.addedNodes){
+        if(node.nodeType!==1)continue;
+        if(node.tagName==="IFRAME")register(node);
+        node.querySelectorAll?.("iframe").forEach(register);
+      }
+    });
+    proxyFrameObserver.observe(container,{childList:true,subtree:true});
+  }
+}
+function restoreProxyFrameTracking(){
+  if(proxyFrameObserver){proxyFrameObserver.disconnect();proxyFrameObserver=null;}
+  for(const frame of Array.from(proxyFrameBindings.keys()))cleanupProxyFrame(frame);
+}
 function ensureOverlay(){
   if(overlay)return;
   overlay=document.createElement("img");overlay.id="lunar-animated-cursor-overlay";overlay.alt="";
   overlay.setAttribute("aria-hidden","true");
   overlay.style.cssText="position:fixed;left:0;top:0;width:32px;height:32px;pointer-events:none;z-index:2147483647;display:none;object-fit:contain;transform:translate3d(-100px,-100px,0);";
   document.documentElement.appendChild(overlay);
-  document.addEventListener("pointermove",event=>{overlayState.x=event.clientX;overlayState.y=event.clientY;overlayState.role=cursorRole(event.target);if(overlayState.currentX<0){overlayState.currentX=event.clientX;overlayState.currentY=event.clientY;}},{capture:true,passive:true});
+  document.addEventListener("pointermove",event=>{
+    overlayState.x=event.clientX;overlayState.y=event.clientY;overlayState.role=cursorRole(event.target);
+    if(overlayState.currentX<0||overlayState.currentY<0){overlayState.currentX=event.clientX;overlayState.currentY=event.clientY;}
+  },{capture:true,passive:true});
   document.addEventListener("pointerover",event=>{overlayState.role=cursorRole(event.target);},{capture:true,passive:true});
   document.addEventListener("pointerout",event=>{if(!event.relatedTarget)overlayState.role="pointer";},{capture:true,passive:true});
   const tick=time=>{
     if(overlay&&overlayState.cursors){
-      const role=overlayState.role,cursor=overlayState.cursors[role]||overlayState.cursors.pointer,frame=frameFor(cursor,time);
+      const role=overlayState.role,cursor=overlayState.cursors[role]||overlayState.cursors.pointer||overlayState.cursors.hover||overlayState.cursors.text,frame=frameFor(cursor,time);
       if(frame&&frame.data){
         if(overlayState.lastData!==frame.data){overlay.src=frame.data;overlayState.lastData=frame.data;}
-        const hotX=role==="pointer"?(cursor.hotspotX??overlayState.cursors.hotspotX??0):0;
-        const hotY=role==="pointer"?(cursor.hotspotY??overlayState.cursors.hotspotY??0):0;
+        const size=Math.max(16,Math.min(128,Number(overlayState.sizePx)||32));
+        if(overlay.style.width!==size+"px")overlay.style.width=size+"px";
+        if(overlay.style.height!==size+"px")overlay.style.height=size+"px";
+        const scale=size/32;
+        const hotX=role==="pointer"?(cursor.hotspotX??overlayState.cursors.hotspotX??0)*scale:0;
+        const hotY=role==="pointer"?(cursor.hotspotY??overlayState.cursors.hotspotY??0)*scale:0;
         const dt=overlayState.lastTime?Math.min(64,Math.max(0,time-overlayState.lastTime)):16;
         const smoothing=Math.max(0,Math.min(1000,Number(overlayState.smoothingMs)||0));
         const blend=smoothing===0?1:1-Math.exp(-dt/Math.max(1,smoothing));
@@ -262,7 +357,7 @@ function ensureOverlay(){
         overlayState.currentY+=(overlayState.y-overlayState.currentY)*blend;
         overlay.style.transform="translate3d("+(overlayState.currentX-hotX)+"px,"+(overlayState.currentY-hotY)+"px,0)";
         overlayState.lastTime=time;
-        overlay.style.display=overlayState.x<0?"none":"block";
+        overlay.style.display=overlayState.x<0||overlayState.y<0?"none":"block";
       }else overlay.style.display="none";
     }
     requestAnimationFrame(tick);
@@ -278,27 +373,20 @@ function apply(cursors){
   if(!cursors)return;
   activeCursorSet=cursors;
   deactivateLegacy();
-  const hasAnimation=TYPES.some(type=>cursors[type]&&Array.isArray(cursors[type].frames)&&cursors[type].frames.length>1);
   const hasCustomCursor=TYPES.some(type=>cursors[type]&&(cursors[type].data||(Array.isArray(cursors[type].frames)&&cursors[type].frames.length)));
   let style=document.getElementById("lunar-custom-cursor-style");
   if(!style){style=document.createElement("style");style.id="lunar-custom-cursor-style";document.head.appendChild(style);}
-  if(hasAnimation||(overlayState.smoothingMs>0&&hasCustomCursor)){
+  if(hasCustomCursor){
     ensureOverlay();
     overlayState.cursors={pointer:cursors.pointer,hover:cursors.hover,text:cursors.text,hotspotX:cursors.hotspotX,hotspotY:cursors.hotspotY};
-    style.textContent="html body,html body *{cursor:none!important}";
+    style.textContent=HIDE_CURSOR_CSS;
+    setupProxyFrameTracking();
     return;
   }
   overlayState.cursors=null;
+  restoreProxyFrameTracking();
   if(overlay)overlay.style.display="none";
-  const rule=(item,fallback,hotspot)=>item&&item.data?"url("+JSON.stringify(item.data)+") "+hotspot+", "+fallback:fallback;
-  const x=Math.max(0,Math.min(31,Number(cursors.hotspotX)||0)),y=Math.max(0,Math.min(31,Number(cursors.hotspotY)||0));
-  const pointer=rule(cursors.pointer,"auto",x+" "+y);
-  const hover=cursors.hover?rule(cursors.hover,"pointer","0 0"):pointer;
-  const text=cursors.text?rule(cursors.text,"text","0 0"):pointer;
-  style.textContent=
-    "html body,html body *{cursor:"+pointer+"!important}"+
-    "html body a,html body button,html body [role=button],html body summary,html body label[for],html body select,html body input[type=button],html body input[type=submit],html body .key-button,html body .navbar-link{cursor:"+hover+"!important}"+
-    'html body input:not([type="button"]):not([type="submit"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]),html body textarea,html body [contenteditable="true"]{cursor:'+text+'!important}';
+  style.remove();
 }
 
 async function syncPresets(){
@@ -340,6 +428,7 @@ async function init(){
   root.dataset.ready="1";
   const byId=id=>document.getElementById(id),status=byId("cursor-studio-status"),select=byId("cursor-preset-select");
   const smoothingRange=byId("cursor-smoothing-range"),smoothingValue=byId("cursor-smoothing-value");
+  const sizeRange=byId("cursor-size-range"),sizeValue=byId("cursor-size-value");
   const draft={pointer:null,hover:null,text:null,hotspotX:0,hotspotY:0};
   const say=message=>{status.textContent=message;};
   if(smoothingRange){
@@ -360,6 +449,28 @@ async function init(){
         say("Cursor smoothing saved to your Lunar account.");
       }catch(error){say("Smoothing changed on this device, but account sync failed: "+error.message);}
     });
+  if(sizeRange){
+    sizeRange.value=String(overlayState.sizePx);
+    const updateSizeLabel=()=>{sizeValue.textContent=overlayState.sizePx+" px";};
+    updateSizeLabel();
+    sizeRange.addEventListener("input",()=>{
+      overlayState.sizePx=Math.max(16,Math.min(128,Number(sizeRange.value)||32));
+      updateSizeLabel();
+      if(overlay){
+        overlay.style.width=overlayState.sizePx+"px";
+        overlay.style.height=overlayState.sizePx+"px";
+      }
+    });
+    sizeRange.addEventListener("change",async()=>{
+      try{
+        if(window.store){
+          window.store.set("customCursorSize",String(overlayState.sizePx));
+          if(typeof window.store.flushAccountSettings==="function")await window.store.flushAccountSettings();
+        }
+        say("Cursor size saved to your Lunar account.");
+      }catch(error){say("Cursor size changed on this device, but account sync failed: "+error.message);}
+    });
+  }
   }
   const inputs={},labels={},previews={},zones={};
   function show(type,cursor,name){
@@ -481,10 +592,10 @@ async function init(){
   }
 }
 
-window.LunarCustomCursors={apply,init,deactivate:()=>{const style=document.getElementById("lunar-custom-cursor-style");if(style)style.remove();if(overlay)overlay.style.display="none";overlayState.cursors=null;},applySaved};
+window.LunarCustomCursors={apply,init,deactivate:()=>{const style=document.getElementById("lunar-custom-cursor-style");if(style)style.remove();if(overlay)overlay.style.display="none";overlayState.cursors=null;activeCursorSet=null;restoreProxyFrameTracking();},applySaved};
 window.addEventListener("pageshow",()=>{if(window.__lunarCloudCursorReady)applySaved();});
 async function start(){
-  try{if(window.__lunarAccountSettingsPromise)await window.__lunarAccountSettingsPromise;overlayState.smoothingMs=Math.max(0,Math.min(1000,Number(window.store&&window.store.get("customCursorSmoothing"))||0));await hydratePresets();window.__lunarCloudCursorReady=true;}
+  try{if(window.__lunarAccountSettingsPromise)await window.__lunarAccountSettingsPromise;overlayState.smoothingMs=Math.max(0,Math.min(1000,Number(window.store&&window.store.get("customCursorSmoothing"))||0));overlayState.sizePx=Math.max(16,Math.min(128,Number(window.store&&window.store.get("customCursorSize"))||32));await hydratePresets();window.__lunarCloudCursorReady=true;}
   catch(error){console.warn("[Lunar cursors] Account sync unavailable:",error);}
   applySaved();
   init().catch(error=>console.error("[Lunar cursors] Studio initialization failed:",error));
