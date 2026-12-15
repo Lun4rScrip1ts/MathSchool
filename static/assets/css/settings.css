@@ -283,9 +283,10 @@ select:hover {
 }
 
 body.interface-glass .interface-settings-card {
-   background-color: rgba(42, 42, 42, var(--interface-glass-alpha, 0.575));
-   -webkit-backdrop-filter: blur(var(--interface-glass-blur, 17px));
-   backdrop-filter: blur(var(--interface-glass-blur, 17px));
+   background-color: color-mix(in srgb, var(--surface-card) var(--interface-glass-percent, 54%), transparent);
+   border-color: var(--border);
+   -webkit-backdrop-filter: blur(var(--interface-glass-blur, 17px)) saturate(145%);
+   backdrop-filter: blur(var(--interface-glass-blur, 17px)) saturate(145%);
 }
 
 body.reduce-interface-motion .interface-settings-card,
