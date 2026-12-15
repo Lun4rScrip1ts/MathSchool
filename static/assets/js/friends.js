@@ -195,8 +195,9 @@
       previousSender = message.senderId;
       previousTime = timeValue;
       const name = sender.displayName || sender.username || "Unknown";
+      const profileUrl = "/profile/" + encodeURIComponent(sender.username || "");
       const meta = grouped ? "" :
-        '<div class="dm-message-meta"><button type="button" class="dm-message-name" data-profile-user="' + escAttr(sender.username || "") + '">' + esc(name) + '</button>' +
+        '<div class="dm-message-meta"><a class="dm-message-name" href="' + escAttr(profileUrl) + '">' + esc(name) + '</a>' +
         roleBadges(sender.roles) + '<span class="dm-message-username">@' + esc(sender.username || "") + '</span>' +
         '<time datetime="' + escAttr(message.createdAt) + '">' + esc(formatTime(message.createdAt)) + '</time>' +
         (message.editedAt ? '<span class="dm-edited">Edited</span>' : '') + '</div>';
@@ -219,7 +220,7 @@
         '</div>';
       return '<article class="dm-message-row ' + (mine ? "mine " : "") + (grouped ? "is-grouped " : "") + (message.pending ? "is-pending" : "") +
         '" data-message-id="' + escAttr(message.id) + '">' +
-        '<div class="dm-message-avatar">' + (grouped ? "" : avatar(sender)) + '</div>' +
+        '<div class="dm-message-avatar">' + (grouped ? "" : '<a class="dm-author-avatar" href="' + escAttr(profileUrl) + '">' + avatar(sender) + '</a>') + '</div>' +
         '<div class="dm-message-main">' + meta + reply + '<div class="dm-message-content">' + content + '</div>' +
         '<div class="dm-message-reactions">' + reactionHtml(message) + '</div>' +
         (message.pending ? '<span class="dm-pending-label">Sending…</span>' : '') + '</div>' + toolbar + '</article>';
