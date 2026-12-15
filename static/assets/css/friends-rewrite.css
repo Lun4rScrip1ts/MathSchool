@@ -178,6 +178,11 @@ body.friends-rewrite .friends-messages{
 .dm-message-avatar{grid-column:1;grid-row:1 / span 4;display:flex;align-items:flex-start;padding-top:1px}
 .dm-message-main{grid-column:2;min-width:0;overflow-wrap:anywhere}
 .dm-message-meta{display:flex;align-items:baseline;gap:7px;min-height:19px;flex-wrap:wrap}
+.dm-author-avatar{display:block;width:40px;height:40px;border-radius:50%;overflow:hidden;text-decoration:none}
+.dm-message-name{text-decoration:none!important}
+.dm-message-name:hover{text-decoration:underline!important}
+body.friends-rewrite .friends-shell{min-height:0!important}
+
 .dm-message-name{
   display:inline!important;padding:0!important;margin:0!important;border:0!important;
   background:transparent!important;color:var(--text)!important;
