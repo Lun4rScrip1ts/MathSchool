@@ -55,6 +55,9 @@
     root.style.setProperty("--lg-bg",theme.v.background);
     root.style.setProperty("--lg-bg-2",theme.v.background);
     root.style.setProperty("--lg-text",theme.v.text);
+    root.style.setProperty("--lg-muted",theme.v.muted);
+    root.style.setProperty("--lg-faint",theme.v.faint);
+    root.style.setProperty("--lg-surface-3",theme.v.surface);
     root.style.setProperty("--lg-surface",theme.v.card);
     root.style.setProperty("--lg-surface-2",theme.v.tile);
     root.style.setProperty("--lg-border",theme.v.border);
