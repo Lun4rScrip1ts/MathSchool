@@ -509,17 +509,39 @@ document.addEventListener("DOMContentLoaded", async () => {
 });
 
 
-/* Shared catalogue publishing for Lunar Owner / Co owners. */
+/* Website-only shared catalogue Upload tile for Lunar Owner / Co owners. */
 (() => {
-  if (window.__lunarCatalogAdminReady) return;
-  window.__lunarCatalogAdminReady = true;
+  if (window.__lunarCatalogUploadReady) return;
+  window.__lunarCatalogUploadReady = true;
   const gamesPage = location.pathname.replace(/\/+$/, "") === "/games";
   const type = gamesPage ? "games" : "apps";
   const itemName = gamesPage ? "game" : "app";
-  const groupName = gamesPage ? "Games" : "Apps";
 
   const style = document.createElement("style");
-  style.textContent = ".catalog-admin-bar{display:flex;align-items:center;justify-content:space-between;gap:14px;width:min(1100px,calc(100% - 32px));margin:12px auto 16px;padding:12px 15px;border:1px solid rgba(145,130,255,.2);border-radius:14px;background:rgba(28,31,48,.72);color:var(--text,#e5e7eb);box-sizing:border-box}.catalog-admin-bar>div{display:flex;flex-direction:column;gap:3px}.catalog-admin-bar strong{font-size:13px}.catalog-admin-bar span{font-size:11px;color:var(--text-secondary,#9ca3af)}.catalog-admin-add{padding:9px 13px;border:1px solid rgba(151,139,255,.35);border-radius:10px;background:rgba(123,110,255,.2);color:inherit;font:inherit;font-size:12px;font-weight:700;cursor:pointer}.catalog-admin-modal[hidden]{display:none!important}.catalog-admin-modal{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:18px;background:rgba(3,5,12,.76);backdrop-filter:blur(10px)}.catalog-admin-dialog{width:min(480px,100%);max-height:90vh;overflow:auto;padding:22px;border:1px solid rgba(160,150,255,.24);border-radius:20px;background:#151827;color:#e8eaf4;box-shadow:0 25px 90px rgba(0,0,0,.5);box-sizing:border-box}.catalog-admin-dialog header{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:18px}.catalog-admin-dialog header span{font-size:9px;font-weight:800;letter-spacing:.16em;color:#aaa1ff}.catalog-admin-dialog h2{margin:5px 0 0;font-size:21px}.catalog-admin-dialog button{cursor:pointer}.catalog-admin-form{display:grid;gap:13px}.catalog-admin-form label{display:grid;gap:6px;color:#c9cddd;font-size:12px;font-weight:700}.catalog-admin-form input{width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid rgba(255,255,255,.14);border-radius:10px;background:rgba(0,0,0,.2);color:inherit;font:inherit;font-size:13px}.catalog-admin-preview{display:grid;min-height:120px;place-items:center;overflow:hidden;border:1px dashed rgba(255,255,255,.18);border-radius:12px;background:rgba(0,0,0,.15);color:#8d93a7;font-size:11px}.catalog-admin-preview img{max-width:100%;max-height:180px;object-fit:contain}.catalog-admin-status{min-height:16px;margin:0;color:#aaa1ff;font-size:12px}.catalog-admin-status.error{color:#f87171}.catalog-admin-form footer{display:flex;justify-content:flex-end;gap:9px}.catalog-admin-form footer button{padding:9px 13px;border:1px solid rgba(255,255,255,.15);border-radius:9px;background:rgba(255,255,255,.06);color:inherit;font:inherit;font-size:12px}.catalog-admin-form footer .publish{border-color:rgba(151,139,255,.35);background:rgba(123,110,255,.22)}.catalog-admin-form button:disabled{opacity:.55;cursor:wait}.column[data-catalog-item-id]{position:relative}.catalog-admin-remove{position:absolute;top:7px;right:7px;z-index:5;padding:5px 8px;border:1px solid rgba(255,255,255,.2);border-radius:8px;background:rgba(20,22,34,.92);color:#fca5a5;font-size:10px;font-weight:700}.catalog-admin-remove:hover{background:rgba(127,29,29,.9);color:#fff}@media(max-width:600px){.catalog-admin-bar{align-items:flex-start;flex-direction:column}.catalog-admin-add{width:100%}.catalog-admin-dialog{padding:18px}}";
+  style.textContent = [
+    ".catalog-admin-modal[hidden]{display:none!important}",
+    ".catalog-admin-modal{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:18px;background:rgba(3,5,12,.76);backdrop-filter:blur(10px)}",
+    ".catalog-admin-dialog{width:min(480px,100%);max-height:90vh;overflow:auto;padding:22px;border:1px solid rgba(160,150,255,.24);border-radius:20px;background:#151827;color:#e8eaf4;box-shadow:0 25px 90px rgba(0,0,0,.5);box-sizing:border-box}",
+    ".catalog-admin-dialog header{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:18px}",
+    ".catalog-admin-dialog header span{font-size:9px;font-weight:800;letter-spacing:.16em;color:#aaa1ff}",
+    ".catalog-admin-dialog h2{margin:5px 0 0;font-size:21px}",
+    ".catalog-admin-dialog button{cursor:pointer}",
+    ".catalog-admin-form{display:grid;gap:13px}",
+    ".catalog-admin-form label{display:grid;gap:6px;color:#c9cddd;font-size:12px;font-weight:700}",
+    ".catalog-admin-form input{width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid rgba(255,255,255,.14);border-radius:10px;background:rgba(0,0,0,.2);color:inherit;font:inherit;font-size:13px}",
+    ".catalog-admin-preview{display:grid;min-height:120px;place-items:center;overflow:hidden;border:1px dashed rgba(255,255,255,.18);border-radius:12px;background:rgba(0,0,0,.15);color:#8d93a7;font-size:11px}",
+    ".catalog-admin-preview img{max-width:100%;max-height:180px;object-fit:contain}",
+    ".catalog-admin-status{min-height:16px;margin:0;color:#aaa1ff;font-size:12px}",
+    ".catalog-admin-status.error{color:#f87171}",
+    ".catalog-admin-form footer{display:flex;justify-content:flex-end;gap:9px}",
+    ".catalog-admin-form footer button{padding:9px 13px;border:1px solid rgba(255,255,255,.15);border-radius:9px;background:rgba(255,255,255,.06);color:inherit;font:inherit;font-size:12px}",
+    ".catalog-admin-form footer .publish{border-color:rgba(151,139,255,.35);background:rgba(123,110,255,.22)}",
+    ".catalog-admin-form button:disabled{opacity:.55;cursor:wait}",
+    ".column[data-catalog-item-id]{position:relative}",
+    ".catalog-admin-remove{position:absolute;top:7px;right:7px;z-index:5;padding:5px 8px;border:1px solid rgba(255,255,255,.2);border-radius:8px;background:rgba(20,22,34,.92);color:#fca5a5;font-size:10px;font-weight:700;cursor:pointer}",
+    ".catalog-admin-remove:hover{background:rgba(127,29,29,.9);color:#fff}",
+    "@media(max-width:600px){.catalog-admin-dialog{padding:18px}}"
+  ].join("");
   document.head.appendChild(style);
 
   async function api(url, options = {}) {
@@ -534,8 +556,14 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   function imageToDataUrl(file) {
     return new Promise((resolve, reject) => {
-      if (!file || !/^image\/(png|jpeg|webp|gif)$/i.test(file.type)) return reject(new Error("Choose a PNG, JPG, WEBP, or GIF picture."));
-      if (file.size > 8 * 1024 * 1024) return reject(new Error("Pictures must be smaller than 8 MB."));
+      if (!file || !/^image\/(png|jpeg|webp|gif)$/i.test(file.type)) {
+        reject(new Error("Choose a PNG, JPG, WEBP, or GIF picture."));
+        return;
+      }
+      if (file.size > 8 * 1024 * 1024) {
+        reject(new Error("Pictures must be smaller than 8 MB."));
+        return;
+      }
       const reader = new FileReader();
       reader.onload = () => resolve(String(reader.result || ""));
       reader.onerror = () => reject(new Error("The picture could not be read."));
@@ -543,54 +571,111 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
   }
 
-  function installManagerUi() {
-    const bar = document.createElement("section");
-    bar.className = "catalog-admin-bar";
-    bar.innerHTML = '<div><strong>Shared ' + groupName + '</strong><span>Items published here are visible to everyone.</span></div><button type="button" class="catalog-admin-add"><i class="fa-solid fa-plus"></i> Add ' + (gamesPage ? "Game" : "App") + '</button>';
-    const search = document.querySelector(".input-c");
-    if (search) search.before(bar);
-    else document.getElementById("apps-container")?.before(bar);
+  function openModal() {
+    const modal = document.querySelector(".catalog-admin-modal");
+    if (modal) {
+      modal.hidden = false;
+      modal.querySelector('input[name="name"]')?.focus();
+    }
+  }
 
+  function addUploadTile() {
+    const pinned = document.querySelector(".pinned");
+    if (!pinned || pinned.querySelector(".catalog-upload-card")) return;
+    const createTile = [...pinned.querySelectorAll(".column")].find(card =>
+      /^create custom\b/i.test(card.querySelector("p")?.textContent?.trim() || "")
+    );
+    if (!createTile) return;
+
+    const app = { name: "Upload", image: "/assets/media/icons/custom.webp", link: "#", catalogUploadAction: true };
+    const card = renderAppCard(app, -1, true);
+    card.classList.add("catalog-upload-card");
+    const anchor = card.querySelector("a");
+    if (anchor) {
+      anchor.href = "#";
+      anchor.setAttribute("role", "button");
+      anchor.setAttribute("aria-label", "Upload a shared " + itemName);
+      anchor.onclick = event => {
+        event.preventDefault();
+        event.stopPropagation();
+        openModal();
+      };
+    }
+    createTile.after(card);
+  }
+
+  function buildModal() {
     const modal = document.createElement("div");
     modal.className = "catalog-admin-modal";
     modal.hidden = true;
-    modal.innerHTML = '<section class="catalog-admin-dialog" role="dialog" aria-modal="true" aria-labelledby="catalog-admin-title"><header><div><span>SHARED CATALOGUE</span><h2 id="catalog-admin-title">Add a ' + itemName + '</h2></div><button type="button" class="close" aria-label="Close">×</button></header><form class="catalog-admin-form"><label>Title<input name="name" maxlength="70" required placeholder="Enter a title"></label><label>Game/App link<input name="link" type="url" maxlength="1200" required placeholder="https://example.com"></label><label>Picture<input name="image" type="file" accept="image/png,image/jpeg,image/webp,image/gif" required></label><div class="catalog-admin-preview"><img alt="Image preview" hidden><span>Picture preview</span></div><p class="catalog-admin-status" role="status"></p><footer><button type="button" class="cancel">Cancel</button><button type="submit" class="publish">Publish ' + (gamesPage ? "Game" : "App") + '</button></footer></form></section>';
+    modal.innerHTML =
+      '<section class="catalog-admin-dialog" role="dialog" aria-modal="true" aria-labelledby="catalog-admin-title">' +
+        '<header><div><span>SHARED CATALOGUE</span><h2 id="catalog-admin-title">Upload a ' + itemName + '</h2></div>' +
+          '<button type="button" class="close" aria-label="Close">&times;</button></header>' +
+        '<form class="catalog-admin-form">' +
+          '<label>Title<input name="name" maxlength="70" required placeholder="Enter a title"></label>' +
+          '<label>Game/App link<input name="link" type="url" maxlength="1200" required placeholder="https://example.com"></label>' +
+          '<label>Picture<input name="image" type="file" accept="image/png,image/jpeg,image/webp,image/gif" required></label>' +
+          '<div class="catalog-admin-preview"><img alt="Picture preview" hidden><span>Picture preview</span></div>' +
+          '<p class="catalog-admin-status" role="status"></p>' +
+          '<footer><button type="button" class="cancel">Cancel</button><button type="submit" class="publish">Publish ' + (gamesPage ? "Game" : "App") + '</button></footer>' +
+        '</form></section>';
     document.body.appendChild(modal);
+
     const form = modal.querySelector("form");
     const status = modal.querySelector(".catalog-admin-status");
     const imageInput = form.elements.image;
     const preview = modal.querySelector(".catalog-admin-preview");
     const previewImage = preview.querySelector("img");
     const close = () => {
-      modal.hidden = true; form.reset(); status.textContent = ""; status.classList.remove("error");
-      previewImage.hidden = true; preview.querySelector("span").hidden = false;
+      modal.hidden = true;
+      form.reset();
+      status.textContent = "";
+      status.classList.remove("error");
+      previewImage.hidden = true;
+      preview.querySelector("span").hidden = false;
     };
-    bar.querySelector("button").addEventListener("click", () => { modal.hidden = false; form.elements.name.focus(); });
     modal.querySelectorAll(".close,.cancel").forEach(button => button.addEventListener("click", close));
     modal.addEventListener("click", event => { if (event.target === modal) close(); });
+    document.addEventListener("keydown", event => { if (event.key === "Escape" && !modal.hidden) close(); });
+
     imageInput.addEventListener("change", async () => {
       try {
         const data = await imageToDataUrl(imageInput.files?.[0]);
-        previewImage.src = data; previewImage.hidden = false; preview.querySelector("span").hidden = true;
-        status.textContent = ""; status.classList.remove("error");
+        previewImage.src = data;
+        previewImage.hidden = false;
+        preview.querySelector("span").hidden = true;
+        status.textContent = "";
+        status.classList.remove("error");
       } catch (error) {
-        imageInput.value = ""; status.textContent = error.message; status.classList.add("error");
+        imageInput.value = "";
+        status.textContent = error.message;
+        status.classList.add("error");
       }
     });
+
     form.addEventListener("submit", async event => {
       event.preventDefault();
       const submit = form.querySelector(".publish");
-      submit.disabled = true; status.textContent = "Publishing…"; status.classList.remove("error");
+      submit.disabled = true;
+      status.textContent = "Publishing…";
+      status.classList.remove("error");
       try {
         const imageData = await imageToDataUrl(imageInput.files?.[0]);
         await api("/api/catalog/" + type, {
           method: "POST",
-          body: JSON.stringify({ name: form.elements.name.value.trim(), link: form.elements.link.value.trim(), imageData })
+          body: JSON.stringify({
+            name: form.elements.name.value.trim(),
+            link: form.elements.link.value.trim(),
+            imageData
+          })
         });
         status.textContent = "Published. Reloading the catalogue…";
         location.reload();
       } catch (error) {
-        status.textContent = error.message; status.classList.add("error"); submit.disabled = false;
+        status.textContent = error.message;
+        status.classList.add("error");
+        submit.disabled = false;
       }
     });
   }
@@ -599,17 +684,21 @@ document.addEventListener("DOMContentLoaded", async () => {
     document.querySelectorAll(".column[data-catalog-item-id]").forEach(card => {
       if (card.querySelector(".catalog-admin-remove")) return;
       const button = document.createElement("button");
-      button.type = "button"; button.className = "catalog-admin-remove"; button.textContent = "Remove";
+      button.type = "button";
+      button.className = "catalog-admin-remove";
+      button.textContent = "Remove";
       button.title = "Remove this shared catalogue item";
       button.addEventListener("click", async event => {
-        event.preventDefault(); event.stopPropagation();
+        event.preventDefault();
+        event.stopPropagation();
         if (!confirm("Remove this " + itemName + " from the catalogue for everyone?")) return;
         button.disabled = true;
         try {
           await api("/api/catalog/" + type + "/" + encodeURIComponent(card.dataset.catalogItemId), { method: "DELETE" });
           card.remove();
         } catch (error) {
-          alert(error.message); button.disabled = false;
+          alert(error.message);
+          button.disabled = false;
         }
       });
       card.appendChild(button);
@@ -624,12 +713,16 @@ document.addEventListener("DOMContentLoaded", async () => {
         String(user?.username || "").toLowerCase() === "lunar" ||
         (user?.roles || []).some(role => String(role).toLowerCase().replace(/[^a-z0-9]/g, "") === "coowner"));
       if (!manager) return;
-      installManagerUi();
+
+      buildModal();
+      addUploadTile();
+      const pinned = document.querySelector(".pinned");
       const root = document.getElementById("apps-container");
+      if (pinned) new MutationObserver(addUploadTile).observe(pinned, { childList: true });
       if (root) new MutationObserver(decorateSharedCards).observe(root, { childList: true, subtree: true });
       decorateSharedCards();
     } catch (error) {
-      console.warn("Lunar catalogue manager tools could not verify permissions:", error);
+      console.warn("Lunar upload tools could not verify manager permissions:", error);
     }
   }, { once: true });
 })();

@@ -85,11 +85,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   try {
     const response = await fetch("/api/auth/me", { credentials: "same-origin", cache: "no-store" });
     const auth = response.ok ? await response.json() : null;
-    const isManager = Boolean(auth?.user?.isSiteManager ||
-      String(auth?.user?.username || "").toLowerCase() === "lunar" ||
-      (auth?.user?.roles || []).some(role => String(role).toLowerCase().replace(/[^a-z0-9]/g,"") === "coowner"));
-    if (!isManager) {
-      panel.innerHTML = '<div class="lunar-console-denied"><i class="fa-solid fa-lock"></i><h1>Access restricted</h1><p>This page is only available to the Owner and assigned Co owners.</p><a class="key-button" href="/account">Go to account</a></div>';
+    if (String(auth?.user?.username || "").toLowerCase() !== "lunar") {
+      panel.innerHTML = '<div class="lunar-console-denied"><i class="fa-solid fa-lock"></i><h1>Access restricted</h1><p>This Discord page is only available to @lunar.</p><a class="key-button" href="/account">Go to account</a></div>';
       return;
     }
   } catch {

@@ -885,7 +885,7 @@ setInterval(() => {
 }, 2000);
 
 router.get("/lunar-console/discord-typing", requireUser, async (req, res) => {
-  if (!isSiteManager(req.user)) return res.status(403).json({ error: "This console is only available to Lunar managers." });
+  if (!isSiteOwner(req.user)) return res.status(403).json({ error: "This Discord console is only available to @lunar." });
   const channelId = process.env.DISCORD_CHANNEL_ID;
   if (!channelId) return res.status(503).json({ error: "Discord channel is not configured." });
   const users = [...discordTypingUsers.values()].filter(user => Date.now() - user.timestamp < 10000);
@@ -895,7 +895,7 @@ router.get("/lunar-console/discord-typing", requireUser, async (req, res) => {
 
 
 router.get("/lunar-console/discord-members", requireUser, async (req, res) => {
-  if (!isSiteManager(req.user)) return res.status(403).json({ error: "This console is only available to Lunar managers." });
+  if (!isSiteOwner(req.user)) return res.status(403).json({ error: "This Discord console is only available to @lunar." });
   const botToken = process.env.DISCORD_BOT_TOKEN;
   const channelId = process.env.DISCORD_CHANNEL_ID;
   if (!botToken || !/^\d{17,20}$/.test(channelId || "")) return res.status(503).json({ error: "Discord bot and channel are not configured." });
@@ -944,8 +944,8 @@ router.get("/lunar-console/discord-members", requireUser, async (req, res) => {
 });
 
 router.get("/lunar-console/discord-messages", requireUser, async (req, res) => {
-  if (!isSiteManager(req.user)) {
-    return res.status(403).json({ error: "This console is only available to Lunar managers." });
+  if (!isSiteOwner(req.user)) {
+    return res.status(403).json({ error: "This Discord console is only available to @lunar." });
   }
 
   const botToken = process.env.DISCORD_BOT_TOKEN;
@@ -1010,8 +1010,8 @@ router.get("/lunar-console/discord-messages", requireUser, async (req, res) => {
 });
 
 router.post("/lunar-console/discord-message", requireUser, async (req, res) => {
-  if (!isSiteManager(req.user)) {
-    return res.status(403).json({ error: "This console is only available to Lunar managers." });
+  if (!isSiteOwner(req.user)) {
+    return res.status(403).json({ error: "This Discord console is only available to @lunar." });
   }
 
   const webhookUrl = process.env.DISCORD_WEBHOOK_URL;
