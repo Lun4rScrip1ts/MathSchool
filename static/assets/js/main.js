@@ -94,7 +94,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // Settings has its own script tag, so this guard prevents duplicates.
   if (!window.LunarCustomCursors && !document.querySelector('script[src*="custom-cursors.js"],script[data-lunar-custom-cursors]')) {
     const cursorScript = document.createElement("script");
-    cursorScript.src = "/assets/js/custom-cursors.js?v=v19";
+    cursorScript.src = "/assets/js/custom-cursors.js?v=v21";
     cursorScript.dataset.lunarCustomCursors = "true";
     document.body.appendChild(cursorScript);
   }
