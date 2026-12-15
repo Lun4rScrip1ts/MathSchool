@@ -422,7 +422,7 @@
     initialized = true;
     applyLunarSettings();
     initLunarGlassDropdowns();
-    if (!window.LunarCustomCursors && !document.querySelector('script[src*="custom-cursors.js"],script[data-lunar-custom-cursors]')) { const s=document.createElement("script"); s.src="/assets/js/custom-cursors.js?v=v21"; s.dataset.lunarCustomCursors="true"; document.head.appendChild(s); }
+    if (!window.LunarCustomCursors && !document.querySelector('script[src*="custom-cursors.js"],script[data-lunar-custom-cursors]')) { const s=document.createElement("script"); s.src="/assets/js/custom-cursors.js?v=v22"; s.dataset.lunarCustomCursors="true"; document.head.appendChild(s); }
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init, { once: true });
