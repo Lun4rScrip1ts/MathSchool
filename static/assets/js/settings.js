@@ -452,9 +452,11 @@ document.addEventListener("DOMContentLoaded", () => {
     glassEffect.value = store.get("interfaceGlass") || "off";
     glassEffect.addEventListener("change", () => {
       store.set("interfaceGlass", glassEffect.value);
-      document.body.classList.toggle("interface-glass", glassEffect.value === "on");
+      if (typeof window.applyLunarInterfaceAppearance === "function") window.applyLunarInterfaceAppearance();
+      else document.body.classList.toggle("interface-glass", glassEffect.value === "on");
     });
-    document.body.classList.toggle("interface-glass", glassEffect.value === "on");
+    if (typeof window.applyLunarInterfaceAppearance === "function") window.applyLunarInterfaceAppearance();
+    else document.body.classList.toggle("interface-glass", glassEffect.value === "on");
   }
 
   if (glassStrength) {
@@ -464,11 +466,22 @@ document.addEventListener("DOMContentLoaded", () => {
     glassStrength.addEventListener("input", () => {
       store.set("interfaceGlassStrength", glassStrength.value);
       if (glassStrengthValue) glassStrengthValue.textContent = glassStrength.value + "%";
-      document.documentElement.style.setProperty("--interface-glass-alpha", String(0.18 + Number(glassStrength.value) / 180));
-      document.documentElement.style.setProperty("--interface-glass-blur", Math.round(4 + Number(glassStrength.value) / 5) + "px");
+      if (typeof window.applyLunarInterfaceAppearance === "function") window.applyLunarInterfaceAppearance();
+      else {
+        const strength = Number(glassStrength.value);
+        const alpha = 0.18 + strength / 180;
+        document.documentElement.style.setProperty("--interface-glass-alpha", String(alpha));
+        document.documentElement.style.setProperty("--interface-glass-percent", Math.round(alpha * 100) + "%");
+        document.documentElement.style.setProperty("--interface-glass-blur", Math.round(4 + strength / 5) + "px");
+      }
     });
-    document.documentElement.style.setProperty("--interface-glass-alpha", String(0.18 + saved / 180));
-    document.documentElement.style.setProperty("--interface-glass-blur", Math.round(4 + saved / 5) + "px");
+    if (typeof window.applyLunarInterfaceAppearance === "function") window.applyLunarInterfaceAppearance();
+    else {
+      const alpha = 0.18 + saved / 180;
+      document.documentElement.style.setProperty("--interface-glass-alpha", String(alpha));
+      document.documentElement.style.setProperty("--interface-glass-percent", Math.round(alpha * 100) + "%");
+      document.documentElement.style.setProperty("--interface-glass-blur", Math.round(4 + saved / 5) + "px");
+    }
   }
 
   if (animations) {
