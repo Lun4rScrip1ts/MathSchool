@@ -438,27 +438,24 @@ async function init(){
   const sizeRange=byId("cursor-size-range"),sizeValue=byId("cursor-size-value");
   const draft={pointer:null,hover:null,text:null,hotspotX:0,hotspotY:0};
   const say=message=>{status.textContent=message;};
+  const updateSmoothingLabel=()=>{if(smoothingValue)smoothingValue.textContent=overlayState.smoothingMs===0?"0 ms · Instant":overlayState.smoothingMs+" ms";};
+  const updateSizeLabel=()=>{if(sizeValue)sizeValue.textContent=overlayState.sizePx+" px";};
+  const showLivePreviewStatus=()=>say("Live preview active. Press Save preset to save these settings to the current preset.");
+
   if(smoothingRange){
     smoothingRange.value=String(overlayState.smoothingMs);
-    const updateSmoothingLabel=()=>{smoothingValue.textContent=overlayState.smoothingMs===0?"0 ms · Instant":overlayState.smoothingMs+" ms";};
     updateSmoothingLabel();
     smoothingRange.addEventListener("input",()=>{
       overlayState.smoothingMs=Math.max(0,Math.min(1000,Number(smoothingRange.value)||0));
+      overlayState.lastTime=0;
       updateSmoothingLabel();
-      apply(activeCursorSet||draft);
+      if(activeCursorSet)activeCursorSet.smoothingMs=overlayState.smoothingMs;
+      if(!overlayState.cursors&&(activeCursorSet||TYPES.some(type=>draft[type])))apply({...draft,smoothingMs:overlayState.smoothingMs,sizePx:overlayState.sizePx});
+      showLivePreviewStatus();
     });
-    smoothingRange.addEventListener("change",async()=>{
-      try{
-        if(window.store){
-          window.store.set("customCursorSmoothing",String(overlayState.smoothingMs));
-          if(typeof window.store.flushAccountSettings==="function")await window.store.flushAccountSettings();
-        }
-        say("Cursor smoothing saved to your Lunar account.");
-      }catch(error){say("Smoothing changed on this device, but account sync failed: "+error.message);}
-    });
+  }
   if(sizeRange){
     sizeRange.value=String(overlayState.sizePx);
-    const updateSizeLabel=()=>{sizeValue.textContent=overlayState.sizePx+" px";};
     updateSizeLabel();
     sizeRange.addEventListener("input",()=>{
       overlayState.sizePx=Math.max(16,Math.min(128,Number(sizeRange.value)||32));
@@ -466,18 +463,12 @@ async function init(){
       if(overlay){
         overlay.style.width=overlayState.sizePx+"px";
         overlay.style.height=overlayState.sizePx+"px";
+      }else if(activeCursorSet||TYPES.some(type=>draft[type])){
+        apply({...draft,smoothingMs:overlayState.smoothingMs,sizePx:overlayState.sizePx});
       }
+      if(activeCursorSet)activeCursorSet.sizePx=overlayState.sizePx;
+      showLivePreviewStatus();
     });
-    sizeRange.addEventListener("change",async()=>{
-      try{
-        if(window.store){
-          window.store.set("customCursorSize",String(overlayState.sizePx));
-          if(typeof window.store.flushAccountSettings==="function")await window.store.flushAccountSettings();
-        }
-        say("Cursor size saved to your Lunar account.");
-      }catch(error){say("Cursor size changed on this device, but account sync failed: "+error.message);}
-    });
-  }
   }
   const inputs={},labels={},previews={},zones={};
   function show(type,cursor,name){
@@ -551,8 +542,8 @@ async function init(){
     const active=items.find(item=>item.active);
     if(active){select.value=active.name;byId("cursor-preset-name").value=active.name;}
   }
-  byId("cursor-hotspot-x").addEventListener("input",event=>{draft.hotspotX=event.target.value;apply(draft);});
-  byId("cursor-hotspot-y").addEventListener("input",event=>{draft.hotspotY=event.target.value;apply(draft);});
+  byId("cursor-hotspot-x").addEventListener("input",event=>{draft.hotspotX=event.target.value;apply({...draft,smoothingMs:overlayState.smoothingMs,sizePx:overlayState.sizePx});});
+  byId("cursor-hotspot-y").addEventListener("input",event=>{draft.hotspotY=event.target.value;apply({...draft,smoothingMs:overlayState.smoothingMs,sizePx:overlayState.sizePx});});
 
   byId("cursor-preset-save").addEventListener("click",async()=>{
     const typedName=byId("cursor-preset-name").value.trim();
