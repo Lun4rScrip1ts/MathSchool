@@ -220,7 +220,7 @@ async function read(file){
 }
 
 let overlay=null;
-const overlayState={cursors:null,role:"pointer",x:-100,y:-100,lastData:""};
+const overlayState={cursors:null,role:"pointer",x:-100,y:-100,currentX:-100,currentY:-100,lastTime:0,lastData:"",smoothingMs:0};
 function cursorRole(target){
   if(!target||!target.closest)return "pointer";
   if(target.closest('input:not([type="button"]):not([type="submit"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]),textarea,[contenteditable="true"]'))return "text";
@@ -245,7 +245,7 @@ function ensureOverlay(){
   overlay.setAttribute("aria-hidden","true");
   overlay.style.cssText="position:fixed;left:0;top:0;width:32px;height:32px;pointer-events:none;z-index:2147483647;display:none;object-fit:contain;transform:translate3d(-100px,-100px,0);";
   document.documentElement.appendChild(overlay);
-  document.addEventListener("pointermove",event=>{overlayState.x=event.clientX;overlayState.y=event.clientY;overlayState.role=cursorRole(event.target);},{capture:true,passive:true});
+  document.addEventListener("pointermove",event=>{overlayState.x=event.clientX;overlayState.y=event.clientY;overlayState.role=cursorRole(event.target);if(overlayState.currentX<0){overlayState.currentX=event.clientX;overlayState.currentY=event.clientY;}},{capture:true,passive:true});
   document.addEventListener("pointerover",event=>{overlayState.role=cursorRole(event.target);},{capture:true,passive:true});
   document.addEventListener("pointerout",event=>{if(!event.relatedTarget)overlayState.role="pointer";},{capture:true,passive:true});
   const tick=time=>{
@@ -255,7 +255,13 @@ function ensureOverlay(){
         if(overlayState.lastData!==frame.data){overlay.src=frame.data;overlayState.lastData=frame.data;}
         const hotX=role==="pointer"?(cursor.hotspotX??overlayState.cursors.hotspotX??0):0;
         const hotY=role==="pointer"?(cursor.hotspotY??overlayState.cursors.hotspotY??0):0;
-        overlay.style.transform="translate3d("+(overlayState.x-hotX)+"px,"+(overlayState.y-hotY)+"px,0)";
+        const dt=overlayState.lastTime?Math.min(64,Math.max(0,time-overlayState.lastTime)):16;
+        const smoothing=Math.max(0,Math.min(1000,Number(overlayState.smoothingMs)||0));
+        const blend=smoothing===0?1:1-Math.exp(-dt/Math.max(1,smoothing));
+        overlayState.currentX+=(overlayState.x-overlayState.currentX)*blend;
+        overlayState.currentY+=(overlayState.y-overlayState.currentY)*blend;
+        overlay.style.transform="translate3d("+(overlayState.currentX-hotX)+"px,"+(overlayState.currentY-hotY)+"px,0)";
+        overlayState.lastTime=time;
         overlay.style.display=overlayState.x<0?"none":"block";
       }else overlay.style.display="none";
     }
@@ -271,9 +277,10 @@ function deactivateLegacy(){
 function apply(cursors){
   deactivateLegacy();
   const hasAnimation=TYPES.some(type=>cursors[type]&&Array.isArray(cursors[type].frames)&&cursors[type].frames.length>1);
+  const hasCustomCursor=TYPES.some(type=>cursors[type]&&(cursors[type].data||(Array.isArray(cursors[type].frames)&&cursors[type].frames.length)));
   let style=document.getElementById("lunar-custom-cursor-style");
   if(!style){style=document.createElement("style");style.id="lunar-custom-cursor-style";document.head.appendChild(style);}
-  if(hasAnimation){
+  if(hasAnimation||(overlayState.smoothingMs>0&&hasCustomCursor)){
     ensureOverlay();
     overlayState.cursors={pointer:cursors.pointer,hover:cursors.hover,text:cursors.text,hotspotX:cursors.hotspotX,hotspotY:cursors.hotspotY};
     style.textContent="html body,html body *{cursor:none!important}";
@@ -455,7 +462,7 @@ async function init(){
 window.LunarCustomCursors={apply,init,deactivate:()=>{const style=document.getElementById("lunar-custom-cursor-style");if(style)style.remove();if(overlay)overlay.style.display="none";overlayState.cursors=null;},applySaved};
 window.addEventListener("pageshow",()=>{if(window.__lunarCloudCursorReady)applySaved();});
 async function start(){
-  try{if(window.__lunarAccountSettingsPromise)await window.__lunarAccountSettingsPromise;await hydratePresets();window.__lunarCloudCursorReady=true;}
+  try{if(window.__lunarAccountSettingsPromise)await window.__lunarAccountSettingsPromise;overlayState.smoothingMs=Math.max(0,Math.min(1000,Number(window.store&&window.store.get("customCursorSmoothing"))||0));await hydratePresets();window.__lunarCloudCursorReady=true;}
   catch(error){console.warn("[Lunar cursors] Account sync unavailable:",error);}
   applySaved();
   init().catch(error=>console.error("[Lunar cursors] Studio initialization failed:",error));
