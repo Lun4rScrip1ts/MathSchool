@@ -59,3 +59,195 @@ html[data-lunar-theme-style] .lunar-context-item{color:var(--text)!important}
 html[data-lunar-theme-style] .lunar-context-item>i{color:var(--accent)!important}
 html[data-lunar-theme-style] .lunar-side-link{color:var(--text-muted)!important}
 html[data-lunar-theme-style] .lunar-side-link.is-active{background:var(--surface-nav-active)!important;color:var(--text)!important;border-color:var(--border-strong)!important}
+
+/* Shared Theme Studio palette: use saved theme colors across the refreshed UI. */
+html[data-lunar-theme-style]{
+  --lg-bg:var(--background);
+  --lg-bg-2:var(--background);
+  --lg-surface:var(--surface-card);
+  --lg-surface-2:var(--surface-tile);
+  --lg-text:var(--text);
+  --lg-muted:var(--text-muted);
+  --lg-faint:var(--text-faint);
+  --lg-accent:var(--accent);
+  --lg-accent-2:var(--accent-hover);
+  --lg-border:var(--border);
+  --lg-border-strong:var(--border-strong);
+}
+html[data-lunar-theme-style] body:not(.lunar-spotify-page){
+  background-color:var(--background)!important;
+  color:var(--text)!important;
+}
+/* Match the shared search chrome and left rail to the selected palette. */
+html[data-lunar-theme-style] .nav-bar,
+html[data-lunar-theme-style] #lunar-global-chrome{
+  background:var(--surface-nav)!important;
+  border-color:var(--border)!important;
+  color:var(--text)!important;
+}
+html[data-lunar-theme-style] .lunar-sidebar-brand,
+html[data-lunar-theme-style] .lunar-global-mark{color:var(--text)!important}
+html[data-lunar-theme-style] .lunar-global-mark span{color:var(--accent)!important}
+html[data-lunar-theme-style] .lunar-side-link{color:var(--text-muted)!important}
+html[data-lunar-theme-style] .lunar-side-link:hover{
+  background:var(--surface-hover)!important;border-color:var(--border)!important;color:var(--text)!important
+}
+html[data-lunar-theme-style] .lunar-side-link.is-active{
+  background:var(--surface-nav-active)!important;border-color:var(--border-strong)!important;
+  color:var(--text)!important;box-shadow:0 8px 24px color-mix(in srgb,var(--accent) 18%,transparent)!important
+}
+html[data-lunar-theme-style] .lunar-global-search-form{
+  background:var(--surface-input)!important;border-color:var(--border)!important
+}
+html[data-lunar-theme-style] .lunar-global-search-icon{color:var(--text-muted)!important}
+html[data-lunar-theme-style] .lunar-global-search-input{color:var(--text)!important}
+html[data-lunar-theme-style] .lunar-global-search-input::placeholder{color:var(--text-muted)!important}
+html[data-lunar-theme-style] .lunar-global-search-submit,
+html[data-lunar-theme-style] .community-primary,
+html[data-lunar-theme-style] .movies-primary{
+  background:var(--accent)!important;border-color:var(--border-strong)!important;color:var(--accent-text)!important
+}
+html[data-lunar-theme-style] .lunar-global-account,
+html[data-lunar-theme-style] .lunar-bookmark-add,
+html[data-lunar-theme-style] .lunar-bookmark-chip,
+html[data-lunar-theme-style] .key-button,
+html[data-lunar-theme-style] .settings-card button:not(.lunar-theme-preset):not(.lunar-theme-save):not(.lunar-theme-saved-apply):not(.lunar-theme-saved-delete){
+  background:var(--surface-button)!important;border-color:var(--border)!important;color:var(--text)!important
+}
+html[data-lunar-theme-style] .lunar-bookmark-open,
+html[data-lunar-theme-style] .lunar-context-item{color:var(--text)!important}
+html[data-lunar-theme-style] .lunar-bookmark-open i,
+html[data-lunar-theme-style] .lunar-context-item>i{color:var(--accent)!important}
+
+/* Theme presets only control color. The separate glass setting controls blur. */
+html[data-lunar-theme-style="glass"] body:not(.interface-glass) .settings-card,
+html[data-lunar-theme-style="glass"] body:not(.interface-glass) .account-card,
+html[data-lunar-theme-style="glass"] body:not(.interface-glass) .chat-card,
+html[data-lunar-theme-style="glass"] body:not(.interface-glass) .support-card{
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important
+}
+
+/* Shared content surfaces use the palette instead of Figma-era fixed rgba colors. */
+html[data-lunar-theme-style] .settings-card,
+html[data-lunar-theme-style] .account-card,
+html[data-lunar-theme-style] .chat-card,
+html[data-lunar-theme-style] .support-card,
+html[data-lunar-theme-style] .cash-card,
+html[data-lunar-theme-style] .lunar-quick,
+html[data-lunar-theme-style] .lunar-changelog,
+html[data-lunar-theme-style] #apps-container,
+html[data-lunar-theme-style] .column,
+html[data-lunar-theme-style] .friends-sidebar,
+html[data-lunar-theme-style] .dm-panel,
+html[data-lunar-theme-style] .dm-profile-intro,
+html[data-lunar-theme-style] .dm-composer,
+html[data-lunar-theme-style] .friends-search-bar,
+html[data-lunar-theme-style] .friends-tab,
+html[data-lunar-theme-style] .friend-item,
+html[data-lunar-theme-style] .chat-toolbar,
+html[data-lunar-theme-style] .chat-form,
+html[data-lunar-theme-style] .movies-hero,
+html[data-lunar-theme-style] .movies-toolbar,
+html[data-lunar-theme-style] .movie-section,
+html[data-lunar-theme-style] .donate-hero,
+html[data-lunar-theme-style] .donate-bottom,
+html[data-lunar-theme-style] .profile-public-card,
+html[data-lunar-theme-style] .search-container{
+  background-color:var(--surface-card)!important;
+  border-color:var(--border)!important;
+  color:var(--text)!important;
+}
+html[data-lunar-theme-style] .settings-card h3,
+html[data-lunar-theme-style] .settings-card label,
+html[data-lunar-theme-style] .account-card h1,
+html[data-lunar-theme-style] .account-card h2,
+html[data-lunar-theme-style] .community-shell h1,
+html[data-lunar-theme-style] .column p,
+html[data-lunar-theme-style] .friends-sidebar-head strong,
+html[data-lunar-theme-style] .chat-toolbar,
+html[data-lunar-theme-style] .movies-hero h1{color:var(--text)!important}
+html[data-lunar-theme-style] .settings-card p,
+html[data-lunar-theme-style] .community-header p,
+html[data-lunar-theme-style] .friends-sidebar-head span,
+html[data-lunar-theme-style] .chat-time,
+html[data-lunar-theme-style] .chat-username{color:var(--text-muted)!important}
+html[data-lunar-theme-style] input,
+html[data-lunar-theme-style] textarea,
+html[data-lunar-theme-style] select,
+html[data-lunar-theme-style] .settings-card input,
+html[data-lunar-theme-style] .settings-card textarea{
+  background:var(--surface-input)!important;color:var(--text)!important;border-color:var(--border)!important
+}
+html[data-lunar-theme-style] .column,
+html[data-lunar-theme-style] .friend-item{background:var(--surface-tile)!important}
+html[data-lunar-theme-style] .lunar-theme-preview{color:var(--text)!important}
+
+/* Global glass mode: theme-tinted transparent surfaces with adjustable blur. */
+body.interface-glass .nav-bar,
+body.interface-glass #lunar-global-chrome{
+  background:color-mix(in srgb,var(--surface-nav) var(--interface-glass-percent,54%),transparent)!important;
+  -webkit-backdrop-filter:blur(var(--interface-glass-blur,17px)) saturate(145%)!important;
+  backdrop-filter:blur(var(--interface-glass-blur,17px)) saturate(145%)!important;
+  border-color:color-mix(in srgb,var(--border-strong) 65%,transparent)!important
+}
+body.interface-glass .lunar-global-search-form,
+body.interface-glass .lunar-global-account,
+body.interface-glass .lunar-bookmark-chip,
+body.interface-glass .lunar-bookmark-add,
+body.interface-glass .key-button,
+body.interface-glass .settings-card button:not(.lunar-theme-preset):not(.lunar-theme-save):not(.lunar-theme-saved-apply):not(.lunar-theme-saved-delete){
+  background:color-mix(in srgb,var(--surface-button) var(--interface-glass-percent,54%),transparent)!important;
+  -webkit-backdrop-filter:blur(var(--interface-glass-blur,17px)) saturate(145%)!important;
+  backdrop-filter:blur(var(--interface-glass-blur,17px)) saturate(145%)!important;
+  border-color:color-mix(in srgb,var(--border) 78%,transparent)!important;color:var(--text)!important
+}
+body.interface-glass .lunar-global-search-form{
+  background:color-mix(in srgb,var(--surface-input) var(--interface-glass-percent,54%),transparent)!important
+}
+body.interface-glass .lunar-side-link{background:transparent!important}
+body.interface-glass .lunar-side-link:hover,
+body.interface-glass .lunar-side-link.is-active{
+  background:color-mix(in srgb,var(--surface-nav-active) var(--interface-glass-percent,54%),transparent)!important
+}
+body.interface-glass .settings-card,
+body.interface-glass .account-card,
+body.interface-glass .chat-card,
+body.interface-glass .support-card,
+body.interface-glass .cash-card,
+body.interface-glass .lunar-quick,
+body.interface-glass .lunar-changelog,
+body.interface-glass #apps-container,
+body.interface-glass .column,
+body.interface-glass .friends-sidebar,
+body.interface-glass .dm-panel,
+body.interface-glass .dm-profile-intro,
+body.interface-glass .dm-composer,
+body.interface-glass .friends-search-bar,
+body.interface-glass .friends-tab,
+body.interface-glass .friend-item,
+body.interface-glass .chat-toolbar,
+body.interface-glass .chat-form,
+body.interface-glass .movies-hero,
+body.interface-glass .movies-toolbar,
+body.interface-glass .movie-section,
+body.interface-glass .donate-hero,
+body.interface-glass .donate-bottom,
+body.interface-glass .profile-public-card,
+body.interface-glass .search-container{
+  background:color-mix(in srgb,var(--surface-card) var(--interface-glass-percent,54%),transparent)!important;
+  -webkit-backdrop-filter:blur(var(--interface-glass-blur,17px)) saturate(145%)!important;
+  backdrop-filter:blur(var(--interface-glass-blur,17px)) saturate(145%)!important;
+  border-color:color-mix(in srgb,var(--border) 78%,transparent)!important
+}
+body.interface-glass .lunar-global-search-submit,
+body.interface-glass .community-primary,
+body.interface-glass .movies-primary{
+  background:color-mix(in srgb,var(--accent) 82%,transparent)!important;
+  -webkit-backdrop-filter:blur(var(--interface-glass-blur,17px)) saturate(145%)!important;
+  backdrop-filter:blur(var(--interface-glass-blur,17px)) saturate(145%)!important;
+  border:1px solid color-mix(in srgb,var(--accent) 65%,var(--border))!important;
+  color:var(--accent-text)!important
+}
+body.interface-glass .interface-settings-card{
+  background:color-mix(in srgb,var(--surface-card) var(--interface-glass-percent,54%),transparent)!important
+}
