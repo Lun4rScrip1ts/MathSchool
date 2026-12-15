@@ -599,7 +599,7 @@ document.addEventListener("click", event => {
   const existing = document.querySelector('script[data-lunar-user-cursor-loader]');
   if (existing) return;
   const script = document.createElement("script");
-  script.src = "/assets/js/custom-cursors.js?v=9";
+  script.src = "/assets/js/custom-cursors.js?v=24";
   script.dataset.lunarUserCursorLoader = "true";
   script.async = true;
   document.head.appendChild(script);
