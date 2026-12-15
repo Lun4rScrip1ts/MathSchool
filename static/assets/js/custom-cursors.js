@@ -219,7 +219,7 @@ async function read(file){
   });
 }
 
-let overlay=null;
+let overlay=null,activeCursorSet=null;
 const overlayState={cursors:null,role:"pointer",x:-100,y:-100,currentX:-100,currentY:-100,lastTime:0,lastData:"",smoothingMs:0};
 function cursorRole(target){
   if(!target||!target.closest)return "pointer";
@@ -275,6 +275,8 @@ function deactivateLegacy(){
   document.documentElement.classList.remove("lunar-pointer-active","lunar-triangular-cursor-active");
 }
 function apply(cursors){
+  if(!cursors)return;
+  activeCursorSet=cursors;
   deactivateLegacy();
   const hasAnimation=TYPES.some(type=>cursors[type]&&Array.isArray(cursors[type].frames)&&cursors[type].frames.length>1);
   const hasCustomCursor=TYPES.some(type=>cursors[type]&&(cursors[type].data||(Array.isArray(cursors[type].frames)&&cursors[type].frames.length)));
@@ -347,7 +349,7 @@ async function init(){
     smoothingRange.addEventListener("input",()=>{
       overlayState.smoothingMs=Math.max(0,Math.min(1000,Number(smoothingRange.value)||0));
       updateSmoothingLabel();
-      apply(draft);
+      apply(activeCursorSet||draft);
     });
     smoothingRange.addEventListener("change",async()=>{
       try{
