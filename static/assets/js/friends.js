@@ -64,7 +64,9 @@
   function threadFor(id) { return state.threads.find(thread => thread.friend?.id === id); }
   function userFor(id) { return state.friends.find(user => user.id === id) || state.unread.find(item => item.sender?.id === id)?.sender || null; }
   function canManageRoles() {
-    return ["lunar","lunarstudios"].includes(String(state.user?.username || "").toLowerCase());
+    return Boolean(state.user?.isSiteManager ||
+      ["lunar","lunarstudios"].includes(String(state.user?.username || "").toLowerCase()) ||
+      (state.user?.roles || []).some(role => String(role).toLowerCase().replace(/[^a-z0-9]/g,"") === "coowner"));
   }
 
   function previewText(message) {

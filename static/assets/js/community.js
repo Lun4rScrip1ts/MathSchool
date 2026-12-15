@@ -265,11 +265,13 @@ const escapeAttr = value => escape(value).replace(/"/g, "&quot;");
   }
 
 function canManageProfileRoles(){
-    return ["lunar","lunarstudios"].includes(String(currentUser?.username||"").toLowerCase());
+    return Boolean(currentUser?.isSiteManager ||
+      ["lunar","lunarstudios"].includes(String(currentUser?.username||"").toLowerCase()) ||
+      (currentUser?.roles||[]).some(role=>String(role).toLowerCase().replace(/[^a-z0-9]/g,"")==="coowner"));
   }
   async function renderProfileRoleManager(container, user){
     if(!container || !canManageProfileRoles()) return;
-    container.innerHTML='<div class="profile-role-manager"><div class="profile-role-manager-head"><div><strong>Profile Roles</strong><span>Only @lunar and @lunarstudios can edit these tags.</span></div></div><div class="profile-role-manager-list">'+(user.roles||[]).map(role=>'<span class="profile-role-edit-tag">'+escape(role)+'<button type="button" data-remove-profile-role="'+escapeAttr(role)+'" aria-label="Remove '+escapeAttr(role)+'"><i class="fa-solid fa-xmark"></i></button></span>').join("")+'</div><div class="profile-role-manager-add"><input type="text" maxlength="32" placeholder="Add a role..."><button type="button" data-add-profile-role><i class="fa-solid fa-plus"></i> Add</button></div></div>';
+    container.innerHTML='<div class="profile-role-manager"><div class="profile-role-manager-head"><div><strong>Profile Roles</strong><span>Managers can edit profile tags. Only @lunar can grant or remove Co owner access.</span></div></div><div class="profile-role-manager-list">'+(user.roles||[]).map(role=>'<span class="profile-role-edit-tag">'+escape(role)+'<button type="button" data-remove-profile-role="'+escapeAttr(role)+'" aria-label="Remove '+escapeAttr(role)+'"><i class="fa-solid fa-xmark"></i></button></span>').join("")+'</div><div class="profile-role-manager-add"><input type="text" maxlength="32" placeholder="Add a role..."><button type="button" data-add-profile-role><i class="fa-solid fa-plus"></i> Add</button></div></div>';
     const save=async roles=>{
       try{
         const data=await api("/api/users/"+encodeURIComponent(user.username)+"/roles",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({roles})});

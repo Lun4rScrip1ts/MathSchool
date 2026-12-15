@@ -25,6 +25,26 @@ const MAX_STICKERS = 100;
 const MAX_PROFILE_ROLES = 12;
 const PROFILE_ROLE_MAX = 32;
 const ROLE_MANAGERS = new Set(["lunar", "lunarstudios"]);
+const CATALOG_TYPES = new Set(["games", "apps"]);
+const MAX_CATALOG_ITEMS = 1000;
+
+function roleKey(role) {
+  return String(role || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+}
+
+function isSiteOwner(user) {
+  return Boolean(user && String(user.username || "").toLowerCase() === "lunar");
+}
+
+function isSiteManager(user) {
+  if (!user) return false;
+  if (ROLE_MANAGERS.has(String(user.username || "").toLowerCase())) return true;
+  return normalizeProfileRoles(user).some(role => roleKey(role) === "coowner");
+}
+
+function isPrivilegedRole(role) {
+  return ["owner", "coowner"].includes(roleKey(role));
+}
 const USERNAME_MAX = 20;
 const DISPLAY_NAME_MAX = 20;
 const guestSessions = new Map();
@@ -44,6 +64,7 @@ let state = {
   sounds: [],
   soundFavorites: {},
   projects: [],
+  catalogItems: [],
 };
 let writeQueue = Promise.resolve();
 
@@ -67,6 +88,7 @@ async function loadState() {
         sounds: Array.isArray(parsed.sounds) ? parsed.sounds.slice(-2000) : [],
         soundFavorites: parsed.soundFavorites && typeof parsed.soundFavorites === "object" ? parsed.soundFavorites : {},
         projects: Array.isArray(parsed.projects) ? parsed.projects.slice(0, 500) : [],
+        catalogItems: Array.isArray(parsed.catalogItems) ? parsed.catalogItems.slice(0, MAX_CATALOG_ITEMS) : [],
       };
       state.friendships = normalizeFriendshipEntries(state.friendships, state.friendRequests);
       for (const user of Object.values(state.users)) {
@@ -163,7 +185,7 @@ function normalizeProfileRoles(user) {
 }
 
 function canManageProfileRoles(user) {
-  return Boolean(user && ROLE_MANAGERS.has(String(user.username || "").toLowerCase()));
+  return isSiteManager(user);
 }
 
 function publicUser(user, includeEmail = true) {
@@ -180,6 +202,7 @@ function publicUser(user, includeEmail = true) {
     createdAt: user.createdAt,
     stickers: Array.isArray(user.stickers) ? user.stickers : [],
     isOwner: user.username.toLowerCase() === "lunar",
+    isSiteManager: isSiteManager(user),
     roles: normalizeProfileRoles(user),
   };
   if (includeEmail) result.email = user.email || "";
@@ -497,7 +520,7 @@ router.post("/sounds/upload", requireUser, express.raw({ type: req => /^audio\//
 router.delete("/sounds/:id", requireUser, async (req, res) => {
   const sound = state.sounds.find(item => item.id === req.params.id);
   if (!sound) return res.status(404).json({ error: "Sound not found." });
-  if (sound.ownerId !== req.user.id && !["lunar","lunarstudios"].includes(req.user.username.toLowerCase())) return res.status(403).json({ error: "You can only delete your own sounds." });
+  if (sound.ownerId !== req.user.id && !isSiteManager(req.user)) return res.status(403).json({ error: "You can only delete your own sounds." });
   state.sounds = state.sounds.filter(item => item.id !== sound.id);
   try { await fs.unlink(path.join(UPLOAD_DIR, path.basename(sound.audioUrl))); } catch {}
   await persist();
@@ -505,7 +528,7 @@ router.delete("/sounds/:id", requireUser, async (req, res) => {
 });
 
 function canViewReports(user) {
-  return Boolean(user && ROLE_MANAGERS.has(String(user.username || "").toLowerCase()));
+  return isSiteManager(user);
 }
 
 function publicReport(report) {
@@ -530,6 +553,71 @@ function publicReport(report) {
     }
   };
 }
+
+
+function publicCatalogItem(item) {
+  return { id: item.id, name: item.name, link: item.link, image: item.image, catalogItemId: item.id, createdAt: item.createdAt };
+}
+
+function validCatalogType(value) {
+  const type = String(value || "").toLowerCase();
+  return CATALOG_TYPES.has(type) ? type : "";
+}
+
+router.get("/catalog/:type", (req, res) => {
+  const type = validCatalogType(req.params.type);
+  if (!type) return res.status(404).json({ error: "Catalogue not found." });
+  const items = state.catalogItems.filter(item => item.type === type).slice().reverse().map(publicCatalogItem);
+  res.set("Cache-Control", "no-store");
+  res.json({ items });
+});
+
+router.post("/catalog/:type", requireUser, async (req, res) => {
+  if (!isSiteManager(req.user)) return res.status(403).json({ error: "Only Lunar managers can publish games and apps." });
+  const type = validCatalogType(req.params.type);
+  if (!type) return res.status(404).json({ error: "Catalogue not found." });
+  if (state.catalogItems.length >= MAX_CATALOG_ITEMS) return res.status(503).json({ error: "The shared catalogue is full." });
+
+  const name = cleanText(req.body?.name, 70);
+  const rawLink = cleanText(req.body?.link, 1200);
+  if (!name) return res.status(400).json({ error: "Enter a title." });
+  let link;
+  try {
+    const parsed = new URL(rawLink);
+    if (!["http:", "https:"].includes(parsed.protocol) || !parsed.hostname) throw new Error("invalid");
+    link = parsed.toString();
+  } catch {
+    return res.status(400).json({ error: "Enter a valid http or https link." });
+  }
+
+  let image;
+  try {
+    image = await saveImage(req.body?.imageData, req.user.id, "catalog-" + type);
+  } catch (error) {
+    return res.status(400).json({ error: error.message || "Choose a valid image." });
+  }
+  if (!image) return res.status(400).json({ error: "Choose a picture for this item." });
+
+  const item = { id: randomUUID(), type, name, link, image, createdBy: req.user.id, createdAt: new Date().toISOString() };
+  state.catalogItems.push(item);
+  await persist();
+  res.status(201).json({ item: publicCatalogItem(item) });
+});
+
+router.delete("/catalog/:type/:id", requireUser, async (req, res) => {
+  if (!isSiteManager(req.user)) return res.status(403).json({ error: "Only Lunar managers can remove games and apps." });
+  const type = validCatalogType(req.params.type);
+  if (!type) return res.status(404).json({ error: "Catalogue not found." });
+  const item = state.catalogItems.find(entry => entry.id === req.params.id && entry.type === type);
+  if (!item) return res.status(404).json({ error: "Catalogue item not found." });
+  state.catalogItems = state.catalogItems.filter(entry => entry.id !== item.id);
+  const filename = path.basename(String(item.image || ""));
+  if (String(item.image || "").startsWith("/uploads/") && filename) {
+    try { await fs.unlink(path.join(UPLOAD_DIR, filename)); } catch {}
+  }
+  await persist();
+  res.json({ ok: true });
+});
 
 router.post("/reports", requireUser, async (req, res) => {
   const type = ["bug", "game", "feature"].includes(req.body?.type) ? req.body.type : "bug";
@@ -797,7 +885,7 @@ setInterval(() => {
 }, 2000);
 
 router.get("/lunar-console/discord-typing", requireUser, async (req, res) => {
-  if (String(req.user.username || "").toLowerCase() !== "lunar") return res.status(403).json({ error: "This console is only available to @lunar." });
+  if (!isSiteManager(req.user)) return res.status(403).json({ error: "This console is only available to Lunar managers." });
   const channelId = process.env.DISCORD_CHANNEL_ID;
   if (!channelId) return res.status(503).json({ error: "Discord channel is not configured." });
   const users = [...discordTypingUsers.values()].filter(user => Date.now() - user.timestamp < 10000);
@@ -807,7 +895,7 @@ router.get("/lunar-console/discord-typing", requireUser, async (req, res) => {
 
 
 router.get("/lunar-console/discord-members", requireUser, async (req, res) => {
-  if (String(req.user.username || "").toLowerCase() !== "lunar") return res.status(403).json({ error: "This console is only available to @lunar." });
+  if (!isSiteManager(req.user)) return res.status(403).json({ error: "This console is only available to Lunar managers." });
   const botToken = process.env.DISCORD_BOT_TOKEN;
   const channelId = process.env.DISCORD_CHANNEL_ID;
   if (!botToken || !/^\d{17,20}$/.test(channelId || "")) return res.status(503).json({ error: "Discord bot and channel are not configured." });
@@ -856,8 +944,8 @@ router.get("/lunar-console/discord-members", requireUser, async (req, res) => {
 });
 
 router.get("/lunar-console/discord-messages", requireUser, async (req, res) => {
-  if (String(req.user.username || "").toLowerCase() !== "lunar") {
-    return res.status(403).json({ error: "This console is only available to @lunar." });
+  if (!isSiteManager(req.user)) {
+    return res.status(403).json({ error: "This console is only available to Lunar managers." });
   }
 
   const botToken = process.env.DISCORD_BOT_TOKEN;
@@ -922,8 +1010,8 @@ router.get("/lunar-console/discord-messages", requireUser, async (req, res) => {
 });
 
 router.post("/lunar-console/discord-message", requireUser, async (req, res) => {
-  if (String(req.user.username || "").toLowerCase() !== "lunar") {
-    return res.status(403).json({ error: "This console is only available to @lunar." });
+  if (!isSiteManager(req.user)) {
+    return res.status(403).json({ error: "This console is only available to Lunar managers." });
   }
 
   const webhookUrl = process.env.DISCORD_WEBHOOK_URL;
@@ -1433,7 +1521,7 @@ router.post("/profile/password", requireUser, async (req, res) => {
 
 router.patch("/users/:username/roles", requireUser, async (req, res) => {
   if (!canManageProfileRoles(req.user)) {
-    return res.status(403).json({ error: "Only @lunar and @lunarstudios can manage profile roles." });
+    return res.status(403).json({ error: "Only Lunar managers can manage profile roles." });
   }
 
   const username = cleanText(req.params.username, USERNAME_MAX).toLowerCase();
@@ -1445,11 +1533,22 @@ router.patch("/users/:username/roles", requireUser, async (req, res) => {
   }
 
   const roles = [...new Set(
-    req.body.roles
-      .filter(role => typeof role === "string")
-      .map(role => cleanText(role, PROFILE_ROLE_MAX))
-      .filter(Boolean)
+    req.body.roles.filter(role => typeof role === "string")
+      .map(role => cleanText(role, PROFILE_ROLE_MAX)).filter(Boolean)
   )].slice(0, MAX_PROFILE_ROLES);
+
+  const privilegedBefore = normalizeProfileRoles(target).filter(isPrivilegedRole).map(roleKey).sort();
+  const privilegedAfter = roles.filter(isPrivilegedRole).map(roleKey).sort();
+  if (roles.some(role => roleKey(role) === "owner") && !isSiteOwner(target)) {
+    return res.status(400).json({ error: "The Owner role is reserved for @lunar." });
+  }
+  if (isSiteOwner(target) && !roles.some(role => roleKey(role) === "owner")) {
+    return res.status(400).json({ error: "The Owner role cannot be removed from @lunar." });
+  }
+  if (!isSiteOwner(req.user) && (isSiteOwner(target) ||
+      JSON.stringify(privilegedBefore) !== JSON.stringify(privilegedAfter))) {
+    return res.status(403).json({ error: "Only @lunar can grant or remove Owner or Co owner access." });
+  }
 
   target.roles = roles;
   await persist();
@@ -1457,16 +1556,16 @@ router.patch("/users/:username/roles", requireUser, async (req, res) => {
 });
 
 router.post("/users/:username/kick", requireUser, async (req, res) => {
-  if (!ROLE_MANAGERS.has(String(req.user.username || "").toLowerCase())) {
-    return res.status(403).json({ error: "Only @lunar and @lunarstudios can kick members." });
+  if (!isSiteManager(req.user)) {
+    return res.status(403).json({ error: "Only Lunar managers can kick members." });
   }
 
   const username = cleanText(req.params.username, USERNAME_MAX).toLowerCase();
   const target = Object.values(state.users).find(item => String(item.username || "").toLowerCase() === username);
   if (!target) return res.status(404).json({ error: "Profile not found." });
   if (target.id === req.user.id) return res.status(400).json({ error: "You cannot kick yourself." });
-  if (ROLE_MANAGERS.has(String(target.username || "").toLowerCase())) {
-    return res.status(403).json({ error: "Managers cannot kick @lunar or @lunarstudios." });
+  if (isSiteManager(target)) {
+    return res.status(403).json({ error: "You cannot kick another Lunar manager." });
   }
 
   target.kickedAt = new Date().toISOString();
@@ -1824,6 +1923,7 @@ function publicFriendUser(user) {
     status: user.status || "",
     isOnline: isUserOnline(user.id),
     isOwner: String(user.username || "").toLowerCase() === "lunar",
+    isSiteManager: isSiteManager(user),
     roles: normalizeProfileRoles(user),
   };
 }
