@@ -337,9 +337,29 @@ async function init(){
   if(!root||root.dataset.ready==="1")return;
   root.dataset.ready="1";
   const byId=id=>document.getElementById(id),status=byId("cursor-studio-status"),select=byId("cursor-preset-select");
+  const smoothingRange=byId("cursor-smoothing-range"),smoothingValue=byId("cursor-smoothing-value");
   const draft={pointer:null,hover:null,text:null,hotspotX:0,hotspotY:0};
-  const inputs={},labels={},previews={},zones={};
   const say=message=>{status.textContent=message;};
+  if(smoothingRange){
+    smoothingRange.value=String(overlayState.smoothingMs);
+    const updateSmoothingLabel=()=>{smoothingValue.textContent=overlayState.smoothingMs===0?"0 ms · Instant":overlayState.smoothingMs+" ms";};
+    updateSmoothingLabel();
+    smoothingRange.addEventListener("input",()=>{
+      overlayState.smoothingMs=Math.max(0,Math.min(1000,Number(smoothingRange.value)||0));
+      updateSmoothingLabel();
+      apply(draft);
+    });
+    smoothingRange.addEventListener("change",async()=>{
+      try{
+        if(window.store){
+          window.store.set("customCursorSmoothing",String(overlayState.smoothingMs));
+          if(typeof window.store.flushAccountSettings==="function")await window.store.flushAccountSettings();
+        }
+        say("Cursor smoothing saved to your Lunar account.");
+      }catch(error){say("Smoothing changed on this device, but account sync failed: "+error.message);}
+    });
+  }
+  const inputs={},labels={},previews={},zones={};
   function show(type,cursor,name){
     labels[type].textContent=name||"Drop a cursor file here";
     labels[type].title=name||"";
