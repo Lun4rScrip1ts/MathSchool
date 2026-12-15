@@ -286,6 +286,11 @@
     <input id="cursor-smoothing-range" type="range" min="0" max="1000" step="10" value="0" class="interface-range">
     <p class="cursor-studio-note">Adjust how smoothly your custom cursor follows your pointer. Higher values create more trailing motion.</p>
   </div>
+  <div class="cursor-size-control">
+    <label for="cursor-size-range">Cursor Size <span id="cursor-size-value">32 px</span></label>
+    <input id="cursor-size-range" type="range" min="16" max="128" step="2" value="32" class="interface-range">
+    <p class="cursor-studio-note">Adjust the size of your custom cursor. This setting is saved to your Lunar account.</p>
+  </div>
   <div class="cursor-preset-controls">
     <input type="text" id="cursor-preset-name" maxlength="32" placeholder="Name this cursor preset">
     <select id="cursor-preset-select"><option value="">No saved presets</option></select>
@@ -381,7 +386,7 @@
       </div>
     </div>
   </div>
-  <script src="/assets/js/custom-cursors.js?v=v20"></script>
+  <script src="/assets/js/custom-cursors.js?v=v21"></script>
   <script src="/assets/js/settings.js?v=lunar24"></script>
   <script src="/assets/js/lunar-settings.js?v=lunar10"></script>
   <!-- DO NOT REMOVE-->
