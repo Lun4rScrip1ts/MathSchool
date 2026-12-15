@@ -193,8 +193,27 @@ document.addEventListener("DOMContentLoaded", () => {
     document.body.insertBefore(imageLayer, document.body.firstChild);
   };
 
+  // Apply saved interface preferences on every route, not only inside Settings.
+  const applyLunarInterfaceAppearance = () => {
+    if (!document.body || !window.store) return;
+    const storedStrength = store.get("interfaceGlassStrength");
+    const parsedStrength = storedStrength == null ? 65 : Number(storedStrength);
+    const strength = Number.isFinite(parsedStrength) ? Math.max(0, Math.min(100, parsedStrength)) : 65;
+    const alpha = 0.18 + strength / 180;
+    document.body.classList.toggle("interface-glass", store.get("interfaceGlass") === "on");
+    document.documentElement.style.setProperty("--interface-glass-alpha", String(alpha));
+    document.documentElement.style.setProperty("--interface-glass-percent", Math.round(alpha * 100) + "%");
+    document.documentElement.style.setProperty("--interface-glass-blur", Math.round(4 + strength / 5) + "px");
+    const animationMode = store.get("interfaceAnimations") || "on";
+    document.body.classList.toggle("reduce-interface-motion", animationMode !== "on");
+    document.documentElement.style.setProperty("--interface-motion-scale", animationMode === "off" ? "0" : animationMode === "reduced" ? "0.45" : "1");
+  };
+  window.applyLunarInterfaceAppearance = applyLunarInterfaceAppearance;
+  applyLunarInterfaceAppearance();
+
   if (typeof store.loadAccountSettings === "function") {
     window.__lunarAccountSettingsPromise = store.loadAccountSettings().then(() => {
+      applyLunarInterfaceAppearance();
       applyLunarBackground();
       if (typeof window.applyLunarSettings === "function") window.applyLunarSettings();
       if (typeof window.applyLunarCursorSelection === "function") window.applyLunarCursorSelection();
@@ -621,9 +640,9 @@ document.addEventListener("click", event => {
     };
     addStyle("lunar-global-search-bookmarks-css","/assets/css/lunar-global-search-bookmarks.css?v=10");
     addStyle("lunar-context-menu-css","/assets/css/lunar-context-menu.css?v=1");
-    addStyle("lunar-theme-studio-css","/assets/css/lunar-theme-studio.css?v=3");
+    addStyle("lunar-theme-studio-css","/assets/css/lunar-theme-studio.css?v=4");
     addScript('script[data-lunar-search-bookmarks]',"/assets/js/lunar-global-search-bookmarks.js?v=10","lunarSearchBookmarks");
-    addScript('script[data-lunar-theme-studio]',"/assets/js/lunar-theme-studio.js?v=3","lunarThemeStudio");
+    addScript('script[data-lunar-theme-studio]',"/assets/js/lunar-theme-studio.js?v=4","lunarThemeStudio");
     // Pages added later still receive the same single New UI sidebar.
     if(location.pathname.replace(/\/+$/,"")!=="/tabs") addScript('script[src*="/assets/js/lunar-redesign.js"]',"/assets/js/lunar-redesign.js?v=figma16","lunarRedesignLoader");
   };
