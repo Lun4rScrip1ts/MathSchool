@@ -419,7 +419,14 @@ async function hydratePresets(){
   }catch(error){console.warn("[Lunar cursors] Account sync unavailable:",error);}
 }
 function applySaved(){
-  all().then(items=>{const active=items.find(item=>item.active);if(active)apply(active);}).catch(error=>console.warn("[Lunar cursors] Could not apply saved cursor:",error));
+  all().then(items=>{
+    const active=items.find(item=>item.active);
+    if(active){
+      if(active.smoothingMs!==undefined)overlayState.smoothingMs=Math.max(0,Math.min(1000,Number(active.smoothingMs)||0));
+      if(active.sizePx!==undefined)overlayState.sizePx=Math.max(16,Math.min(128,Number(active.sizePx)||32));
+      apply(active);
+    }
+  }).catch(error=>console.warn("[Lunar cursors] Could not apply saved cursor:",error));
 }
 
 async function init(){
@@ -541,19 +548,54 @@ async function init(){
     const items=await all();select.innerHTML="";
     if(!items.length){select.add(new Option("No saved presets",""));return;}
     items.sort((a,b)=>a.name.localeCompare(b.name)).forEach(item=>select.add(new Option(item.name,item.name)));
-    const active=items.find(item=>item.active);if(active)select.value=active.name;
+    const active=items.find(item=>item.active);
+    if(active){select.value=active.name;byId("cursor-preset-name").value=active.name;}
   }
   byId("cursor-hotspot-x").addEventListener("input",event=>{draft.hotspotX=event.target.value;apply(draft);});
   byId("cursor-hotspot-y").addEventListener("input",event=>{draft.hotspotY=event.target.value;apply(draft);});
 
   byId("cursor-preset-save").addEventListener("click",async()=>{
-    const name=byId("cursor-preset-name").value.trim();if(!name){say("Enter a preset name first.");return;}
+    const typedName=byId("cursor-preset-name").value.trim();
     try{
-      const items=await all();for(const item of items){if(item.active){item.active=false;await put(item);}}
-      await put({name,pointer:draft.pointer,hover:draft.hover,text:draft.text,hotspotX:draft.hotspotX,hotspotY:draft.hotspotY,active:true,updatedAt:Date.now()});
-      await refresh();select.value=name;
+      const items=await all();
+      const current=items.find(item=>item.active);
+      const name=typedName||(current&&current.name)||"";
+      if(!name){say("Enter a preset name first.");return;}
+      const existing=items.find(item=>item.name===name);
+      for(const item of items){
+        if(item.active){item.active=false;await put(item);}
+      }
+      const saved={
+        ...(existing||{}),
+        name,
+        pointer:draft.pointer,
+        hover:draft.hover,
+        text:draft.text,
+        hotspotX:draft.hotspotX,
+        hotspotY:draft.hotspotY,
+        smoothingMs:overlayState.smoothingMs,
+        sizePx:overlayState.sizePx,
+        active:true,
+        updatedAt:Date.now()
+      };
+      await put(saved);
+      activeCursorSet=saved;
+      apply(saved);
+      if(window.store){
+        window.store.set("customCursorSmoothing",String(overlayState.smoothingMs));
+        window.store.set("customCursorSize",String(overlayState.sizePx));
+        if(typeof window.store.flushAccountSettings==="function"){
+          const flushed=await window.store.flushAccountSettings();
+          if(!flushed)throw new Error("Preset saved locally, but account settings could not sync.");
+        }
+      }
+      await refresh();
+      select.value=name;
+      byId("cursor-preset-name").value=name;
       const result=await syncPresets();
-      say(result.synced?'Saved "'+name+'" and synced it to your Lunar account.':'Saved "'+name+'" on this device. '+result.reason);
+      say(result.synced
+        ?'Updated "'+name+'" with the current cursor, smoothing, and size. It will apply across Lunar pages.'
+        :'Updated "'+name+'" on this device. '+result.reason);
     }catch(error){say("Could not save preset: "+error.message);}
   });
   byId("cursor-preset-load").addEventListener("click",async()=>{
@@ -561,12 +603,24 @@ async function init(){
     try{
       const item=await get(select.value);if(!item)throw new Error("Preset not found.");
       Object.assign(draft,{pointer:item.pointer||null,hover:item.hover||null,text:item.text||null,hotspotX:item.hotspotX||0,hotspotY:item.hotspotY||0});
+      overlayState.smoothingMs=Math.max(0,Math.min(1000,Number(item.smoothingMs??(window.store&&window.store.get("customCursorSmoothing")))||0));
+      overlayState.sizePx=Math.max(16,Math.min(128,Number(item.sizePx??(window.store&&window.store.get("customCursorSize")))||32));
+      if(smoothingRange)smoothingRange.value=String(overlayState.smoothingMs);
+      if(sizeRange)sizeRange.value=String(overlayState.sizePx);
+      if(smoothingValue)smoothingValue.textContent=overlayState.smoothingMs===0?"0 ms · Instant":overlayState.smoothingMs+" ms";
+      if(sizeValue)sizeValue.textContent=overlayState.sizePx+" px";
       byId("cursor-hotspot-x").value=draft.hotspotX;byId("cursor-hotspot-y").value=draft.hotspotY;
       TYPES.forEach(type=>show(type,draft[type],draft[type]?draft[type].name:"Drop a cursor file here"));
-      apply(draft);
+      apply(item);
       const items=await all();for(const preset of items){preset.active=preset.name===item.name;await put(preset);}
+      if(window.store){
+        window.store.set("customCursorSmoothing",String(overlayState.smoothingMs));
+        window.store.set("customCursorSize",String(overlayState.sizePx));
+        if(typeof window.store.flushAccountSettings==="function")await window.store.flushAccountSettings();
+      }
       const result=await syncPresets();
-      say(result.synced?'Opened "'+item.name+'". It is active on your Lunar account.':'Opened "'+item.name+'" on this device. '+result.reason);
+      await refresh();select.value=item.name;byId("cursor-preset-name").value=item.name;
+      say(result.synced?'Opened "'+item.name+'" with its saved smoothing and size settings. It is active across Lunar.':'Opened "'+item.name+'" on this device. '+result.reason);
     }catch(error){say("Could not open preset: "+error.message);}
   });
   byId("cursor-preset-delete").addEventListener("click",async()=>{
