@@ -96,7 +96,8 @@ async function loadState() {
 }
 
 async function persist() {
-  const snapshot = JSON.stringify(state, null, 2);
+  // Compact JSON keeps repeated DM/message writes much lighter as the community grows.
+  const snapshot = JSON.stringify(state);
   writeQueue = writeQueue.then(async () => {
     await mkdir(DATA_DIR, { recursive: true });
     const temp = DATA_FILE + ".tmp";
@@ -1822,6 +1823,8 @@ function publicFriendUser(user) {
     avatarUrl: user.avatarUrl || "",
     status: user.status || "",
     isOnline: isUserOnline(user.id),
+    isOwner: String(user.username || "").toLowerCase() === "lunar",
+    roles: normalizeProfileRoles(user),
   };
 }
 
