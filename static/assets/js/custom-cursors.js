@@ -641,8 +641,15 @@ async function init(){
   const items=await all(),active=items.find(item=>item.active);
   if(active){
     Object.assign(draft,{pointer:active.pointer||null,hover:active.hover||null,text:active.text||null,hotspotX:active.hotspotX||0,hotspotY:active.hotspotY||0});
+    if(active.smoothingMs!==undefined)overlayState.smoothingMs=Math.max(0,Math.min(1000,Number(active.smoothingMs)||0));
+    if(active.sizePx!==undefined)overlayState.sizePx=Math.max(16,Math.min(128,Number(active.sizePx)||32));
+    if(smoothingRange)smoothingRange.value=String(overlayState.smoothingMs);
+    if(smoothingValue)smoothingValue.textContent=overlayState.smoothingMs===0?"0 ms · Instant":overlayState.smoothingMs+" ms";
+    if(sizeRange)sizeRange.value=String(overlayState.sizePx);
+    if(sizeValue)sizeValue.textContent=overlayState.sizePx+" px";
     byId("cursor-hotspot-x").value=draft.hotspotX;byId("cursor-hotspot-y").value=draft.hotspotY;
     TYPES.forEach(type=>show(type,draft[type],draft[type]?draft[type].name:"Drop a cursor file here"));
+    apply(active);
   }
 }
 
