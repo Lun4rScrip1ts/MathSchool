@@ -179,17 +179,39 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!image || image === "none") return;
     const imageLayer = document.createElement("div");
     imageLayer.id = "lunar-background-image";
-    imageLayer.style.backgroundImage = 'url("' + String(image).replace(/"/g, '\\"') + '")';
     imageLayer.style.opacity = String(Number(store.get("backgroundImageOpacity") || 100) / 100);
     imageLayer.style.filter = "blur(" + Number(store.get("backgroundImageBlur") || 0) + "px)";
-    imageLayer.style.backgroundPosition = "center";
-    imageLayer.style.backgroundRepeat = "no-repeat";
-    imageLayer.style.backgroundSize = "cover";
-    imageLayer.style.backgroundAttachment = "fixed";
     imageLayer.style.position = "fixed";
     imageLayer.style.inset = "0";
     imageLayer.style.zIndex = "0";
     imageLayer.style.pointerEvents = "none";
+    const cleanBackgroundPath = String(image).split(/[?#]/)[0].toLowerCase();
+    const videoBackground = /^data:video\/(mp4|webm|ogg);/i.test(String(image)) ||
+      [".mp4",".webm",".ogv",".ogg"].some(extension => cleanBackgroundPath.endsWith(extension));
+    if (videoBackground) {
+      const video = document.createElement("video");
+      video.src = image;
+      video.autoplay = true;
+      video.muted = true;
+      video.loop = true;
+      video.playsInline = true;
+      video.preload = "metadata";
+      video.setAttribute("aria-hidden", "true");
+      video.style.position = "absolute";
+      video.style.inset = "0";
+      video.style.width = "100%";
+      video.style.height = "100%";
+      video.style.objectFit = "cover";
+      video.style.objectPosition = "center";
+      imageLayer.appendChild(video);
+      video.play().catch(() => {});
+    } else {
+      imageLayer.style.backgroundImage = 'url("' + String(image).replace(/"/g, '\\"') + '")';
+      imageLayer.style.backgroundPosition = "center";
+      imageLayer.style.backgroundRepeat = "no-repeat";
+      imageLayer.style.backgroundSize = "cover";
+      imageLayer.style.backgroundAttachment = "fixed";
+    }
     document.body.insertBefore(imageLayer, document.body.firstChild);
   };
 

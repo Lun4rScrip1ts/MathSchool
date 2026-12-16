@@ -11,9 +11,9 @@
   <link rel="stylesheet" id="global" href="/assets/css/global.css" />
   <link rel="stylesheet" href="/assets/css/container.css" />
   <link rel="stylesheet" href="/assets/css/nav.css?v=lunar14" />
-  <link rel="stylesheet" href="/assets/css/settings.css?v=lunar21" />
+  <link rel="stylesheet" href="/assets/css/settings.css?v=lunar22" />
   <script src="/assets/js/storage.js?v=lunar9"></script>
-  <script src="/assets/js/main.js?v=lunar44"></script>
+  <script src="/assets/js/main.js?v=lunar45"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <link rel="stylesheet" href="/assets/css/lunar.css?v=lunar11">
   <link rel="stylesheet" href="/assets/css/ui-stability.css?v=2">
@@ -191,13 +191,13 @@
           <option value="custom">Custom</option>
         </select>
         <div id="background-custom-row" class="background-upload-row" style="display:none;">
-          <label class="background-file-label" for="background-file-input"><i class="fa-solid fa-image"></i><span id="background-file-label-text">Choose background image</span></label>
-          <input id="background-file-input" type="file" accept="image/png,image/jpeg,image/webp,image/gif" />
+          <label class="background-file-label" for="background-file-input"><i class="fa-solid fa-photo-film"></i><span id="background-file-label-text">Choose background media</span></label>
+          <input id="background-file-input" type="file" accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm,video/ogg,.mp4,.webm,.ogv,.ogg" />
           <div class="background-upload-actions">
-            <button class="key-button" id="save-button" type="button">Apply Image</button>
+            <button class="key-button" id="save-button" type="button">Apply Background</button>
             <button class="key-button" id="background-clear-button" type="button">Clear</button>
           </div>
-          <div class="background-upload-status" id="background-upload-status">PNG, JPG, WEBP or GIF · up to 8 MB</div>
+          <div class="background-upload-status" id="background-upload-status">PNG/JPG/WEBP: 8 MB · animated GIF: 25 MB · MP4/WebM/OGG video: 50 MB. Sign in to save larger media.</div>
         </div>
         <div class="background-saved-tools">
           <button class="key-button" id="background-saved-button" type="button">
@@ -215,9 +215,9 @@
           </div>
         </div>
         <div id="background-image-controls" class="background-image-controls" style="display:none;">
-          <label>Image Opacity <span id="background-opacity-value">100%</span></label>
+          <label>Background Opacity <span id="background-opacity-value">100%</span></label>
           <input id="background-opacity-range" type="range" min="10" max="100" value="100" class="interface-range" />
-          <label>Image Blur <span id="background-blur-value">0px</span></label>
+          <label>Background Blur <span id="background-blur-value">0px</span></label>
           <input id="background-blur-range" type="range" min="0" max="30" value="0" class="interface-range" />
         </div>
 
@@ -387,7 +387,7 @@
     </div>
   </div>
   <script src="/assets/js/custom-cursors.js?v=24"></script>
-  <script src="/assets/js/settings.js?v=lunar25"></script>
+  <script src="/assets/js/settings.js?v=lunar26"></script>
   <script src="/assets/js/lunar-settings.js?v=lunar10"></script>
   <!-- DO NOT REMOVE-->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-WKJQ5QHQTJ"></script>

@@ -584,3 +584,15 @@ body.interface-glass .settings-card.interface-settings-card label{
 .custom-cursor-manager .cursor-preset-actions button:hover{border-color:rgba(56,189,248,.65)!important;background:rgba(56,189,248,.16)!important}
 .custom-cursor-manager .cursor-studio-note{margin:11px 0 0!important;color:#9aafbd;font-size:10px;line-height:1.5}
 @media(max-width:760px){.custom-cursor-manager .cursor-upload-grid{grid-template-columns:1fr}.custom-cursor-manager .cursor-preset-actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Animated previews for saved video backgrounds */
+.background-saved-preview { position:relative;overflow:hidden; }
+.background-saved-preview video {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:center;
+  pointer-events:none;
+}

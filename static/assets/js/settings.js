@@ -95,7 +95,7 @@ document.addEventListener("DOMContentLoaded", () => {
     themeChange(this);
   });
 
-  // Background image upload + image-only opacity/blur controls.
+  // Background media upload (images, animated GIFs, and videos) + opacity/blur controls.
   const bgDropdown = document.getElementById("background-dropdown");
   const bgCustomRow = document.getElementById("background-custom-row");
   const bgFile = document.getElementById("background-file-input");
@@ -114,6 +114,26 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const DEFAULT_BACKGROUND_URL = "https://cdn.discordapp.com/attachments/1552677976980590602/1554634440548950047/1536061.jpg?backend=b2&ex=6abd99a6&is=6abc4826&hm=9d440db406ac0f9344d92d072419f6b7a&";
   const ORIGINAL_BACKGROUND_URL = "/assets/media/background/full-main.png";
+  const BACKGROUND_IMAGE_MAX_BYTES = 8 * 1024 * 1024;
+  const BACKGROUND_GIF_MAX_BYTES = 25 * 1024 * 1024;
+  const BACKGROUND_VIDEO_MAX_BYTES = 50 * 1024 * 1024;
+  const videoMimeForFile = file => {
+    const type = String(file?.type || "").toLowerCase();
+    if (["video/mp4","video/webm","video/ogg"].includes(type)) return type;
+    const extension = String(file?.name || "").toLowerCase().split(".").pop();
+    return ({mp4:"video/mp4",webm:"video/webm",ogv:"video/ogg",ogg:"video/ogg"})[extension] || "";
+  };
+  const isVideoBackground = value => {
+    const path = String(value || "").split(/[?#]/)[0].toLowerCase();
+    return /^data:video\/(mp4|webm|ogg);/i.test(String(value || "")) ||
+      [".mp4",".webm",".ogv",".ogg"].some(extension => path.endsWith(extension));
+  };
+  const readFileAsDataUrl = file => new Promise((resolve,reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ""));
+    reader.onerror = () => reject(new Error("Could not read the selected background."));
+    reader.readAsDataURL(file);
+  });
 
   const readSavedBackgrounds = () => {
     try {
@@ -196,8 +216,20 @@ document.addEventListener("DOMContentLoaded", () => {
       const preview = document.createElement("button");
       preview.type = "button";
       preview.className = "background-saved-preview";
-      preview.style.backgroundImage = 'url("' + String(item.url).replace(/"/g, '\\\"') + '")';
       preview.title = "Use " + (item.name || "saved background");
+      if (isVideoBackground(item.url)) {
+        const video = document.createElement("video");
+        video.src = item.url;
+        video.muted = true;
+        video.loop = true;
+        video.autoplay = true;
+        video.playsInline = true;
+        video.preload = "metadata";
+        video.addEventListener("loadeddata", () => video.play().catch(() => {}), { once:true });
+        preview.appendChild(video);
+      } else {
+        preview.style.backgroundImage = 'url("' + String(item.url).replace(/"/g, '\\"') + '")';
+      }
       preview.addEventListener("click", () => applySavedBackground(item));
       const meta = document.createElement("div");
       meta.className = "background-saved-meta";
@@ -330,54 +362,62 @@ document.addEventListener("DOMContentLoaded", () => {
     const file = bgFile.files?.[0];
     if (file) {
       bgFileLabel.textContent = file.name;
-      bgStatus.textContent = "Ready to apply · " + Math.round(file.size / 1024) + " KB";
+      bgStatus.textContent = "Ready to apply · " + (file.size / (1024 * 1024)).toFixed(1) + " MB";
     }
   });
 
   document.getElementById("save-button")?.addEventListener("click", async () => {
     const file = bgFile?.files?.[0];
-    if (!file) {
-      bgStatus.textContent = "Choose an image first.";
-      return;
-    }
-    if (file.size > 8 * 1024 * 1024) {
-      bgStatus.textContent = "That image is larger than 8 MB.";
-      return;
-    }
+    if (!file) { bgStatus.textContent = "Choose a background file first."; return; }
+    const extension = String(file.name || "").toLowerCase().split(".").pop();
+    const videoMime = videoMimeForFile(file);
+    const videoLike = String(file.type || "").toLowerCase().startsWith("video/") || ["mp4","webm","ogv","ogg"].includes(extension);
+    const gifLike = file.type === "image/gif" || extension === "gif";
+    if (videoLike && !videoMime) { bgStatus.textContent = "Use MP4, WebM, or OGG/OGV video."; return; }
+    if (videoLike && file.size > BACKGROUND_VIDEO_MAX_BYTES) { bgStatus.textContent = "Videos must be 50 MB or smaller."; return; }
+    if (gifLike && file.size > BACKGROUND_GIF_MAX_BYTES) { bgStatus.textContent = "Animated GIFs must be 25 MB or smaller."; return; }
+    if (!videoLike && !gifLike && file.size > BACKGROUND_IMAGE_MAX_BYTES) { bgStatus.textContent = "Still images must be 8 MB or smaller."; return; }
+
     try {
-      bgStatus.textContent = "Preparing image…";
-      const data = await readImage(file);
-      let backgroundValue = data;
-
-      // Logged-in users get a server-backed copy, so the background survives
-      // account switching and device changes. Guests keep a compressed local copy.
-      try {
-        const response = await fetch("/api/chat/uploads", {
-          method: "POST",
-          credentials: "same-origin",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ kind: "image", data }),
-        });
-        if (response.ok) {
-          const result = await response.json();
-          if (result.url) backgroundValue = result.url;
-        }
-      } catch {}
-
+      bgStatus.textContent = "Preparing background media…";
+      let data;
+      if (videoLike || gifLike) {
+        data = await readFileAsDataUrl(file);
+        if (videoLike && !data.startsWith("data:" + videoMime + ";")) data = data.replace(/^data:[^;]+;/, "data:" + videoMime + ";");
+        if (gifLike && !data.startsWith("data:image/gif;")) data = data.replace(/^data:[^;]+;/, "data:image/gif;");
+      } else {
+        data = await readImage(file);
+      }
+      bgStatus.textContent = "Uploading background media…";
+      const response = await fetch("/api/chat/uploads", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ kind: "background", data }),
+      });
+      let backgroundValue = "";
+      if (response.ok) {
+        const result = await response.json();
+        if (!result.url) throw new Error("The server did not return a saved background URL.");
+        backgroundValue = result.url;
+      } else if (videoLike || gifLike) {
+        throw new Error("Sign in to upload and save animated GIF or video backgrounds. Large media files cannot be stored safely in browser settings.");
+      } else {
+        backgroundValue = data;
+      }
       rememberBackground(backgroundValue, file.name);
       store.set("backgroundImage", backgroundValue);
       store.set("backgroundMode", "custom");
       if (bgDropdown) bgDropdown.value = "custom";
-      bgStatus.textContent = backgroundValue.startsWith("/uploads/") ? "Saved to your account." : "Saved on this browser.";
+      bgStatus.textContent = backgroundValue.startsWith("/uploads/") ? "Background saved to your account." : "Still image saved on this browser.";
       syncBackgroundControls();
-      if (typeof store.flushAccountSettings === "function") {
-        await store.flushAccountSettings();
-      }
+      if (typeof store.flushAccountSettings === "function") await store.flushAccountSettings();
       window.location.reload();
     } catch (error) {
-      bgStatus.textContent = error.message || "Could not apply image.";
+      bgStatus.textContent = error.message || "Could not apply background media.";
     }
   });
+
 
   bgClear?.addEventListener("click", () => {
     store.remove("backgroundImage");
