@@ -1,5 +1,5 @@
-/* Shared layout correction. Loaded after both redesign stylesheets.
-   The Home page and Web Proxy body (#no) are intentionally excluded. */
+/* Shared layout correction. Loaded last by main.js on standard site pages.
+   Home and Web Proxy are intentionally excluded by the loader. */
 body.lunar-site-new-ui:not(.lunar-home):not(#no) > .nav-bar {
   top: 14px !important;
   bottom: 12px !important;
@@ -33,14 +33,14 @@ body.lunar-site-new-ui:not(#no):has(#apps-container) #apps-container {
 }
 
 /* Reduce legacy top padding on regular pages after the old top bar was removed. */
-body.lunar-site-new-ui:not(.lunar-home):not(#no) .community-shell { padding-top: 78px !important; }
-body.lunar-site-new-ui:not(.lunar-home):not(#no) .account-shell { padding-top: 88px !important; }
-body.lunar-site-new-ui:not(.lunar-home):not(#no) .donate-page { padding-top: 78px !important; }
-body.lunar-site-new-ui:not(.lunar-home):not(#no) .settings-container { padding-top: 82px !important; }
-body.lunar-site-new-ui:not(.lunar-home):not(#no) .friends-app { padding-top: 56px !important; }
-body.lunar-site-new-ui:not(.lunar-home):not(#no) .projects-page { padding-top: 76px !important; }
-body.lunar-site-new-ui:not(.lunar-home):not(#no) .soundboard-shell { padding-top: 72px !important; }
-body.lunar-site-new-ui:not(.lunar-home):not(#no) .lunar-console-page { padding-top: 72px !important; }
+body:not(.lunar-home):not(#no) .community-shell { padding-top: 78px !important; }
+body:not(.lunar-home):not(#no) .account-shell { padding-top: 88px !important; }
+body:not(.lunar-home):not(#no) .donate-page { padding-top: 78px !important; }
+body:not(.lunar-home):not(#no) .settings-container { padding-top: 82px !important; }
+body:not(.lunar-home):not(#no) .friends-app { padding-top: 56px !important; }
+body:not(.lunar-home):not(#no) .projects-page { padding-top: 76px !important; }
+body:not(.lunar-home):not(#no) .soundboard-shell { padding-top: 72px !important; }
+body:not(.lunar-home):not(#no) .lunar-console-page { padding-top: 72px !important; }
 
 @media (max-width: 760px) {
   body.lunar-site-new-ui:not(#no):has(#apps-container) .input-c {
@@ -51,11 +51,11 @@ body.lunar-site-new-ui:not(.lunar-home):not(#no) .lunar-console-page { padding-t
     margin: 14px 14px 32px 76px !important;
     width: calc(100% - 90px) !important;
   }
-  body.lunar-site-new-ui:not(.lunar-home):not(#no) .community-shell,
-  body.lunar-site-new-ui:not(.lunar-home):not(#no) .account-shell,
-  body.lunar-site-new-ui:not(.lunar-home):not(#no) .donate-page,
-  body.lunar-site-new-ui:not(.lunar-home):not(#no) .settings-container,
-  body.lunar-site-new-ui:not(.lunar-home):not(#no) .projects-page {
+  body:not(.lunar-home):not(#no) .community-shell,
+  body:not(.lunar-home):not(#no) .account-shell,
+  body:not(.lunar-home):not(#no) .donate-page,
+  body:not(.lunar-home):not(#no) .settings-container,
+  body:not(.lunar-home):not(#no) .projects-page {
     padding-top: 68px !important;
   }
 }
