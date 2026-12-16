@@ -401,3 +401,276 @@
   .community-access-card { padding: 25px 20px; border-radius: 22px; }
   .community-access-actions { grid-template-columns: 1fr; }
 }
+
+
+/* Unified frosted-glass treatment for the member access and account panels. */
+.community-access-page,
+body.lunar-community-page:has(#auth-card) {
+  position: relative;
+  isolation: isolate;
+  background-color: #090d17 !important;
+  background-image:
+    radial-gradient(ellipse at 17% 18%, rgba(113, 91, 220, .2), transparent 35%),
+    radial-gradient(ellipse at 82% 78%, rgba(67, 103, 173, .16), transparent 38%),
+    linear-gradient(145deg, #090d17 0%, #111729 52%, #080c14 100%) !important;
+}
+.community-access-page::before,
+body.lunar-community-page:has(#auth-card)::before {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  inset: -22%;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 24% 30%, rgba(160, 132, 255, .17), transparent 18%),
+    radial-gradient(circle at 76% 64%, rgba(103, 132, 221, .13), transparent 20%),
+    radial-gradient(circle at 57% 9%, rgba(214, 203, 255, .07), transparent 15%);
+  filter: blur(28px);
+  animation: lunarGlassAmbient 18s ease-in-out infinite alternate;
+}
+.community-access-shell {
+  position: relative;
+  z-index: 1;
+}
+.community-access-card,
+#auth-card {
+  isolation: isolate;
+  border: 1px solid rgba(211, 204, 255, .2) !important;
+  background:
+    linear-gradient(140deg, rgba(255,255,255,.105), rgba(255,255,255,.025) 42%, rgba(145,125,255,.055)),
+    linear-gradient(150deg, rgba(25,31,49,.67), rgba(9,13,23,.66)) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(165%);
+  backdrop-filter: blur(28px) saturate(165%);
+  box-shadow:
+    0 30px 100px rgba(0,0,0,.46),
+    0 0 0 1px rgba(255,255,255,.025),
+    inset 0 1px 0 rgba(255,255,255,.16),
+    inset 0 -1px 0 rgba(255,255,255,.035) !important;
+  animation: lunarGlassPanelIn .72s cubic-bezier(.2,.78,.22,1) both;
+  will-change: transform, opacity;
+}
+.community-access-card::before,
+#auth-card::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: .85;
+  background:
+    linear-gradient(125deg, rgba(255,255,255,.10), transparent 26% 68%, rgba(182,164,255,.07)),
+    radial-gradient(ellipse at 8% 0%, rgba(196,181,253,.11), transparent 44%);
+}
+.community-access-card::after,
+#auth-card::after {
+  opacity: .72;
+  filter: blur(58px);
+}
+.community-access-brand,
+.community-access-icon,
+.community-access-eyebrow,
+.community-access-card h1,
+.community-access-card > p,
+.community-access-note,
+.community-access-actions,
+.community-access-guest {
+  animation: lunarGlassContentIn .62s cubic-bezier(.2,.75,.2,1) both;
+}
+.community-access-brand { animation-delay: .08s; }
+.community-access-icon { animation-delay: .13s; }
+.community-access-eyebrow { animation-delay: .18s; }
+.community-access-card h1 { animation-delay: .22s; }
+.community-access-card > p { animation-delay: .27s; }
+.community-access-note { animation-delay: .32s; }
+.community-access-actions { animation-delay: .38s; }
+.community-access-guest { animation-delay: .44s; }
+
+#auth-card .auth-brand,
+#auth-card h1,
+#auth-card > p,
+#auth-card .auth-security-note,
+#auth-card .auth-tabs,
+#auth-card .account-form {
+  animation: lunarGlassContentIn .6s cubic-bezier(.2,.75,.2,1) both;
+}
+#auth-card .auth-brand { animation-delay: .08s; }
+#auth-card h1 { animation-delay: .13s; }
+#auth-card > p { animation-delay: .18s; }
+#auth-card .auth-security-note { animation-delay: .22s; }
+#auth-card .auth-tabs { animation-delay: .27s; }
+#auth-card .account-form { animation-delay: .32s; }
+
+.community-access-brand-mark,
+.community-access-icon,
+#auth-card .auth-brand-mark {
+  border-color: rgba(211,198,255,.38);
+  background:
+    linear-gradient(145deg, rgba(199,181,255,.24), rgba(112,91,220,.13)),
+    rgba(255,255,255,.045);
+  box-shadow: 0 8px 28px rgba(117,91,230,.16), inset 0 1px 0 rgba(255,255,255,.18);
+  transition: transform .28s cubic-bezier(.2,.8,.2,1), box-shadow .28s ease, border-color .28s ease;
+}
+.community-access-card:hover .community-access-icon,
+#auth-card:hover .auth-brand-mark {
+  transform: translateY(-2px) rotate(-2deg);
+  border-color: rgba(215,202,255,.55);
+  box-shadow: 0 12px 32px rgba(117,91,230,.22), inset 0 1px 0 rgba(255,255,255,.22);
+}
+.community-access-action,
+.community-access-guest,
+#auth-card .community-primary,
+#auth-card .community-secondary,
+#auth-card .auth-tab,
+#auth-card .auth-generator {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform .2s cubic-bezier(.2,.8,.2,1),
+    background .22s ease,
+    border-color .22s ease,
+    box-shadow .22s ease,
+    color .22s ease,
+    filter .22s ease;
+}
+.community-access-action::before,
+.community-access-guest::before,
+#auth-card .community-primary::before,
+#auth-card .community-secondary::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateX(-110%);
+  background: linear-gradient(105deg, transparent 24%, rgba(255,255,255,.15) 48%, transparent 72%);
+  transition: opacity .2s ease, transform .55s ease;
+}
+.community-access-action:hover::before,
+.community-access-guest:hover::before,
+#auth-card .community-primary:hover::before,
+#auth-card .community-secondary:hover::before {
+  opacity: 1;
+  transform: translateX(110%);
+}
+.community-access-action:hover,
+.community-access-guest:hover,
+#auth-card .community-primary:hover,
+#auth-card .community-secondary:hover,
+#auth-card .auth-generator:hover {
+  transform: translateY(-2px);
+}
+.community-access-action:active,
+.community-access-guest:active,
+#auth-card .community-primary:active,
+#auth-card .community-secondary:active,
+#auth-card .auth-generator:active {
+  transform: translateY(0) scale(.99);
+}
+.community-access-action:focus-visible,
+.community-access-guest:focus-visible,
+#auth-card button:focus-visible {
+  outline: 2px solid rgba(197,181,255,.9);
+  outline-offset: 3px;
+}
+.community-access-action {
+  border-color: rgba(255,255,255,.15);
+  background: linear-gradient(145deg, rgba(255,255,255,.085), rgba(255,255,255,.025));
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+.community-access-action.primary,
+#auth-card .community-primary {
+  border: 1px solid rgba(226,219,255,.28);
+  background: linear-gradient(115deg, rgba(169,146,255,.96), rgba(111,83,221,.93));
+  box-shadow: 0 10px 28px rgba(116,89,221,.28), inset 0 1px 0 rgba(255,255,255,.25);
+}
+.community-access-guest,
+#auth-card .community-secondary {
+  border-color: rgba(255,255,255,.15);
+  background: linear-gradient(145deg, rgba(255,255,255,.065), rgba(255,255,255,.02));
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+#auth-card .auth-tabs {
+  background: rgba(5,8,17,.34);
+  border-color: rgba(255,255,255,.105);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.045);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+#auth-card .auth-tab.active {
+  background: linear-gradient(135deg, rgba(171,151,255,.34), rgba(113,91,220,.23));
+  box-shadow: inset 0 0 0 1px rgba(205,191,255,.2), 0 5px 16px rgba(102,82,202,.12);
+}
+#auth-card .account-form input {
+  border-color: rgba(255,255,255,.14);
+  background: rgba(5,8,16,.29);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+#auth-card .account-form input:hover {
+  border-color: rgba(190,176,255,.28);
+}
+#auth-card .auth-security-note,
+#auth-card .password-warning,
+.community-access-note {
+  background: linear-gradient(135deg, rgba(255,255,255,.07), rgba(255,255,255,.025)) !important;
+  border-color: rgba(255,255,255,.12);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.06);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+.community-access-foot,
+#auth-card .account-form label small {
+  text-shadow: 0 1px 10px rgba(0,0,0,.25);
+}
+
+@keyframes lunarGlassPanelIn {
+  from { opacity: 0; transform: translateY(18px) scale(.975); filter: blur(8px); }
+  to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+}
+@keyframes lunarGlassContentIn {
+  from { opacity: 0; transform: translateY(9px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes lunarGlassAmbient {
+  from { transform: translate3d(-1.5%, -1%, 0) scale(.98) rotate(-2deg); opacity: .72; }
+  to { transform: translate3d(1.5%, 1%, 0) scale(1.04) rotate(2deg); opacity: 1; }
+}
+@media (max-width: 520px) {
+  .community-access-shell { padding: 18px 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .community-access-page::before,
+  body.lunar-community-page:has(#auth-card)::before,
+  .community-access-card,
+  #auth-card,
+  .community-access-brand,
+  .community-access-icon,
+  .community-access-eyebrow,
+  .community-access-card h1,
+  .community-access-card > p,
+  .community-access-note,
+  .community-access-actions,
+  .community-access-guest,
+  #auth-card .auth-brand,
+  #auth-card h1,
+  #auth-card > p,
+  #auth-card .auth-security-note,
+  #auth-card .auth-tabs,
+  #auth-card .account-form {
+    animation: none !important;
+    will-change: auto;
+  }
+  .community-access-action,
+  .community-access-guest,
+  #auth-card .community-primary,
+  #auth-card .community-secondary,
+  #auth-card .auth-tab,
+  #auth-card .auth-generator,
+  .community-access-icon,
+  #auth-card .auth-brand-mark {
+    transition: none !important;
+  }
+}
