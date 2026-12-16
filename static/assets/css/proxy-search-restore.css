@@ -1,0 +1,234 @@
+/* Keep the proxy browser chrome visible in the 96px gap above every proxied page. */
+html body#no > .browser {
+  display:flex!important;
+  visibility:visible!important;
+  opacity:1!important;
+  pointer-events:auto!important;
+  position:fixed!important;
+  top:0!important;
+  left:0!important;
+  right:0!important;
+  width:100vw!important;
+  height:50px!important;
+  min-height:50px!important;
+  max-height:50px!important;
+  margin:0!important;
+  padding:0 12px!important;
+  box-sizing:border-box!important;
+  overflow:hidden!important;
+  z-index:2147483000!important;
+  background:linear-gradient(180deg,rgba(19,21,31,.99),rgba(13,15,24,.98))!important;
+  border:0!important;
+  border-bottom:1px solid rgba(170,151,255,.16)!important;
+  border-radius:0!important;
+  transform:none!important;
+}
+html body#no > .browser #tab-list {
+  display:flex!important;
+  visibility:visible!important;
+  flex:1 1 auto!important;
+  min-width:0!important;
+  width:auto!important;
+  height:100%!important;
+  align-items:center!important;
+  overflow-x:auto!important;
+  overflow-y:hidden!important;
+}
+html body#no > .browser .proxy-right-actions {
+  display:flex!important;
+  flex:0 0 auto!important;
+  align-items:center!important;
+  margin-left:auto!important;
+}
+html body#no > .browser-bar {
+  display:flex!important;
+  visibility:visible!important;
+  opacity:1!important;
+  pointer-events:auto!important;
+  position:fixed!important;
+  top:50px!important;
+  left:0!important;
+  right:0!important;
+  width:100vw!important;
+  height:46px!important;
+  min-height:46px!important;
+  max-height:46px!important;
+  margin:0!important;
+  padding:0 12px!important;
+  box-sizing:border-box!important;
+  align-items:center!important;
+  overflow:visible!important;
+  z-index:2147482999!important;
+  transform:none!important;
+  background:linear-gradient(180deg,rgba(17,19,29,.99),rgba(11,13,22,.98))!important;
+  border-bottom:1px solid rgba(255,255,255,.09)!important;
+  box-shadow:0 4px 15px rgba(0,0,0,.18)!important;
+  backdrop-filter:blur(16px) saturate(120%)!important;
+}
+html body#no > .browser-bar .browser-container,
+html body#no > .browser-bar .browser-left {
+  display:flex!important;
+  visibility:visible!important;
+  position:static!important;
+  transform:none!important;
+  width:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  height:100%!important;
+  align-items:center!important;
+}
+html body#no > .browser-bar .browser-left {
+  gap:5px!important;
+}
+html body#no > .browser-bar .browser-left > .browser-button {
+  display:inline-flex!important;
+  flex:0 0 34px!important;
+  width:34px!important;
+  min-width:34px!important;
+  height:34px!important;
+  margin:0!important;
+  padding:0!important;
+  align-items:center!important;
+  justify-content:center!important;
+  color:rgba(235,237,248,.82)!important;
+  background:transparent!important;
+}
+html body#no > .browser-bar .browser-post {
+  display:flex!important;
+  flex:1 1 auto!important;
+  position:static!important;
+  float:none!important;
+  width:auto!important;
+  min-width:0!important;
+  align-items:center!important;
+  gap:8px!important;
+  margin:0 0 0 7px!important;
+  padding:0!important;
+}
+html body#no > .browser-bar #input.bar {
+  display:block!important;
+  flex:1 1 auto!important;
+  width:100%!important;
+  min-width:0!important;
+  height:34px!important;
+  margin:0!important;
+  padding:0 14px!important;
+  box-sizing:border-box!important;
+  border:1px solid rgba(255,255,255,.12)!important;
+  border-radius:10px!important;
+  background:rgba(255,255,255,.065)!important;
+  color:#f4f5fb!important;
+  font:400 13px Inter,system-ui,sans-serif!important;
+  text-align:left!important;
+  opacity:1!important;
+}
+html body#no > .browser-bar #input.bar::placeholder {
+  color:rgba(226,229,241,.5)!important;
+}
+html body#no > .browser-bar .proxy-address-submit {
+  display:inline-flex!important;
+  flex:0 0 auto!important;
+  height:34px!important;
+  min-width:54px!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:6px!important;
+  padding:0 12px!important;
+  border:1px solid rgba(170,151,255,.28)!important;
+  border-radius:10px!important;
+  background:rgba(140,122,255,.16)!important;
+  color:#f5f2ff!important;
+  font:600 12px Inter,system-ui,sans-serif!important;
+  cursor:pointer!important;
+}
+html body#no > .browser-bar .proxy-address-submit:hover {
+  background:rgba(140,122,255,.26)!important;
+  border-color:rgba(185,168,255,.5)!important;
+}
+html body#no > .browser-bar .browser-right { display:none!important; }
+html body#no > #frame-container {
+  position:fixed!important;
+  top:96px!important;
+  left:0!important;
+  right:0!important;
+  bottom:0!important;
+  width:100vw!important;
+  height:auto!important;
+  min-height:0!important;
+  margin:0!important;
+  padding:0!important;
+  z-index:10!important;
+}
+html body#no > #frame-container > iframe,
+html body#no > #frame-container > iframe.active {
+  position:absolute!important;
+  inset:0!important;
+  width:100%!important;
+  height:100%!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+}
+
+/* Keep the main Lunar Proxy search form visible and usable on the Home page. */
+html body.lunar-home .main .search-container {
+  display:flex!important;
+  visibility:visible!important;
+  opacity:1!important;
+  position:relative!important;
+  z-index:20!important;
+  width:min(760px,calc(100vw - 150px))!important;
+  max-width:760px!important;
+  min-height:60px!important;
+  margin:0 auto!important;
+  overflow:visible!important;
+}
+html body.lunar-home .main .search-container form {
+  display:flex!important;
+  visibility:visible!important;
+  opacity:1!important;
+  align-items:center!important;
+  width:100%!important;
+  min-width:0!important;
+  gap:10px!important;
+}
+html body.lunar-home .main .search-container input#input {
+  display:block!important;
+  visibility:visible!important;
+  opacity:1!important;
+  flex:1 1 auto!important;
+  width:100%!important;
+  min-width:0!important;
+  height:48px!important;
+  padding:0 16px!important;
+  text-align:left!important;
+  color:#f4f5fb!important;
+}
+html body.lunar-home .main .search-container .lunar-home-go {
+  display:inline-flex!important;
+  visibility:visible!important;
+  opacity:1!important;
+  flex:0 0 auto!important;
+  min-width:60px!important;
+  height:44px!important;
+  align-items:center!important;
+  justify-content:center!important;
+}
+@media(max-width:620px) {
+  html body#no > .browser { padding:0 7px!important; }
+  html body#no > .browser-bar { padding:0 6px!important; }
+  html body#no > .browser-bar .browser-left { gap:2px!important; }
+  html body#no > .browser-bar .browser-left > .browser-button {
+    flex-basis:30px!important;
+    width:30px!important;
+    min-width:30px!important;
+  }
+  html body#no > .browser-bar .proxy-address-submit {
+    min-width:38px!important;
+    padding:0 8px!important;
+  }
+  html body#no > .browser-bar .proxy-address-submit span { display:none!important; }
+  html body.lunar-home .main .search-container {
+    width:min(760px,calc(100vw - 36px))!important;
+  }
+}
