@@ -688,3 +688,23 @@ document.addEventListener("click", event => {
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start, {once:true});
   else start();
 })();
+
+
+/* Load final page spacing after all CSS injected by the individual pages. */
+(() => {
+  const applyPageLayoutFixes = () => {
+    const path = window.location.pathname.replace(/\/+$/, "") || "/";
+    const isHomePage = path === "/" || path === "/index.html" || document.body?.classList.contains("lunar-home");
+    const isWebProxyPage = path === "/tabs" || document.body?.id === "no";
+    if (isHomePage || isWebProxyPage || document.querySelector('link[data-lunar-page-layout]')) return;
+
+    const pageLayout = document.createElement("link");
+    pageLayout.rel = "stylesheet";
+    pageLayout.href = "/assets/css/lunar-page-layout-fixes.css?v=2";
+    pageLayout.dataset.lunarPageLayout = "true";
+    document.head.appendChild(pageLayout);
+  };
+
+  if (document.readyState === "complete") applyPageLayoutFixes();
+  else window.addEventListener("load", applyPageLayoutFixes, { once: true });
+})();
