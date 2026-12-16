@@ -298,6 +298,41 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("fullscreen-button")?.addEventListener("click", toggleFullscreen);
   document.getElementById("home-page")?.addEventListener("click", goHome);
 
+  const proxyFullscreenButton = document.getElementById("proxy-fullscreen-button");
+  proxyFullscreenButton?.addEventListener("click", toggleFullscreen);
+
+  const syncProxyAccount = async () => {
+    const profile = document.getElementById("proxy-profile-button");
+    const edit = document.getElementById("proxy-edit-button");
+    if (!profile || !edit) return;
+    try {
+      const response = await fetch("/api/auth/me", { credentials:"same-origin", cache:"no-store" });
+      if (!response.ok) return;
+      const data = await response.json();
+      const user = data.user;
+      if (!user) return;
+      const username = String(user.username || "");
+      const displayName = String(user.displayName || username || "Profile");
+      profile.href = username ? "/profile/" + encodeURIComponent(username) : "/account";
+      profile.title = displayName;
+      edit.href = "/account";
+      edit.title = "Edit profile for " + displayName;
+      const image = profile.querySelector("img");
+      const letter = profile.querySelector(".proxy-avatar-letter");
+      if (user.avatarUrl && image) {
+        image.src = user.avatarUrl;
+        image.hidden = false;
+        if (letter) letter.hidden = true;
+      } else if (letter) {
+        letter.textContent = displayName.slice(0,1).toUpperCase();
+        letter.hidden = false;
+      }
+    } catch (error) {
+      console.warn("[Lunar Proxy] Could not load profile controls:", error);
+    }
+  };
+  syncProxyAccount();
+
   const tabToggleBtn = document.getElementById("tabs-button");
   const tabSideNav = document.getElementById("right-side-nav");
   tabToggleBtn?.addEventListener("click", () => {
@@ -318,6 +353,18 @@ document.addEventListener("DOMContentLoaded", () => {
   const tabList = document.getElementById("tab-list");
   const iframeContainer = document.getElementById("frame-container");
   let tabCounter = 1;
+
+  const hideHomeTab = () => {
+    const tabs = Array.from(tabList.querySelectorAll("li"));
+    if (tabs.length < 2) return;
+    for (const tab of tabs) {
+      const label = String(tab.querySelector(".t")?.textContent || "").trim();
+      if (/^home$/i.test(label)) tab.hidden = true;
+    }
+  };
+  const homeTabObserver = new MutationObserver(hideHomeTab);
+  homeTabObserver.observe(tabList, { childList:true, subtree:true, characterData:true });
+  hideHomeTab();
 
   addTabButton.addEventListener("click", createNewTab);
 

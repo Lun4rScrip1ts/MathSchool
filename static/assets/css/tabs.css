@@ -409,7 +409,6 @@ body#no > .browser-bar .bar:focus{background:rgba(255,255,255,.075)!important;bo
 
 
 /* Final proxy-page chrome override. Keep only fullscreen, profile and edit actions. */
-body#no > .browser,
 body#no > .browser-bar {
   display: none !important;
   visibility: hidden !important;
@@ -505,4 +504,107 @@ body#no #frame-container iframe.active {
   body#no #lunar-global-chrome.lunar-global-chrome-tabs .lunar-global-profile-actions {
     gap: 6px !important;
   }
+}
+
+
+/* Proxy toolbar: keep the actual open-tab strip and three right-side account controls. */
+body#no > .browser {
+  position: fixed !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  width: 100vw !important;
+  height: 50px !important;
+  min-height: 50px !important;
+  max-height: 50px !important;
+  margin: 0 !important;
+  padding: 0 12px !important;
+  box-sizing: border-box !important;
+  z-index: 2147482500 !important;
+  overflow: hidden !important;
+  border: 0 !important;
+  border-bottom: 1px solid rgba(170,151,255,.16) !important;
+  border-radius: 0 !important;
+  background: linear-gradient(180deg,rgba(19,21,31,.98),rgba(13,15,24,.96)) !important;
+  box-shadow: 0 5px 20px rgba(0,0,0,.24) !important;
+  backdrop-filter: blur(18px) saturate(125%) !important;
+}
+body#no > .browser #tab-list {
+  display: flex !important;
+  align-items: center !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  width: auto !important;
+  height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  gap: 6px !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  scrollbar-width: none !important;
+}
+body#no > .browser #tab-list::-webkit-scrollbar { display:none !important; }
+body#no > .browser #tab-list li[hidden] { display:none !important; }
+body#no > .browser #add-tab { display:none !important; }
+body#no > .browser .proxy-right-actions {
+  display:flex !important;
+  align-items:center !important;
+  justify-content:flex-end !important;
+  flex:0 0 auto !important;
+  gap:8px !important;
+  margin:0 0 0 auto !important;
+  padding:0 !important;
+}
+body#no > .browser .proxy-chrome-action {
+  display:inline-flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  flex:0 0 34px !important;
+  width:34px !important;
+  min-width:34px !important;
+  height:34px !important;
+  min-height:34px !important;
+  margin:0 !important;
+  padding:0 !important;
+  box-sizing:border-box !important;
+  border:1px solid rgba(185,170,255,.17) !important;
+  border-radius:50% !important;
+  background:rgba(255,255,255,.045) !important;
+  color:rgba(238,235,255,.86) !important;
+  box-shadow:0 2px 8px rgba(0,0,0,.16) !important;
+  text-decoration:none !important;
+  font:600 13px Inter,system-ui,sans-serif !important;
+  cursor:pointer !important;
+  transition:background .18s ease,border-color .18s ease,color .18s ease,transform .18s ease !important;
+}
+body#no > .browser .proxy-chrome-action:hover {
+  transform:translateY(-1px) !important;
+  border-color:rgba(174,157,255,.48) !important;
+  background:rgba(140,122,255,.13) !important;
+  color:#fff !important;
+}
+body#no > .browser .proxy-profile-action { overflow:hidden !important; }
+body#no > .browser .proxy-profile-action img {
+  width:100% !important;
+  height:100% !important;
+  object-fit:cover !important;
+  border-radius:50% !important;
+}
+body#no > #lunar-global-chrome.lunar-global-chrome-tabs {
+  display:none !important;
+}
+body#no #frame-container,
+body#no #frame-container iframe,
+body#no #frame-container iframe.active {
+  top:50px !important;
+  height:calc(100% - 50px) !important;
+}
+@media(max-width:620px) {
+  body#no > .browser { padding:0 7px !important; }
+  body#no > .browser .proxy-right-actions { gap:5px !important; }
+  body#no > .browser .proxy-chrome-action { width:32px !important; min-width:32px !important; flex-basis:32px !important; height:32px !important; }
 }
