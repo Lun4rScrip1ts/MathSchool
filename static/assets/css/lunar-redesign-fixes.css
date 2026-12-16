@@ -1099,3 +1099,92 @@ body.interface-glass.lunar-site-new-ui:not(#no) select:focus{
   border-color:rgba(210,220,245,.32)!important;
   box-shadow:0 0 0 3px rgba(210,220,245,.08),inset 0 1px 0 rgba(255,255,255,.1)!important;
 }
+
+/* Labeled Lunar navigation rail, shared by every page using the redesigned sidebar. */
+body.lunar-site-new-ui:not(#no) > .nav-bar {width:184px!important;min-width:184px!important;max-width:184px!important}
+body.lunar-site-new-ui:not(#no) .lunar-sidebar {
+  width:100%!important;min-width:0!important;align-items:stretch!important;
+}
+body.lunar-site-new-ui:not(#no) .lunar-sidebar-items {
+  width:100%!important;min-width:0!important;align-items:stretch!important;align-content:flex-start!important;
+  flex-wrap:nowrap!important;gap:7px!important;padding:0 10px!important;
+}
+body.lunar-site-new-ui:not(#no) .lunar-side-link {
+  display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;
+  gap:12px!important;flex:0 0 42px!important;width:100%!important;min-width:0!important;max-width:none!important;
+  height:42px!important;min-height:42px!important;max-height:42px!important;padding:0 12px!important;
+  border-radius:12px!important;text-align:left!important;
+}
+body.lunar-site-new-ui:not(#no) .lunar-side-link i {
+  display:grid!important;place-items:center!important;flex:0 0 22px!important;width:22px!important;min-width:22px!important;
+  font-size:18px!important;line-height:1!important;
+}
+body.lunar-site-new-ui:not(#no) .lunar-side-link>span:not(.lunar-report-count) {
+  display:block!important;flex:1 1 auto!important;min-width:0!important;overflow:hidden!important;color:inherit!important;
+  font:600 12px/1.2 Inter,system-ui,sans-serif!important;letter-spacing:0!important;text-align:left!important;
+  text-overflow:ellipsis!important;white-space:nowrap!important;
+}
+body.lunar-site-new-ui:not(#no) .lunar-side-link[data-label]::before {display:none!important;content:none!important}
+body.lunar-site-new-ui:not(#no) .lunar-report-count {flex:0 0 auto!important;margin-left:auto!important}
+body.lunar-site-new-ui:not(#no) .lunar-side-link.is-active::after {left:-10px!important;top:9px!important;bottom:9px!important}
+
+/* Keep page content clear of the wider navigation rail. */
+body.lunar-site-new-ui:not(.lunar-home):not(#no) .main,
+body.lunar-site-new-ui:not(.lunar-home):not(#no) .friends-app,
+body.lunar-site-new-ui:not(.lunar-home):not(#no) .community-shell,
+body.lunar-site-new-ui:not(.lunar-home):not(#no) .account-shell,
+body.lunar-site-new-ui:not(.lunar-home):not(#no) .movies-shell,
+body.lunar-site-new-ui:not(.lunar-home):not(#no) .donate-page,
+body.lunar-site-new-ui:not(.lunar-home):not(#no) .settings-container,
+body.lunar-site-new-ui:not(.lunar-home):not(#no) .projects-page,
+body.lunar-site-new-ui:not(.lunar-home):not(#no) .soundboard-shell,
+body.lunar-site-new-ui:not(.lunar-home):not(#no) .lunar-console-page,
+body.lunar-site-new-ui:not(.lunar-home):not(#no) #apps-container,
+body.lunar-site-new-ui:not(.lunar-home):not(#no) .input-c {
+  margin-left:184px!important;width:calc(100% - 184px)!important;max-width:none!important;box-sizing:border-box!important;
+}
+body.lunar-site-new-ui.lunar-home .main {margin-left:184px!important;width:calc(100% - 184px)!important}
+@media(max-width:760px) {
+  body.lunar-site-new-ui:not(#no) > .nav-bar {width:168px!important;min-width:168px!important;max-width:168px!important}
+  body.lunar-site-new-ui:not(#no) .lunar-sidebar-items {padding:0 7px!important;gap:6px!important}
+  body.lunar-site-new-ui:not(#no) .lunar-side-link {
+    flex-basis:38px!important;height:38px!important;min-height:38px!important;max-height:38px!important;
+    padding:0 8px!important;gap:9px!important;border-radius:10px!important;
+  }
+  body.lunar-site-new-ui:not(#no) .lunar-side-link>span:not(.lunar-report-count) {font-size:11px!important}
+  body.lunar-site-new-ui:not(.lunar-home):not(#no) .main,
+  body.lunar-site-new-ui:not(.lunar-home):not(#no) .friends-app,
+  body.lunar-site-new-ui:not(.lunar-home):not(#no) .community-shell,
+  body.lunar-site-new-ui:not(.lunar-home):not(#no) .account-shell,
+  body.lunar-site-new-ui:not(.lunar-home):not(#no) .movies-shell,
+  body.lunar-site-new-ui:not(.lunar-home):not(#no) .donate-page,
+  body.lunar-site-new-ui:not(.lunar-home):not(#no) .settings-container,
+  body.lunar-site-new-ui:not(.lunar-home):not(#no) .projects-page,
+  body.lunar-site-new-ui:not(.lunar-home):not(#no) .soundboard-shell,
+  body.lunar-site-new-ui:not(.lunar-home):not(#no) .lunar-console-page,
+  body.lunar-site-new-ui:not(.lunar-home):not(#no) #apps-container,
+  body.lunar-site-new-ui:not(.lunar-home):not(#no) .input-c {
+    margin-left:168px!important;width:calc(100% - 168px)!important;
+  }
+  body.lunar-site-new-ui.lunar-home .main {margin-left:168px!important;width:calc(100% - 168px)!important}
+}
+
+/* Home URL field: translucent in glass mode, while preserving typed-text contrast. */
+body.interface-glass.lunar-site-new-ui.lunar-home .search-container {
+  background:rgba(17,22,34,.24)!important;border:1px solid rgba(255,255,255,.18)!important;
+  -webkit-backdrop-filter:blur(var(--interface-glass-blur,19px)) saturate(145%)!important;
+  backdrop-filter:blur(var(--interface-glass-blur,19px)) saturate(145%)!important;
+  box-shadow:0 12px 36px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.07)!important;
+}
+body.interface-glass.lunar-site-new-ui.lunar-home .search-container input,
+body.interface-glass.lunar-site-new-ui.lunar-home .search-container .truncate {
+  background:rgba(8,12,20,.16)!important;border:1px solid rgba(255,255,255,.12)!important;
+  color:#f8f9ff!important;-webkit-text-fill-color:#f8f9ff!important;caret-color:#fff!important;
+  text-shadow:0 1px 2px rgba(0,0,0,.28)!important;
+  -webkit-backdrop-filter:blur(calc(var(--interface-glass-blur,19px) * .75)) saturate(145%)!important;
+  backdrop-filter:blur(calc(var(--interface-glass-blur,19px) * .75)) saturate(145%)!important;
+}
+body.interface-glass.lunar-site-new-ui.lunar-home .search-container input::placeholder,
+body.interface-glass.lunar-site-new-ui.lunar-home .search-container .truncate::placeholder {
+  color:rgba(245,247,255,.68)!important;-webkit-text-fill-color:rgba(245,247,255,.68)!important;
+}

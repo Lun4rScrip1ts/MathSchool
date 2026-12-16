@@ -10,7 +10,7 @@
 
     const fixesStyle = document.createElement('link');
     fixesStyle.rel = 'stylesheet';
-    fixesStyle.href = '/assets/css/lunar-redesign-fixes.css?v=fix14';
+    fixesStyle.href = '/assets/css/lunar-redesign-fixes.css?v=fix15';
     document.head.appendChild(fixesStyle);
     
 

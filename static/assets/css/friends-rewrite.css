@@ -853,3 +853,46 @@ body:not(.interface-glass).friends-rewrite .friends-chat {
     padding:6px 9px!important;
   }
 }
+
+/* Narrower Friends panel: preserve height and keep the full message composer visible. */
+body.friends-rewrite .friends-shell {
+  left:calc(50% + 36px)!important;
+  top:50%!important;
+  right:auto!important;
+  bottom:auto!important;
+  width:min(960px,calc(100vw - 220px))!important;
+  max-width:calc(100vw - 220px)!important;
+  height:min(760px,calc(100dvh - 120px))!important;
+  max-height:calc(100dvh - 120px)!important;
+  min-width:0!important;
+  min-height:0!important;
+  transform:translate(-50%,-50%)!important;
+}
+body.friends-rewrite .friends-send {
+  width:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+  grid-template-columns:30px minmax(0,1fr) 38px!important;
+  box-sizing:border-box!important;
+  overflow:hidden!important;
+}
+body.friends-rewrite .friends-compose-tools {width:30px!important;min-width:0!important;overflow:hidden!important}
+body.friends-rewrite .friends-compose-tools button {width:30px!important;min-width:30px!important;flex-basis:30px!important}
+body.friends-rewrite #friends-message {
+  display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important;
+}
+body.friends-rewrite .friends-send .friends-send-submit {
+  width:38px!important;min-width:38px!important;max-width:38px!important;flex:0 0 38px!important;margin:0!important;
+}
+@media(max-width:760px) {
+  body.friends-rewrite .friends-shell {
+    left:calc(50% + 22px)!important;top:calc(50% + 25px)!important;
+    width:calc(100vw - 96px)!important;max-width:calc(100vw - 96px)!important;
+    height:calc(100dvh - 100px)!important;max-height:calc(100dvh - 100px)!important;
+  }
+  body.friends-rewrite .friends-send {grid-template-columns:minmax(0,1fr) 36px!important;grid-template-rows:28px 36px!important}
+  body.friends-rewrite .friends-compose-tools {width:auto!important;overflow:visible!important}
+  body.friends-rewrite .friends-send .friends-send-submit {
+    width:36px!important;min-width:36px!important;max-width:36px!important;flex-basis:36px!important;
+  }
+}
