@@ -522,3 +522,334 @@ body.friends-rewrite .friends-send .friends-send-submit {
     padding:7px 10px!important;
   }
 }
+
+/* Compact, centered Friends workspace. Size is bounded by the visible viewport. */
+html:has(body.friends-rewrite),
+body.friends-rewrite {
+  width:100%!important;
+  height:100%!important;
+  min-height:100%!important;
+  margin:0!important;
+  overflow:hidden!important;
+}
+body.friends-rewrite .friends-shell {
+  position:fixed!important;
+  left:calc(50% + 40px)!important;
+  top:50%!important;
+  right:auto!important;
+  bottom:auto!important;
+  transform:translate(-50%,-50%)!important;
+  width:min(1160px,calc(100vw - 136px))!important;
+  height:min(760px,calc(100dvh - 120px))!important;
+  min-width:0!important;
+  min-height:0!important;
+  max-width:calc(100vw - 136px)!important;
+  max-height:calc(100dvh - 120px)!important;
+  margin:0!important;
+  padding:0!important;
+  display:grid!important;
+  grid-template-columns:minmax(190px,235px) minmax(0,1fr)!important;
+  overflow:hidden!important;
+  contain:layout paint!important;
+  border:1px solid rgba(255,255,255,.12)!important;
+  border-radius:16px!important;
+  box-shadow:0 18px 55px rgba(0,0,0,.32)!important;
+}
+body.friends-rewrite .friends-sidebar {
+  min-width:0!important;
+  min-height:0!important;
+  padding:11px!important;
+  gap:9px!important;
+  overflow:hidden!important;
+  border-radius:15px 0 0 15px!important;
+}
+body.friends-rewrite .friends-head h1 {
+  font-size:17px!important;
+  line-height:1.2!important;
+}
+body.friends-rewrite .friends-head p {
+  font-size:10px!important;
+  margin-top:3px!important;
+}
+body.friends-rewrite .friends-head-buttons button {
+  width:30px!important;
+  height:30px!important;
+  padding:5px!important;
+}
+body.friends-rewrite .friends-search {
+  min-height:36px!important;
+  padding:0 9px!important;
+  gap:6px!important;
+}
+body.friends-rewrite .friends-search input {
+  font-size:11px!important;
+  padding:8px 0!important;
+}
+body.friends-rewrite .friends-filters {
+  gap:4px!important;
+}
+body.friends-rewrite .friends-filters button {
+  min-height:27px!important;
+  padding:5px 7px!important;
+  font-size:10px!important;
+}
+body.friends-rewrite .friends-list {
+  min-height:0!important;
+  overflow-y:auto!important;
+  gap:3px!important;
+}
+body.friends-rewrite .friend-entry {
+  min-height:52px!important;
+  padding:6px 7px!important;
+  gap:8px!important;
+}
+body.friends-rewrite .friend-entry .avatar {
+  width:34px!important;
+  height:34px!important;
+  flex:0 0 34px!important;
+}
+body.friends-rewrite .friend-entry .meta {
+  gap:2px!important;
+}
+body.friends-rewrite .friend-entry .meta strong,
+body.friends-rewrite .friend-name-line strong {
+  font-size:11px!important;
+}
+body.friends-rewrite .friend-entry small,
+body.friends-rewrite .friend-entry .preview {
+  font-size:9px!important;
+}
+body.friends-rewrite .friends-chat {
+  display:flex!important;
+  flex-direction:column!important;
+  min-width:0!important;
+  min-height:0!important;
+  height:100%!important;
+  overflow:hidden!important;
+  border-radius:0 15px 15px 0!important;
+}
+body.friends-rewrite .friends-dm:not([hidden]) {
+  display:flex!important;
+  flex:1 1 auto!important;
+  flex-direction:column!important;
+  width:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  height:100%!important;
+  overflow:hidden!important;
+}
+body.friends-rewrite .dm-head {
+  min-height:54px!important;
+  height:54px!important;
+  flex:0 0 54px!important;
+  gap:8px!important;
+  padding:7px 12px!important;
+}
+body.friends-rewrite .dm-head .dm-avatar {
+  width:34px!important;
+  height:34px!important;
+  flex:0 0 34px!important;
+}
+body.friends-rewrite .dm-head-identity strong {
+  font-size:12px!important;
+}
+body.friends-rewrite .dm-head-identity>span {
+  font-size:10px!important;
+}
+body.friends-rewrite .friends-messages {
+  flex:1 1 auto!important;
+  min-width:0!important;
+  min-height:0!important;
+  padding:10px 12px 14px!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+}
+body.friends-rewrite .dm-message-content {
+  font-size:12px!important;
+  line-height:1.45!important;
+}
+body.friends-rewrite .friends-send {
+  display:grid!important;
+  grid-template-columns:auto minmax(0,1fr) 38px!important;
+  grid-template-rows: minmax(38px,auto)!important;
+  align-items:center!important;
+  gap:7px!important;
+  flex:0 0 auto!important;
+  width:100%!important;
+  min-width:0!important;
+  min-height:58px!important;
+  height:auto!important;
+  margin:0!important;
+  padding:8px 10px!important;
+  box-sizing:border-box!important;
+  overflow:visible!important;
+}
+body.friends-rewrite .friends-compose-tools {
+  grid-column:1!important;
+  grid-row:1!important;
+  display:flex!important;
+  align-items:center!important;
+  gap:3px!important;
+  min-width:0!important;
+}
+body.friends-rewrite .friends-compose-tools button {
+  width:30px!important;
+  height:32px!important;
+  flex:0 0 30px!important;
+}
+body.friends-rewrite #friends-message {
+  grid-column:2!important;
+  grid-row:1!important;
+  width:100%!important;
+  min-width:0!important;
+  min-height:38px!important;
+  height:38px!important;
+  max-height:38px!important;
+  padding:0 10px!important;
+  font-size:11px!important;
+}
+body.friends-rewrite .friends-send .friends-send-submit {
+  grid-column:3!important;
+  grid-row:1!important;
+  width:38px!important;
+  height:38px!important;
+  min-height:38px!important;
+  flex:none!important;
+}
+
+/* Friends follows the same global glass switch and strength as the left navigation. */
+body.interface-glass.friends-rewrite .friends-sidebar,
+body.interface-glass.friends-rewrite .friends-chat,
+body.interface-glass.friends-rewrite .dm-head,
+body.interface-glass.friends-rewrite .friends-send,
+body.interface-glass.friends-rewrite .friends-picker,
+body.interface-glass.friends-rewrite .friends-tag-modal>section {
+  background:rgba(18,22,29,var(--interface-glass-alpha,.54))!important;
+  border-color:rgba(255,255,255,.12)!important;
+  -webkit-backdrop-filter:blur(var(--interface-glass-blur,19px)) saturate(135%)!important;
+  backdrop-filter:blur(var(--interface-glass-blur,19px)) saturate(135%)!important;
+}
+body.interface-glass.friends-rewrite .friends-shell {
+  background:transparent!important;
+  border-color:rgba(255,255,255,.14)!important;
+  box-shadow:0 18px 55px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.06)!important;
+}
+body.interface-glass.friends-rewrite .friends-messages,
+body.interface-glass.friends-rewrite .friends-welcome {
+  background:transparent!important;
+}
+body.interface-glass.friends-rewrite .friends-search,
+body.interface-glass.friends-rewrite .friends-filters button,
+body.interface-glass.friends-rewrite .friends-head-buttons button,
+body.interface-glass.friends-rewrite .dm-head>button,
+body.interface-glass.friends-rewrite .friends-compose-tools button,
+body.interface-glass.friends-rewrite #friends-message,
+body.interface-glass.friends-rewrite .friends-send-submit {
+  background:rgba(255,255,255,.055)!important;
+  border-color:rgba(255,255,255,.13)!important;
+}
+body:not(.interface-glass).friends-rewrite .friends-sidebar,
+body:not(.interface-glass).friends-rewrite .friends-chat {
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+}
+
+/* Smaller touch layout while keeping the message field and send action visible. */
+@media(max-width:760px) {
+  body.friends-rewrite .friends-shell {
+    left:calc(50% + 24px)!important;
+    top:calc(50% + 28px)!important;
+    width:calc(100vw - 64px)!important;
+    height:calc(100dvh - 100px)!important;
+    max-width:calc(100vw - 64px)!important;
+    max-height:calc(100dvh - 100px)!important;
+    transform:translate(-50%,-50%)!important;
+    grid-template-columns:minmax(104px,29%) minmax(0,1fr)!important;
+  }
+  body.friends-rewrite .friends-sidebar {
+    padding:7px!important;
+    gap:7px!important;
+  }
+  body.friends-rewrite .friends-head h1 {
+    font-size:14px!important;
+  }
+  body.friends-rewrite .friends-head p {
+    display:none!important;
+  }
+  body.friends-rewrite .friends-head-buttons button {
+    width:25px!important;
+    height:25px!important;
+  }
+  body.friends-rewrite .friends-filters button {
+    padding:4px 5px!important;
+    font-size:9px!important;
+  }
+  body.friends-rewrite .friend-entry {
+    min-height:44px!important;
+    padding:5px 3px!important;
+    gap:5px!important;
+  }
+  body.friends-rewrite .friend-entry .avatar {
+    width:28px!important;
+    height:28px!important;
+    flex-basis:28px!important;
+  }
+  body.friends-rewrite .friend-entry .meta strong,
+  body.friends-rewrite .friend-name-line strong {
+    font-size:9px!important;
+  }
+  body.friends-rewrite .friend-entry small,
+  body.friends-rewrite .friend-entry .preview {
+    font-size:8px!important;
+  }
+  body.friends-rewrite .dm-head {
+    min-height:48px!important;
+    height:48px!important;
+    flex-basis:48px!important;
+    padding:5px!important;
+  }
+  body.friends-rewrite .friends-messages {
+    padding:7px!important;
+  }
+  body.friends-rewrite .friends-send {
+    grid-template-columns:minmax(0,1fr) 36px!important;
+    grid-template-rows:28px 36px!important;
+    gap:5px!important;
+    min-height:76px!important;
+    padding:5px!important;
+  }
+  body.friends-rewrite .friends-compose-tools {
+    grid-column:1 / -1!important;
+    grid-row:1!important;
+  }
+  body.friends-rewrite .friends-compose-tools button {
+    width:27px!important;
+    height:27px!important;
+    flex-basis:27px!important;
+  }
+  body.friends-rewrite #friends-message {
+    grid-column:1!important;
+    grid-row:2!important;
+    height:36px!important;
+    min-height:36px!important;
+    max-height:36px!important;
+    font-size:10px!important;
+  }
+  body.friends-rewrite .friends-send .friends-send-submit {
+    grid-column:2!important;
+    grid-row:2!important;
+    width:36px!important;
+    height:36px!important;
+    min-height:36px!important;
+  }
+}
+@media(max-height:560px) and (min-width:761px) {
+  body.friends-rewrite .friends-shell {
+    height:calc(100dvh - 84px)!important;
+    max-height:calc(100dvh - 84px)!important;
+  }
+  body.friends-rewrite .friends-send {
+    min-height:52px!important;
+    padding:6px 9px!important;
+  }
+}
