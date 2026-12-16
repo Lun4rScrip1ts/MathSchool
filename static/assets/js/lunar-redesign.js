@@ -13,16 +13,6 @@
     fixesStyle.href = '/assets/css/lunar-redesign-fixes.css?v=fix14';
     document.head.appendChild(fixesStyle);
     
-    // Load shared page spacing after the redesign override sheets.
-    const isHomePage = path === '/' || path === '/index.html' || document.body.classList.contains('lunar-home');
-    const isWebProxyPage = path === '/tabs' || document.body.id === 'no';
-    if (!isHomePage && !isWebProxyPage && !document.querySelector('link[data-lunar-page-layout]')) {
-      const pageLayout = document.createElement('link');
-      pageLayout.rel = 'stylesheet';
-      pageLayout.href = '/assets/css/lunar-page-layout-fixes.css?v=1';
-      pageLayout.dataset.lunarPageLayout = 'true';
-      document.head.appendChild(pageLayout);
-    }
 
     
     // Load launcher spacing last so it wins over the general redesign/fix styles.
