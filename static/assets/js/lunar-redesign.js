@@ -5,12 +5,12 @@
 
     const style = document.createElement('link');
     style.rel = 'stylesheet';
-    style.href = '/assets/css/lunar-redesign.css?v=figma6';
+    style.href = '/assets/css/lunar-redesign.css?v=figma7';
     document.head.appendChild(style);
 
     const fixesStyle = document.createElement('link');
     fixesStyle.rel = 'stylesheet';
-    fixesStyle.href = '/assets/css/lunar-redesign-fixes.css?v=fix10';
+    fixesStyle.href = '/assets/css/lunar-redesign-fixes.css?v=fix11';
     document.head.appendChild(fixesStyle);
 
   const loadChatFixes = () => {
@@ -97,7 +97,12 @@
         ?.closest?.(".lunar-side-link[data-dock-id]");
       if (!target || target === dragItem || target.parentElement !== rail) return;
       const rect = target.getBoundingClientRect();
-      rail.insertBefore(dragItem, event.clientY < rect.top + rect.height / 2 ? target : target.nextSibling);
+      const centerX = rect.left + rect.width / 2;
+      const centerY = rect.top + rect.height / 2;
+      const before = Math.abs(event.clientX - centerX) > rect.width * 0.3
+        ? event.clientX < centerX
+        : event.clientY < centerY;
+      rail.insertBefore(dragItem, before ? target : target.nextSibling);
     }, { passive: false });
 
     const finishDrag = () => {
