@@ -460,7 +460,37 @@ body > :not(#lunar-background-image):not(#lunar-background-effect):not(#stars):n
 #lunar-background-image,#lunar-background-effect,#stars,#stars2,#stars3{z-index:0!important}
 body#no{background-color:var(--lunar-bg)!important;background-image:none!important}
 body#no #lunar-background-image{z-index:0!important}
-body#no > .browser,body#no > .browser-bar,body#no > .frame-container{position:relative;z-index:2}
+/* Proxy chrome and viewport must stay fixed; relative positioning here double-counted
+   the 96px toolbar offset and created an expanding blank area above proxied content. */
+body#no > .browser{
+  position:fixed!important;
+  top:0!important;
+  left:0!important;
+  right:0!important;
+  z-index:2147482500!important;
+}
+body#no > .browser-bar{
+  position:fixed!important;
+  top:50px!important;
+  left:0!important;
+  right:0!important;
+  z-index:2147482400!important;
+}
+body#no > .frame-container{
+  position:fixed!important;
+  inset:96px 0 0 0!important;
+  top:96px!important;
+  left:0!important;
+  right:0!important;
+  bottom:0!important;
+  width:100vw!important;
+  height:auto!important;
+  min-height:0!important;
+  margin:0!important;
+  padding:0!important;
+  z-index:10!important;
+  overflow:hidden!important;
+}
 
 
 /* Cursor visibility: custom cursors replace the native cursor instead of appearing beside it. */
