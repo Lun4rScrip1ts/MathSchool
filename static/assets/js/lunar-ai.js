@@ -16,6 +16,7 @@
   const fileInput = document.getElementById("lunar-ai-file-input");
   const pending = document.getElementById("lunar-ai-pending");
   const mobileMenu = document.getElementById("lunar-ai-mobile-menu");
+  const resizeHandle = document.getElementById("lunar-ai-resize-handle");
   let chats = [];
   let activeChat = null;
   let pendingFiles = [];
@@ -419,6 +420,65 @@
       updateBusy(false);
       textarea.focus();
     }
+  }
+
+  // Resize from the lower-left corner while keeping the panel's right edge fixed.
+  let activeResize = null;
+  function applyPanelSize(width, height) {
+    const minWidth = Math.min(320, Math.max(240, window.innerWidth - 24));
+    const maxWidth = Math.max(minWidth, Math.min(920, window.innerWidth - 16));
+    const minHeight = Math.min(360, Math.max(220, window.innerHeight - 210));
+    const maxHeight = Math.max(minHeight, window.innerHeight - 210);
+    const nextWidth = Math.round(Math.min(maxWidth, Math.max(minWidth, width)));
+    const nextHeight = Math.round(Math.min(maxHeight, Math.max(minHeight, height)));
+    panel.style.setProperty("--lunar-ai-panel-width", nextWidth + "px");
+    panel.style.setProperty("--lunar-ai-panel-height", nextHeight + "px");
+  }
+
+  if (resizeHandle) {
+    resizeHandle.addEventListener("pointerdown", event => {
+      if (event.button !== undefined && event.button !== 0) return;
+      if (modal.hidden) return;
+      event.preventDefault();
+      const rect = panel.getBoundingClientRect();
+      activeResize = {
+        pointerId: event.pointerId,
+        startX: event.clientX,
+        startY: event.clientY,
+        startWidth: rect.width,
+        startHeight: rect.height
+      };
+      panel.classList.add("is-resizing");
+      document.body.classList.add("lunar-ai-resizing");
+      try { resizeHandle.setPointerCapture(event.pointerId); } catch (_) {}
+    });
+
+    resizeHandle.addEventListener("pointermove", event => {
+      if (!activeResize || event.pointerId !== activeResize.pointerId) return;
+      event.preventDefault();
+      const deltaX = event.clientX - activeResize.startX;
+      const deltaY = event.clientY - activeResize.startY;
+      applyPanelSize(activeResize.startWidth - deltaX, activeResize.startHeight + deltaY);
+    });
+
+    const finishPanelResize = event => {
+      if (!activeResize || (event && event.pointerId !== activeResize.pointerId)) return;
+      activeResize = null;
+      panel.classList.remove("is-resizing");
+      document.body.classList.remove("lunar-ai-resizing");
+    };
+    resizeHandle.addEventListener("pointerup", finishPanelResize);
+    resizeHandle.addEventListener("pointercancel", finishPanelResize);
+    resizeHandle.addEventListener("lostpointercapture", finishPanelResize);
+    resizeHandle.addEventListener("keydown", event => {
+      const step = event.shiftKey ? 48 : 16;
+      if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) return;
+      event.preventDefault();
+      const rect = panel.getBoundingClientRect();
+      const width = rect.width + (event.key === "ArrowLeft" ? step : event.key === "ArrowRight" ? -step : 0);
+      const height = rect.height + (event.key === "ArrowDown" ? step : event.key === "ArrowUp" ? -step : 0);
+      applyPanelSize(width, height);
+    });
   }
 
   launcher.addEventListener("click", openAi);
