@@ -291,8 +291,6 @@ function createGameThumbnail(app) {
   return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
 }
 
-let launcherCardSequence = 0;
-
 function renderAppCard(app, appIndex, isCustom = false) {
   const columnDiv = document.createElement("div");
   columnDiv.classList.add("column");
@@ -305,7 +303,6 @@ function renderAppCard(app, appIndex, isCustom = false) {
   if (app.catalogItemId) columnDiv.dataset.catalogItemId = String(app.catalogItemId);
   if (app.catalogSourceLink || app.link) columnDiv.dataset.catalogSourceLink = String(app.catalogSourceLink || app.link);
   columnDiv.dataset.personalCustom = isCustom ? "true" : "false";
-  columnDiv.dataset.searchOrder = String(launcherCardSequence++);
   columnDiv._catalogueEntry = app;
 
   const link = document.createElement("a");
@@ -499,114 +496,27 @@ function loadCustomAppsInline() {
   }
 }
 
-function normalizeLauncherSearch(value) {
-  return String(value ?? "")
-    .normalize("NFKD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, " ")
-    .trim();
-}
-
-function launcherSubsequenceScore(query, candidate) {
-  let cursor = 0;
-  let skipped = 0;
-  for (const character of query) {
-    const foundAt = candidate.indexOf(character, cursor);
-    if (foundAt < 0) return Infinity;
-    skipped += foundAt - cursor;
-    cursor = foundAt + 1;
-  }
-  return 4 + skipped * 0.12;
-}
-
-function launcherEditDistance(left, right, limit) {
-  if (Math.abs(left.length - right.length) > limit) return limit + 1;
-  let previous = Array.from({ length: right.length + 1 }, (_, i) => i);
-  for (let i = 1; i <= left.length; i++) {
-    const current = [i];
-    let rowMin = i;
-    for (let j = 1; j <= right.length; j++) {
-      const cost = left[i - 1] === right[j - 1] ? 0 : 1;
-      const value = Math.min(
-        previous[j] + 1,
-        current[j - 1] + 1,
-        previous[j - 1] + cost
-      );
-      current[j] = value;
-      rowMin = Math.min(rowMin, value);
-    }
-    if (rowMin > limit) return limit + 1;
-    previous = current;
-  }
-  return previous[right.length];
-}
-
-function launcherTextScore(query, rawText) {
-  const text = normalizeLauncherSearch(rawText);
-  if (!text) return Infinity;
-  if (text === query) return 0;
-  if (text.startsWith(query)) return 0.5;
-  const words = text.split(/\s+/).filter(Boolean);
-  if (words.some(word => word.startsWith(query))) return 1;
-  if (text.includes(query)) return 2;
-  const subsequence = launcherSubsequenceScore(query, text.replace(/\s/g, ""));
-  const typoLimit = query.length >= 5 ? 2 : 1;
-  let typo = Infinity;
-  for (const word of words) {
-    if (Math.abs(word.length - query.length) > typoLimit) continue;
-    typo = Math.min(typo, launcherEditDistance(query, word, typoLimit));
-  }
-  const typoScore = Number.isFinite(typo) && typo <= typoLimit ? 5 + typo : Infinity;
-  return Math.min(subsequence, typoScore);
-}
-
-function launcherCardScore(card, queryWords) {
-  const app = card._catalogueEntry || {};
-  const name = card.querySelector("p")?.textContent || app.name || "";
-  const metadata = [
-    app.hubDescription, app.hubCategory, app.hubTech, app.hubSlug,
-    app.sourceRepo, app.link,
-    ...(Array.isArray(app.categories) ? app.categories : [])
-  ].filter(Boolean).join(" ");
-  let total = 0;
-  for (const word of queryWords) {
-    const nameScore = launcherTextScore(word, name);
-    const metadataScore = launcherTextScore(word, metadata);
-    const best = Math.min(nameScore, Number.isFinite(metadataScore) ? metadataScore + 3 : Infinity);
-    if (!Number.isFinite(best)) return Infinity;
-    total += best;
-  }
-  return total;
-}
-
 function applyFilters() {
-  const rawSearch = document.getElementById("search")?.value ?? "";
-  const query = normalizeLauncherSearch(rawSearch);
-  const queryWords = query.split(/\s+/).filter(Boolean);
-  const cards = Array.from(document.querySelectorAll("#apps-container .column"));
+  const searchTerm = (document.getElementById("search")?.value ?? "").trim().toLowerCase();
+  const searchWords = searchTerm.split(/\s+/).filter(Boolean);
 
-  cards.forEach((card, index) => {
-    if (card.dataset.searchOrder == null) card.dataset.searchOrder = String(index);
-    const score = queryWords.length ? launcherCardScore(card, queryWords) : 0;
-    card.dataset.searchScore = Number.isFinite(score) ? String(score) : "";
-    card.style.display = Number.isFinite(score) ? "block" : "none";
+  Array.from(document.getElementsByClassName("column")).forEach(card => {
+    const appName = card.getElementsByTagName("p")[0]?.textContent?.toLowerCase() || "";
+    const app = card._catalogueEntry || {};
+    const searchableText = [
+      appName,
+      app.hubDescription,
+      app.hubCategory,
+      app.hubTech,
+      app.hubSlug,
+      app.sourceRepo,
+      app.link,
+      ...(Array.isArray(app.categories) ? app.categories : [])
+    ].filter(Boolean).join(" ").toLowerCase();
+
+    const matchesSearch = searchWords.every(word => searchableText.includes(word));
+    card.style.display = matchesSearch ? "block" : "none";
   });
-
-  [document.querySelector("#apps-container .pinned"), document.querySelector("#apps-container .apps")]
-    .filter(Boolean)
-    .forEach(container => {
-      const orderedCards = Array.from(container.querySelectorAll(":scope > .column"));
-      orderedCards.sort((a, b) => {
-        if (!queryWords.length) {
-          return Number(a.dataset.searchOrder || 0) - Number(b.dataset.searchOrder || 0);
-        }
-        const scoreA = a.dataset.searchScore === "" ? Infinity : Number(a.dataset.searchScore);
-        const scoreB = b.dataset.searchScore === "" ? Infinity : Number(b.dataset.searchScore);
-        return scoreA - scoreB || Number(a.dataset.searchOrder || 0) - Number(b.dataset.searchOrder || 0);
-      });
-      orderedCards.forEach(card => container.appendChild(card));
-    });
 }
 
 function filterBySearchTerm() {
@@ -617,10 +527,7 @@ window.bar = filterBySearchTerm;
 
 document.addEventListener("DOMContentLoaded", () => {
   const searchInput = document.getElementById("search");
-  if (searchInput) {
-    searchInput.addEventListener("input", filterBySearchTerm);
-    searchInput.addEventListener("search", filterBySearchTerm);
-  }
+  if (searchInput) searchInput.addEventListener("input", filterBySearchTerm);
 });
 
 document.addEventListener("DOMContentLoaded", async () => {
