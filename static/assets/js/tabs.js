@@ -318,9 +318,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (!user) return;
       const username = String(user.username || "");
       const displayName = String(user.displayName || username || "Profile");
-      profile.type = "button";
-      profile.setAttribute("aria-haspopup", "dialog");
-      profile.setAttribute("aria-expanded", "false");
+      profile.href = username ? "/profile/" + encodeURIComponent(username) : "/account";
       profile.title = displayName;
       edit.href = "/account";
       edit.title = "Edit profile for " + displayName;
