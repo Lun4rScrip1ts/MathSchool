@@ -65,6 +65,7 @@ let state = {
   soundFavorites: {},
   projects: [],
   catalogItems: [],
+  catalogEdits: [],
 };
 let writeQueue = Promise.resolve();
 
@@ -89,6 +90,7 @@ async function loadState() {
         soundFavorites: parsed.soundFavorites && typeof parsed.soundFavorites === "object" ? parsed.soundFavorites : {},
         projects: Array.isArray(parsed.projects) ? parsed.projects.slice(0, 500) : [],
         catalogItems: Array.isArray(parsed.catalogItems) ? parsed.catalogItems.slice(0, MAX_CATALOG_ITEMS) : [],
+        catalogEdits: Array.isArray(parsed.catalogEdits) ? parsed.catalogEdits.slice(0, MAX_CATALOG_ITEMS * 3) : [],
       };
       state.friendships = normalizeFriendshipEntries(state.friendships, state.friendRequests);
       for (const user of Object.values(state.users)) {
@@ -568,8 +570,11 @@ router.get("/catalog/:type", (req, res) => {
   const type = validCatalogType(req.params.type);
   if (!type) return res.status(404).json({ error: "Catalogue not found." });
   const items = state.catalogItems.filter(item => item.type === type).slice().reverse().map(publicCatalogItem);
+  const edits = state.catalogEdits.filter(item => item.type === type).map(item => ({
+    sourceLink: item.sourceLink, name: item.name, link: item.link, image: item.image,
+  }));
   res.set("Cache-Control", "no-store");
-  res.json({ items });
+  res.json({ items, edits });
 });
 
 router.post("/catalog/:type", requireUser, async (req, res) => {
@@ -602,6 +607,79 @@ router.post("/catalog/:type", requireUser, async (req, res) => {
   state.catalogItems.push(item);
   await persist();
   res.status(201).json({ item: publicCatalogItem(item) });
+});
+
+
+router.patch("/catalog/:type/edit", requireUser, async (req, res) => {
+  if (!isSiteManager(req.user)) return res.status(403).json({ error: "Only Lunar owners and Co owners can edit games and apps." });
+  const type = validCatalogType(req.params.type);
+  if (!type) return res.status(404).json({ error: "Catalogue not found." });
+
+  const name = cleanText(req.body?.name, 70);
+  const rawLink = cleanText(req.body?.link, 1200);
+  if (!name) return res.status(400).json({ error: "Enter a title." });
+  let link;
+  try {
+    const parsed = new URL(rawLink);
+    if (!["http:", "https:"].includes(parsed.protocol) || !parsed.hostname) throw new Error("invalid");
+    link = parsed.toString();
+  } catch {
+    return res.status(400).json({ error: "Enter a valid http or https link." });
+  }
+
+  let image = "";
+  try {
+    if (req.body?.imageData) {
+      image = await saveImage(req.body.imageData, req.user.id, "catalog-edit-" + type);
+    } else {
+      image = cleanText(req.body?.image, 1200);
+      if (!image || !/^(https?:\/\/|\/)/i.test(image)) {
+        return res.status(400).json({ error: "Keep the current picture or upload a new one." });
+      }
+    }
+  } catch (error) {
+    return res.status(400).json({ error: error.message || "The picture could not be saved." });
+  }
+
+  const itemId = cleanText(req.body?.itemId, 80);
+  if (itemId) {
+    const item = state.catalogItems.find(entry => entry.id === itemId && entry.type === type);
+    if (!item) return res.status(404).json({ error: "Shared game or app was not found." });
+    const previousImage = item.image;
+    item.name = name;
+    item.link = link;
+    item.image = image;
+    if (previousImage !== image && String(previousImage || "").startsWith("/uploads/")) {
+      try { await fs.unlink(path.join(UPLOAD_DIR, path.basename(previousImage))); } catch {}
+    }
+    await persist();
+    return res.json({ item: publicCatalogItem(item) });
+  }
+
+  const sourceLink = cleanText(req.body?.sourceLink, 1200);
+  if (!sourceLink || !/^https?:\/\//i.test(sourceLink)) {
+    return res.status(400).json({ error: "The original game or app link is missing." });
+  }
+  const existing = state.catalogEdits.find(entry => entry.type === type && entry.sourceLink === sourceLink);
+  if (existing) {
+    const previousImage = existing.image;
+    existing.name = name;
+    existing.link = link;
+    existing.image = image;
+    existing.updatedAt = new Date().toISOString();
+    existing.updatedBy = req.user.id;
+    if (previousImage !== image && String(previousImage || "").startsWith("/uploads/")) {
+      try { await fs.unlink(path.join(UPLOAD_DIR, path.basename(previousImage))); } catch {}
+    }
+  } else {
+    if (state.catalogEdits.length >= MAX_CATALOG_ITEMS * 3) return res.status(503).json({ error: "The shared edits limit has been reached." });
+    state.catalogEdits.push({
+      id: randomUUID(), type, sourceLink, name, link, image,
+      updatedAt: new Date().toISOString(), updatedBy: req.user.id,
+    });
+  }
+  await persist();
+  res.json({ item: { sourceLink, name, link, image } });
 });
 
 router.delete("/catalog/:type/:id", requireUser, async (req, res) => {

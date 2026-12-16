@@ -300,6 +300,8 @@ function renderAppCard(app, appIndex, isCustom = false) {
   columnDiv.setAttribute("data-app-index", appIndex);
   columnDiv.setAttribute("data-app-id", appId);
   if (app.catalogItemId) columnDiv.dataset.catalogItemId = String(app.catalogItemId);
+  if (app.catalogSourceLink || app.link) columnDiv.dataset.catalogSourceLink = String(app.catalogSourceLink || app.link);
+  columnDiv.dataset.personalCustom = isCustom ? "true" : "false";
   columnDiv._catalogueEntry = app;
 
   const link = document.createElement("a");
@@ -398,10 +400,24 @@ function loadAppsFromJson() {
         const response = await fetch("/api/catalog/" + type, { credentials: "same-origin", cache: "no-store" });
         if (response.ok) {
           const shared = await response.json();
-          const existingLinks = new Set((Array.isArray(appsList) ? appsList : []).map(item => String(item.link || "")));
+          const edits = Array.isArray(shared.edits) ? shared.edits : [];
+          appsList = (Array.isArray(appsList) ? appsList : []).map(item => {
+            if (!item?.link) return item;
+            const sourceLink = String(item.catalogSourceLink || item.link);
+            const edit = edits.find(entry => entry.sourceLink === sourceLink);
+            if (!edit) return { ...item, catalogSourceLink: sourceLink };
+            return {
+              ...item,
+              name: edit.name || item.name,
+              link: edit.link || item.link,
+              image: edit.image || item.image,
+              catalogSourceLink: sourceLink
+            };
+          });
+          const existingLinks = new Set(appsList.map(item => String(item.link || "")));
           const additions = (Array.isArray(shared.items) ? shared.items : [])
             .filter(item => item && item.name && item.link && item.image && !existingLinks.has(String(item.link)));
-          appsList = [...(Array.isArray(appsList) ? appsList : []), ...additions];
+          appsList = [...appsList, ...additions];
         }
       } catch (error) {
         console.warn("Could not load the shared Lunar catalogue:", error);
@@ -520,7 +536,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   const style = document.createElement("style");
   style.textContent = [
     ".catalog-admin-modal[hidden]{display:none!important}",
-    ".catalog-admin-modal{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:18px;background:rgba(3,5,12,.76);backdrop-filter:blur(10px)}",
+    ".catalog-admin-modal{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;min-height:100vh!important;margin:0!important;padding:18px!important;box-sizing:border-box!important;z-index:2147483000!important;display:grid!important;place-items:center!important;align-content:center!important;background:rgba(3,5,12,.76)!important;backdrop-filter:blur(10px)!important}",
+    ".catalog-admin-dialog{position:relative!important;grid-area:1/1!important;margin:auto!important;align-self:center!important;justify-self:center!important;transform:none!important}",
     ".catalog-admin-dialog{width:min(480px,100%);max-height:90vh;overflow:auto;padding:22px;border:1px solid rgba(160,150,255,.24);border-radius:20px;background:#151827;color:#e8eaf4;box-shadow:0 25px 90px rgba(0,0,0,.5);box-sizing:border-box}",
     ".catalog-admin-dialog header{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:18px}",
     ".catalog-admin-dialog header span{font-size:9px;font-weight:800;letter-spacing:.16em;color:#aaa1ff}",
@@ -540,6 +557,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     ".column[data-catalog-item-id]{position:relative}",
     ".catalog-admin-remove{position:absolute;top:7px;right:7px;z-index:5;padding:5px 8px;border:1px solid rgba(255,255,255,.2);border-radius:8px;background:rgba(20,22,34,.92);color:#fca5a5;font-size:10px;font-weight:700;cursor:pointer}",
     ".catalog-admin-remove:hover{background:rgba(127,29,29,.9);color:#fff}",
+    ".catalog-admin-edit{position:absolute;top:7px;left:7px;z-index:6;padding:5px 8px;border:1px solid rgba(255,255,255,.2);border-radius:8px;background:rgba(20,22,34,.92);color:#c4b5fd;font-size:10px;font-weight:700;cursor:pointer}",
+    ".catalog-admin-edit:hover{background:rgba(76,55,150,.95);color:#fff}",
     "@media(max-width:600px){.catalog-admin-dialog{padding:18px}}"
   ].join("");
   document.head.appendChild(style);
@@ -571,12 +590,48 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
   }
 
-  function openModal() {
+  let editingCard = null;
+
+  function openModal(card = null) {
     const modal = document.querySelector(".catalog-admin-modal");
-    if (modal) {
-      modal.hidden = false;
-      modal.querySelector('input[name="name"]')?.focus();
+    if (!modal) return;
+    editingCard = card;
+    const form = modal.querySelector("form");
+    const title = modal.querySelector("#catalog-admin-title");
+    const submit = form.querySelector(".publish");
+    const imageInput = form.elements.image;
+    const preview = modal.querySelector(".catalog-admin-preview");
+    const previewImage = preview.querySelector("img");
+    const previewLabel = preview.querySelector("span");
+    const app = card?._catalogueEntry;
+    form.reset();
+    modal.querySelector(".catalog-admin-status").textContent = "";
+    modal.querySelector(".catalog-admin-status").classList.remove("error");
+    if (app) {
+      title.textContent = "Edit " + itemName;
+      submit.textContent = "Save changes";
+      form.elements.name.value = app.name || "";
+      form.elements.link.value = app.link || "";
+      imageInput.required = false;
+      previewImage.src = app.image || "";
+      previewImage.hidden = !app.image;
+      previewLabel.hidden = Boolean(app.image);
+    } else {
+      title.textContent = "Upload a " + itemName;
+      submit.textContent = "Publish " + (gamesPage ? "Game" : "App");
+      imageInput.required = true;
+      previewImage.hidden = true;
+      previewLabel.hidden = false;
     }
+    modal.hidden = false;
+    modal.style.position = "fixed";
+    modal.style.inset = "0";
+    modal.style.width = "100vw";
+    modal.style.height = "100vh";
+    modal.style.zIndex = "2147483000";
+    modal.style.display = "grid";
+    modal.style.placeItems = "center";
+    form.elements.name.focus();
   }
 
   function addUploadTile() {
@@ -629,7 +684,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     const previewImage = preview.querySelector("img");
     const close = () => {
       modal.hidden = true;
+      modal.style.display = "none";
+      editingCard = null;
       form.reset();
+      imageInput.required = true;
       status.textContent = "";
       status.classList.remove("error");
       previewImage.hidden = true;
@@ -658,19 +716,35 @@ document.addEventListener("DOMContentLoaded", async () => {
       event.preventDefault();
       const submit = form.querySelector(".publish");
       submit.disabled = true;
-      status.textContent = "Publishing…";
+      status.textContent = editingCard ? "Saving changes…" : "Publishing…";
       status.classList.remove("error");
       try {
-        const imageData = await imageToDataUrl(imageInput.files?.[0]);
-        await api("/api/catalog/" + type, {
-          method: "POST",
-          body: JSON.stringify({
+        const file = imageInput.files?.[0];
+        const imageData = file ? await imageToDataUrl(file) : "";
+        if (editingCard) {
+          const app = editingCard._catalogueEntry || {};
+          const body = {
             name: form.elements.name.value.trim(),
             link: form.elements.link.value.trim(),
-            imageData
-          })
-        });
-        status.textContent = "Published. Reloading the catalogue…";
+            image: app.image || ""
+          };
+          if (imageData) body.imageData = imageData;
+          if (app.catalogItemId) body.itemId = app.catalogItemId;
+          else body.sourceLink = app.catalogSourceLink || app.link || editingCard.dataset.catalogSourceLink || "";
+          await api("/api/catalog/" + type + "/edit", { method: "PATCH", body: JSON.stringify(body) });
+          status.textContent = "Changes saved. Reloading the catalogue…";
+        } else {
+          const imageDataRequired = await imageToDataUrl(file);
+          await api("/api/catalog/" + type, {
+            method: "POST",
+            body: JSON.stringify({
+              name: form.elements.name.value.trim(),
+              link: form.elements.link.value.trim(),
+              imageData: imageDataRequired
+            })
+          });
+          status.textContent = "Published. Reloading the catalogue…";
+        }
         location.reload();
       } catch (error) {
         status.textContent = error.message;
@@ -681,27 +755,43 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   function decorateSharedCards() {
-    document.querySelectorAll(".column[data-catalog-item-id]").forEach(card => {
-      if (card.querySelector(".catalog-admin-remove")) return;
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "catalog-admin-remove";
-      button.textContent = "Remove";
-      button.title = "Remove this shared catalogue item";
-      button.addEventListener("click", async event => {
-        event.preventDefault();
-        event.stopPropagation();
-        if (!confirm("Remove this " + itemName + " from the catalogue for everyone?")) return;
-        button.disabled = true;
-        try {
-          await api("/api/catalog/" + type + "/" + encodeURIComponent(card.dataset.catalogItemId), { method: "DELETE" });
-          card.remove();
-        } catch (error) {
-          alert(error.message);
-          button.disabled = false;
-        }
-      });
-      card.appendChild(button);
+    document.querySelectorAll(".column").forEach(card => {
+      const app = card._catalogueEntry || {};
+      if (app.link && !app.catalogUploadAction && card.dataset.personalCustom !== "true" && !card.querySelector(".catalog-admin-edit")) {
+        const edit = document.createElement("button");
+        edit.type = "button";
+        edit.className = "catalog-admin-edit";
+        edit.textContent = "Edit";
+        edit.title = "Edit this game/app link for everyone";
+        edit.addEventListener("click", event => {
+          event.preventDefault();
+          event.stopPropagation();
+          openModal(card);
+        });
+        card.appendChild(edit);
+      }
+
+      if (card.dataset.catalogItemId && !card.querySelector(".catalog-admin-remove")) {
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "catalog-admin-remove";
+        remove.textContent = "Remove";
+        remove.title = "Remove this shared catalogue item";
+        remove.addEventListener("click", async event => {
+          event.preventDefault();
+          event.stopPropagation();
+          if (!confirm("Remove this " + itemName + " from the catalogue for everyone?")) return;
+          remove.disabled = true;
+          try {
+            await api("/api/catalog/" + type + "/" + encodeURIComponent(card.dataset.catalogItemId), { method: "DELETE" });
+            card.remove();
+          } catch (error) {
+            alert(error.message);
+            remove.disabled = false;
+          }
+        });
+        card.appendChild(remove);
+      }
     });
   }
 
