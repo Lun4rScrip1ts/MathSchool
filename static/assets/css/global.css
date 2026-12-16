@@ -60,7 +60,7 @@
 
    /* Assets */
    --background-image: url("https://cdn.discordapp.com/attachments/1552677976980590602/1554634440548950047/1536061.jpg?backend=b2&ex=6abd99a6&is=6abc4826&hm=9d440db406ac0f9344d92d072419f6b7a&");
-   --backdrop-filter: blur(10px);
+   --backdrop-filter: none;
    --nav-image: url("/./assets/media/favicon/main.png");
 
    /* Legacy aliases */
@@ -377,3 +377,59 @@ button{transition:background-color .16s ease,border-color .16s ease,color .16s e
 .lunar-home .truncate:focus{border-color:var(--lunar-polish-focus)!important;box-shadow:0 0 0 4px rgba(150,126,255,.1),0 18px 48px rgba(0,0,0,.24)!important}
 .lunar-quick a,.navbar-link{transition:background-color .16s ease,border-color .16s ease,color .16s ease!important}
 @media(prefers-reduced-motion:reduce){button,a,input,select,textarea{transition:none!important}}
+
+
+/* Shared interface glass switch.
+   The global appearance setting adds .interface-glass to body on every route.
+   These defaults ensure old component styles cannot leave blur enabled by themselves. */
+body.interface-glass {
+  --backdrop-filter: blur(var(--interface-glass-blur, 19px));
+}
+body:not(.interface-glass) :is(
+  .nav-bar,
+  .navbar,
+  .lunar-ai-launcher,
+  .lunar-ai-window,
+  .lunar-report-panel,
+  .lunar-home .truncate,
+  .lunar-home .search-container,
+  .lunar-home .lunar-member-status,
+  .lunar-home .lunar-quick,
+  .lunar-home .lunar-quick a,
+  .lunar-home .lunar-changelog,
+  .settings-card,
+  .column,
+  .browser,
+  .browser-bar,
+  .browser-post .bar,
+  .lunar-community-page .chat-card,
+  .lunar-community-page .account-card,
+  .lunar-community-page .reaction-picker,
+  .lunar-community-page .reaction-users,
+  .lunar-community-page .chat-compose-menu,
+  .lunar-community-page .emoji-sticker-picker,
+  .lunar-context-menu,
+  .lunar-select-menu,
+  .background-saved-panel,
+  .friends-sidebar,
+  .friends-chat,
+  .dm-head,
+  .friends-send,
+  .friends-picker,
+  .friends-tag-modal > section
+) {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+body.interface-glass :is(
+  .lunar-home .lunar-changelog,
+  .lunar-community-page .account-card,
+  .lunar-context-menu,
+  .lunar-select-menu,
+  .background-saved-panel,
+  .chat-compose-menu,
+  .lunar-report-panel
+) {
+  -webkit-backdrop-filter: blur(var(--interface-glass-blur, 19px)) saturate(140%) !important;
+  backdrop-filter: blur(var(--interface-glass-blur, 19px)) saturate(140%) !important;
+}

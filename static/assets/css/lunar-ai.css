@@ -64,3 +64,27 @@
 @keyframes lunarAiPop{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:none}}
 @media(max-width:720px){.lunar-ai-launcher{right:8px!important;bottom:8px!important;inset-inline-end:8px!important;width:54px;height:54px;border-radius:18px}.lunar-ai-modal{padding:8px}.lunar-ai-window{grid-template-columns:minmax(0,1fr);width:calc(100vw - 16px);height:calc(100dvh - 16px);min-height:0;border-radius:19px}.lunar-ai-sidebar{display:none;position:absolute;inset:0 auto 0 0;z-index:3;width:min(285px,85%);box-shadow:20px 0 55px rgba(0,0,0,.42)}.lunar-ai-window.sidebar-open .lunar-ai-sidebar{display:flex}.lunar-ai-mobile-menu{display:grid}.lunar-ai-header{min-height:58px;padding:0 13px}.lunar-ai-header-title{gap:7px}.lunar-ai-model-pill{display:none}.lunar-ai-messages{padding:20px 14px 18px;gap:20px}.lunar-ai-composer-wrap{padding:0 10px 12px}.lunar-ai-message-body{font-size:13px}.lunar-ai-empty h2{font-size:24px}}
 @media(prefers-reduced-motion:reduce){.lunar-ai-launcher,.lunar-ai-window,.lunar-ai-message,.lunar-ai-backdrop{animation:none!important;transition:none!important}}
+
+
+/* Theme-aware Lunar AI launcher. Glass is opt-in through Settings > Interface Appearance. */
+.lunar-ai-launcher {
+  background: linear-gradient(145deg,var(--surface-raised,#303746),var(--surface-card,#171d29)) !important;
+  border: 1px solid var(--border-strong,rgba(255,255,255,.18)) !important;
+  color: var(--accent,var(--text,#fff)) !important;
+  box-shadow: 0 10px 30px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.06) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  transition: transform .2s ease,background .2s ease,border-color .2s ease,box-shadow .2s ease,color .2s ease;
+}
+.lunar-ai-launcher:hover {
+  background: var(--surface-hover,var(--surface-raised,#303746)) !important;
+  border-color: var(--accent,var(--border-strong)) !important;
+  color: var(--accent-hover,var(--accent,#fff)) !important;
+  box-shadow: 0 13px 34px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.08) !important;
+}
+body.interface-glass .lunar-ai-launcher {
+  background: color-mix(in srgb,var(--surface-card,#171d29) var(--interface-glass-percent,54%),transparent) !important;
+  border-color: var(--border-strong,rgba(255,255,255,.2)) !important;
+  -webkit-backdrop-filter: blur(var(--interface-glass-blur,19px)) saturate(145%) !important;
+  backdrop-filter: blur(var(--interface-glass-blur,19px)) saturate(145%) !important;
+}
