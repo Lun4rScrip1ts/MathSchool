@@ -5,12 +5,12 @@
 
     const style = document.createElement('link');
     style.rel = 'stylesheet';
-    style.href = '/assets/css/lunar-redesign.css?v=figma7';
+    style.href = '/assets/css/lunar-redesign.css?v=figma8';
     document.head.appendChild(style);
 
     const fixesStyle = document.createElement('link');
     fixesStyle.rel = 'stylesheet';
-    fixesStyle.href = '/assets/css/lunar-redesign-fixes.css?v=fix11';
+    fixesStyle.href = '/assets/css/lunar-redesign-fixes.css?v=fix12';
     document.head.appendChild(fixesStyle);
 
   const loadChatFixes = () => {
@@ -133,10 +133,6 @@
     if (!nav) return;
     const normalize = p => p.replace(/\/$/, '') || '/';
     const current = normalize(window.location.pathname);
-    if (current !== "/" && current !== "/index.html") {
-      nav.remove();
-      return;
-    }
     const links = [
       ['home','/','fa-house','Home'],
       ['friends','/friends','fa-user-group','Friends'],

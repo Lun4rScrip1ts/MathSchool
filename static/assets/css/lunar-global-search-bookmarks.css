@@ -772,3 +772,113 @@ body#no #frame-container iframe.active{
   .lunar-home .lunar-home-shortcut-add{min-height:88px!important;padding:7px!important;gap:7px!important}
   .lunar-home .lunar-home-shortcut-add .lunar-home-shortcut-icon{width:36px!important;height:36px!important;flex-basis:36px!important}
 }
+
+
+/* Shared search chrome on all normal Lunar pages. The proxy /tabs page keeps
+   its separate browser chrome and is intentionally not affected. */
+body.lunar-site-new-ui:not(#no) #lunar-global-chrome:not(.lunar-global-chrome-tabs){
+  left:0!important;
+  right:0!important;
+  width:100vw!important;
+  max-width:none!important;
+  margin:0!important;
+  box-sizing:border-box!important;
+}
+body.lunar-site-new-ui:not(#no) #lunar-global-chrome:not(.lunar-global-chrome-tabs) .lunar-global-searchbar{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) auto!important;
+  align-items:center!important;
+  gap:16px!important;
+  width:100%!important;
+  padding:0 22px!important;
+  box-sizing:border-box!important;
+}
+body.lunar-site-new-ui:not(#no) #lunar-global-chrome:not(.lunar-global-chrome-tabs) .lunar-global-mark{
+  display:none!important;
+}
+body.lunar-site-new-ui:not(#no) #lunar-global-chrome:not(.lunar-global-chrome-tabs) .lunar-global-search-form{
+  grid-column:1!important;
+  justify-self:stretch!important;
+  width:100%!important;
+  max-width:980px!important;
+  margin:0!important;
+}
+body.lunar-site-new-ui:not(#no) #lunar-global-chrome:not(.lunar-global-chrome-tabs) .lunar-global-profile-actions{
+  grid-column:2!important;
+  justify-self:end!important;
+  margin:0!important;
+}
+
+/* Glass Effect setting: translucent top-bar, search field and every chrome button. */
+body.interface-glass.lunar-site-new-ui:not(#no) #lunar-global-chrome:not(.lunar-global-chrome-tabs){
+  background:rgba(18,22,29,var(--interface-glass-alpha,.54))!important;
+  border-bottom:1px solid rgba(255,255,255,.16)!important;
+  box-shadow:0 14px 38px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.08)!important;
+  -webkit-backdrop-filter:blur(var(--interface-glass-blur,19px)) saturate(145%)!important;
+  backdrop-filter:blur(var(--interface-glass-blur,19px)) saturate(145%)!important;
+}
+body.interface-glass.lunar-site-new-ui:not(#no) #lunar-global-chrome:not(.lunar-global-chrome-tabs) .lunar-global-searchbar,
+body.interface-glass.lunar-site-new-ui:not(#no) #lunar-global-chrome:not(.lunar-global-chrome-tabs) .lunar-bookmarks-bar{
+  background:transparent!important;
+}
+body.interface-glass.lunar-site-new-ui:not(#no) #lunar-global-chrome:not(.lunar-global-chrome-tabs) .lunar-global-search-form{
+  background:rgba(255,255,255,.105)!important;
+  border:1px solid rgba(255,255,255,.20)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 6px 22px rgba(0,0,0,.12)!important;
+  -webkit-backdrop-filter:blur(calc(var(--interface-glass-blur,19px) * .8)) saturate(145%)!important;
+  backdrop-filter:blur(calc(var(--interface-glass-blur,19px) * .8)) saturate(145%)!important;
+}
+body.interface-glass.lunar-site-new-ui:not(#no) #lunar-global-chrome:not(.lunar-global-chrome-tabs) .lunar-global-search-form:focus-within{
+  background:rgba(255,255,255,.15)!important;
+  border-color:rgba(255,255,255,.30)!important;
+  box-shadow:0 0 0 3px rgba(255,255,255,.075),0 9px 26px rgba(0,0,0,.16)!important;
+}
+body.interface-glass.lunar-site-new-ui:not(#no) #lunar-global-chrome:not(.lunar-global-chrome-tabs) .lunar-global-action,
+body.interface-glass.lunar-site-new-ui:not(#no) #lunar-global-chrome:not(.lunar-global-chrome-tabs) .lunar-global-account,
+body.interface-glass.lunar-site-new-ui:not(#no) #lunar-global-chrome:not(.lunar-global-chrome-tabs) .lunar-global-search-submit,
+body.interface-glass.lunar-site-new-ui:not(#no) #lunar-global-chrome:not(.lunar-global-chrome-tabs) .lunar-bookmark-add,
+body.interface-glass.lunar-site-new-ui:not(#no) #lunar-global-chrome:not(.lunar-global-chrome-tabs) .lunar-bookmark-chip{
+  background:rgba(255,255,255,.10)!important;
+  border:1px solid rgba(255,255,255,.19)!important;
+  color:rgba(248,250,255,.94)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.11),0 5px 16px rgba(0,0,0,.10)!important;
+  -webkit-backdrop-filter:blur(calc(var(--interface-glass-blur,19px) * .75)) saturate(145%)!important;
+  backdrop-filter:blur(calc(var(--interface-glass-blur,19px) * .75)) saturate(145%)!important;
+}
+body.interface-glass.lunar-site-new-ui:not(#no) #lunar-global-chrome:not(.lunar-global-chrome-tabs) .lunar-global-search-submit{
+  border-radius:999px!important;
+  background:rgba(220,226,241,.20)!important;
+}
+body.interface-glass.lunar-site-new-ui:not(#no) #lunar-global-chrome:not(.lunar-global-chrome-tabs) .lunar-global-action:hover,
+body.interface-glass.lunar-site-new-ui:not(#no) #lunar-global-chrome:not(.lunar-global-chrome-tabs) .lunar-global-account:hover,
+body.interface-glass.lunar-site-new-ui:not(#no) #lunar-global-chrome:not(.lunar-global-chrome-tabs) .lunar-global-search-submit:hover,
+body.interface-glass.lunar-site-new-ui:not(#no) #lunar-global-chrome:not(.lunar-global-chrome-tabs) .lunar-bookmark-add:hover{
+  background:rgba(255,255,255,.18)!important;
+  border-color:rgba(255,255,255,.29)!important;
+  color:#fff!important;
+  filter:none!important;
+}
+body.interface-glass.lunar-site-new-ui:not(#no) #lunar-global-chrome:not(.lunar-global-chrome-tabs) .lunar-bookmark-open{
+  color:rgba(250,251,255,.88)!important;
+}
+@media(max-width:900px){
+  body.lunar-site-new-ui:not(#no) #lunar-global-chrome:not(.lunar-global-chrome-tabs) .lunar-global-searchbar{
+    grid-template-columns:minmax(0,1fr) auto!important;
+    padding:0 12px!important;
+    gap:9px!important;
+  }
+  body.lunar-site-new-ui:not(#no) #lunar-global-chrome:not(.lunar-global-chrome-tabs) .lunar-global-search-form{
+    grid-column:1!important;
+    max-width:none!important;
+  }
+  body.lunar-site-new-ui:not(#no) #lunar-global-chrome:not(.lunar-global-chrome-tabs) .lunar-global-profile-actions{
+    grid-column:2!important;
+  }
+}
+@media(max-width:620px){
+  body.lunar-site-new-ui:not(#no) #lunar-global-chrome:not(.lunar-global-chrome-tabs) .lunar-global-searchbar{
+    grid-template-columns:minmax(0,1fr) auto!important;
+    padding:0 8px!important;
+    gap:6px!important;
+  }
+}

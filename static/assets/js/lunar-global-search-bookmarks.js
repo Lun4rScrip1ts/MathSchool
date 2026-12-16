@@ -340,7 +340,7 @@
       root.innerHTML='<nav class="lunar-bookmarks-bar" aria-label="Bookmarks"><div class="lunar-bookmark-list"></div><button type="button" class="lunar-bookmark-add"><i class="fa-solid fa-plus"></i><span>Add shortcut</span></button>'+profileActions+'</nav>';
     } else {
       root.innerHTML=
-        '<header class="lunar-global-searchbar"><a class="lunar-global-mark" href="/" aria-label="Home" title="Home"><i class="fa-solid fa-house" aria-hidden="true"></i></a>'+
+        '<header class="lunar-global-searchbar">'+
         '<form class="lunar-global-search-form" role="search"><i class="fa-solid fa-magnifying-glass lunar-global-search-icon"></i><input class="lunar-global-search-input" type="search" placeholder="Search or enter a URL" autocomplete="off" spellcheck="false" aria-label="Search or enter a URL"><button class="lunar-global-search-submit" type="submit">Search</button></form>'+
         profileActions+'</header>'+
         '<nav class="lunar-bookmarks-bar" aria-label="Bookmarks"><div class="lunar-bookmark-list"></div><button type="button" class="lunar-bookmark-add"><i class="fa-solid fa-plus"></i><span>Add shortcut</span></button></nav>';
