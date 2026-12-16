@@ -747,3 +747,39 @@ body#no > #frame-container > iframe.active { display:block !important; }
   }
   body#no > .browser-bar .browser-post { margin-left:4px !important; }
 }
+
+
+/* Final hard boundary for the proxied web viewport. */
+body#no > #frame-container {
+  position:fixed!important;
+  top:96px!important;
+  right:0!important;
+  bottom:0!important;
+  left:0!important;
+  width:100vw!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  margin:0!important;
+  padding:0!important;
+  overflow:hidden!important;
+  box-sizing:border-box!important;
+  contain:layout paint!important;
+}
+body#no > #frame-container > iframe,
+body#no > #frame-container > iframe.active {
+  position:absolute!important;
+  top:0!important;
+  right:0!important;
+  bottom:0!important;
+  left:0!important;
+  width:100%!important;
+  height:100%!important;
+  min-height:0!important;
+  max-height:none!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  box-sizing:border-box!important;
+  transform:none!important;
+}

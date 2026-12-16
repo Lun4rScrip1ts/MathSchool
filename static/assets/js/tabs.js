@@ -352,6 +352,57 @@ document.addEventListener("DOMContentLoaded", () => {
   const addTabButton = document.getElementById("add-tab");
   const tabList = document.getElementById("tab-list");
   const iframeContainer = document.getElementById("frame-container");
+
+  // Lock the proxy iframe to the available viewport. Older percentage-based
+  // iframe rules could stack with the fixed toolbar offset and create a blank box.
+  const PROXY_CHROME_HEIGHT = 96;
+  function lockProxyViewport() {
+    if (!iframeContainer) return;
+    const containerStyles = {
+      position: "fixed",
+      top: PROXY_CHROME_HEIGHT + "px",
+      left: "0",
+      right: "0",
+      bottom: "0",
+      width: "100vw",
+      height: "auto",
+      minHeight: "0",
+      maxHeight: "none",
+      margin: "0",
+      padding: "0",
+      overflow: "hidden",
+      boxSizing: "border-box",
+      zIndex: "10"
+    };
+    for (const [property, value] of Object.entries(containerStyles)) {
+      iframeContainer.style.setProperty(property.replace(/[A-Z]/g, match => "-" + match.toLowerCase()), value, "important");
+    }
+    for (const frame of iframeContainer.querySelectorAll("iframe")) {
+      const frameStyles = {
+        position: "absolute",
+        top: "0",
+        right: "0",
+        bottom: "0",
+        left: "0",
+        width: "100%",
+        height: "100%",
+        minHeight: "0",
+        maxHeight: "none",
+        margin: "0",
+        padding: "0",
+        border: "0",
+        boxSizing: "border-box"
+      };
+      for (const [property, value] of Object.entries(frameStyles)) {
+        frame.style.setProperty(property.replace(/[A-Z]/g, match => "-" + match.toLowerCase()), value, "important");
+      }
+    }
+  }
+  lockProxyViewport();
+  const proxyFrameObserver = new MutationObserver(lockProxyViewport);
+  proxyFrameObserver.observe(iframeContainer, { childList: true });
+  window.addEventListener("resize", lockProxyViewport, { passive: true });
+
   let tabCounter = 1;
 
   const hideHomeTab = () => {
@@ -507,6 +558,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     iframeContainer.appendChild(newIframe);
+    lockProxyViewport();
 
     if (window.__settled) {
       window.__settled().then(() => {
