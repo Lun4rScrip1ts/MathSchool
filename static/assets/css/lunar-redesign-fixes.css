@@ -1375,3 +1375,71 @@ body.lunar-site-new-ui.friends-rewrite:not(#no) #friends-send-form .friends-send
     max-width:36px!important;height:36px!important;
   }
 }
+
+
+/* Restore consistent icon tiles and make the sidebar chevron genuinely clickable. */
+body.lunar-site-new-ui:not(#no) .lunar-sidebar-items {
+  display:flex!important;
+  flex-direction:column!important;
+  flex-wrap:nowrap!important;
+  align-items:center!important;
+  align-content:flex-start!important;
+  justify-content:flex-start!important;
+}
+body.lunar-site-new-ui:not(#no) .lunar-side-link {
+  display:grid!important;
+  grid-template-columns:1fr!important;
+  place-items:center!important;
+  flex:0 0 46px!important;
+  width:46px!important;
+  min-width:46px!important;
+  max-width:46px!important;
+  height:46px!important;
+  min-height:46px!important;
+  max-height:46px!important;
+  margin:0 auto!important;
+  padding:0!important;
+  border-radius:14px!important;
+}
+body.lunar-site-new-ui:not(#no) .lunar-side-link i {
+  display:grid!important;
+  place-items:center!important;
+  width:24px!important;
+  height:24px!important;
+  margin:0!important;
+  font-size:21px!important;
+  line-height:1!important;
+}
+body.lunar-site-new-ui.lunar-sidebar-expanded:not(#no) .lunar-sidebar-items {
+  align-items:stretch!important;
+}
+body.lunar-site-new-ui.lunar-sidebar-expanded:not(#no) .lunar-side-link {
+  display:flex!important;
+  flex-direction:row!important;
+  justify-content:flex-start!important;
+  flex:0 0 42px!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:none!important;
+  height:42px!important;
+  min-height:42px!important;
+  max-height:42px!important;
+  margin:0!important;
+  padding:0 11px!important;
+  border-radius:12px!important;
+}
+body.lunar-site-new-ui.lunar-sidebar-expanded:not(#no) .lunar-side-link i {
+  flex:0 0 22px!important;
+  width:22px!important;
+  height:22px!important;
+  font-size:18px!important;
+}
+.lunar-sidebar-toggle {
+  pointer-events:auto!important;
+  touch-action:manipulation!important;
+  cursor:pointer!important;
+  z-index:2147483000!important;
+}
+body.lunar-site-new-ui:not(#no) > .nav-bar .lunar-sidebar-toggle {
+  pointer-events:auto!important;
+}

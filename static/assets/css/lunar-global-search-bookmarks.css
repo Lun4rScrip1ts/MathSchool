@@ -1025,3 +1025,10 @@ body.interface-glass.lunar-site-new-ui.lunar-home #lunar-global-chrome .lunar-gl
 body.interface-glass.lunar-site-new-ui.lunar-home #lunar-global-chrome .lunar-global-search-form:focus-within {
   background:rgba(255,255,255,.075)!important;border-color:rgba(255,255,255,.32)!important;
 }
+
+
+/* Use only the fixed top URL bar on Home; hide the legacy center-of-page search duplicate. */
+body.lunar-site-new-ui.lunar-home .main > .search-container,
+body.lunar-site-new-ui.lunar-home .main .search-container {
+  display:none!important;
+}
