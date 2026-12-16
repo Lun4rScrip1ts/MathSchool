@@ -333,7 +333,7 @@
     const profileActions='<div class="lunar-global-profile-actions">'+
       '<button type="button" class="lunar-global-action lunar-global-tabs" title="Open tabs" aria-label="Open tabs"><i class="fa-solid fa-layer-group" aria-hidden="true"></i></button>'+
       '<button type="button" class="lunar-global-action lunar-global-fullscreen" title="Enter fullscreen" aria-label="Enter fullscreen" aria-pressed="false"><i class="fa-solid fa-expand" aria-hidden="true"></i></button>'+
-      '<button type="button" class="lunar-global-account lunar-global-account-avatar" aria-haspopup="dialog" aria-expanded="false" aria-label="Open account panel" title="Account"><span>A</span></button>'+
+      '<a class="lunar-global-account lunar-global-account-avatar" href="/account" aria-label="View profile" title="View profile"><span>A</span></a>'+
       '<a class="lunar-global-account lunar-global-account-edit" href="/account" aria-label="Edit profile" title="Edit profile"><i class="fa-solid fa-pen" aria-hidden="true"></i></a></div>';
     if(tabsPage) {
       root.classList.add("lunar-global-chrome-tabs");
@@ -390,8 +390,7 @@
       const displayName=String(data.user.displayName||data.user.username||"Account");
       if(data.user.avatarUrl){const img=document.createElement("img");img.src=data.user.avatarUrl;img.alt="";account.replaceChildren(img);}
       else account.querySelector("span").textContent=displayName.slice(0,1).toUpperCase();
-      account.setAttribute("aria-haspopup","dialog");
-      account.setAttribute("aria-expanded","false");
+      account.href="/profile/"+encodeURIComponent(String(data.user.username||""));
       account.title=displayName;
       root.querySelector(".lunar-global-account-edit").title="Edit profile for "+displayName;
     }).catch(()=>{});
