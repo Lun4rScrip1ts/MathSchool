@@ -39,6 +39,7 @@ const server = http.createServer();
 const app = express();
 app.set("trust proxy", 1);
 const PORT = Number(process.env.PORT) || 16723;
+const RELEASE_MARKER = "lunar-wispbyte-bind-check-20261216";
 
 wisp.options.allow_loopback_ips = false;
 wisp.options.allow_private_ips = false;
@@ -191,7 +192,7 @@ server.listen(PORT, "0.0.0.0", () => {
   const address = server.address();
   const host = address && typeof address === "object" ? address.address : "unknown";
   const port = address && typeof address === "object" ? address.port : PORT;
-  console.log(chalk.green(`🌍 HTTP server bound to ${host}:${port}`));
+  console.log(chalk.green(`[LUNAR DEPLOY ${RELEASE_MARKER}] HTTP server bound to ${host}:${port}`));
 });
 
 const backupVariables = ["BACKUP_S3_ENDPOINT", "BACKUP_S3_BUCKET", "BACKUP_S3_ACCESS_KEY_ID", "BACKUP_S3_SECRET_ACCESS_KEY"];
