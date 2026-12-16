@@ -340,3 +340,185 @@ body.interface-glass.friends-rewrite .friends-tag-modal>section{
   .dm-message-toolbar{opacity:1;visibility:visible;transform:none;top:4px;right:8px}
   .dm-quick-reactions{display:none}
 }
+
+/* Stable Friends workspace: no manual resizing needed to reach the composer. */
+html:has(body.friends-rewrite),
+body.friends-rewrite {
+  width:100%!important;
+  height:100%!important;
+  min-height:100%!important;
+  margin:0!important;
+  overflow:hidden!important;
+}
+body.friends-rewrite .friends-shell {
+  position:fixed!important;
+  inset:88px 14px 14px 14px!important;
+  width:auto!important;
+  height:auto!important;
+  min-width:0!important;
+  min-height:0!important;
+  max-width:none!important;
+  max-height:none!important;
+  margin:0!important;
+  padding:0!important;
+  display:grid!important;
+  grid-template-columns:minmax(220px,280px) minmax(0,1fr)!important;
+  overflow:hidden!important;
+  contain:layout paint!important;
+}
+body.friends-rewrite .friends-sidebar,
+body.friends-rewrite .friends-chat {
+  min-width:0!important;
+  min-height:0!important;
+  height:100%!important;
+  max-height:100%!important;
+}
+body.friends-rewrite .friends-sidebar {
+  display:flex!important;
+  flex-direction:column!important;
+  overflow:hidden!important;
+}
+body.friends-rewrite .friends-list {
+  flex:1 1 auto!important;
+  min-height:0!important;
+  overflow-y:auto!important;
+}
+body.friends-rewrite .friends-chat {
+  position:relative!important;
+  display:flex!important;
+  flex-direction:column!important;
+  overflow:hidden!important;
+}
+body.friends-rewrite .friends-dm:not([hidden]) {
+  display:flex!important;
+  flex:1 1 auto!important;
+  flex-direction:column!important;
+  width:100%!important;
+  height:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  max-height:100%!important;
+  overflow:hidden!important;
+}
+body.friends-rewrite .dm-head,
+body.friends-rewrite .friends-reply-preview {
+  flex:0 0 auto!important;
+}
+body.friends-rewrite .friends-messages {
+  display:flex!important;
+  flex:1 1 auto!important;
+  min-width:0!important;
+  min-height:0!important;
+  height:auto!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain!important;
+}
+body.friends-rewrite .friends-send {
+  position:relative!important;
+  inset:auto!important;
+  z-index:5!important;
+  display:grid!important;
+  grid-template-columns:auto minmax(0,1fr) 42px!important;
+  grid-template-rows:minmax(42px,auto)!important;
+  align-items:center!important;
+  gap:8px!important;
+  flex:0 0 auto!important;
+  width:100%!important;
+  min-width:0!important;
+  min-height:66px!important;
+  height:auto!important;
+  max-height:none!important;
+  margin:0!important;
+  padding:10px 12px!important;
+  box-sizing:border-box!important;
+  overflow:visible!important;
+}
+body.friends-rewrite .friends-compose-tools {
+  grid-column:1!important;
+  grid-row:1!important;
+  display:flex!important;
+  flex:0 0 auto!important;
+  align-items:center!important;
+  gap:4px!important;
+  min-width:0!important;
+}
+body.friends-rewrite .friends-compose-tools button {
+  width:34px!important;
+  height:38px!important;
+  flex:0 0 34px!important;
+}
+body.friends-rewrite #friends-message {
+  display:block!important;
+  grid-column:2!important;
+  grid-row:1!important;
+  width:100%!important;
+  min-width:0!important;
+  min-height:42px!important;
+  height:42px!important;
+  max-height:42px!important;
+  margin:0!important;
+  padding:0 12px!important;
+  box-sizing:border-box!important;
+}
+body.friends-rewrite #friends-image-file[hidden] {
+  display:none!important;
+}
+body.friends-rewrite .friends-send .friends-send-submit {
+  display:grid!important;
+  grid-column:3!important;
+  grid-row:1!important;
+  place-items:center!important;
+  width:42px!important;
+  height:42px!important;
+  min-height:42px!important;
+  flex:none!important;
+  margin:0!important;
+}
+@media(max-width:760px) {
+  body.friends-rewrite .friends-shell {
+    inset:86px 8px 8px 8px!important;
+    grid-template-columns:minmax(112px,32%) minmax(0,1fr)!important;
+  }
+  body.friends-rewrite .friends-sidebar {
+    padding:8px!important;
+    gap:8px!important;
+  }
+  body.friends-rewrite .friends-send {
+    grid-template-columns:minmax(0,1fr) 40px!important;
+    grid-template-rows:34px 42px!important;
+    gap:6px!important;
+    min-height:90px!important;
+    padding:7px!important;
+  }
+  body.friends-rewrite .friends-compose-tools {
+    grid-column:1 / -1!important;
+    grid-row:1!important;
+  }
+  body.friends-rewrite .friends-compose-tools button {
+    width:30px!important;
+    height:32px!important;
+    flex-basis:30px!important;
+  }
+  body.friends-rewrite #friends-message {
+    grid-column:1!important;
+    grid-row:2!important;
+    height:42px!important;
+    min-height:42px!important;
+  }
+  body.friends-rewrite .friends-send .friends-send-submit {
+    grid-column:2!important;
+    grid-row:2!important;
+    width:40px!important;
+    height:42px!important;
+  }
+}
+@media(max-height:560px) and (min-width:761px) {
+  body.friends-rewrite .friends-shell {
+    inset:82px 12px 8px 12px!important;
+  }
+  body.friends-rewrite .friends-send {
+    min-height:58px!important;
+    padding:7px 10px!important;
+  }
+}
