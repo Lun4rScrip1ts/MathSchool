@@ -1,0 +1,45 @@
+/* Games and Apps layout: dock remains at the top and catalogue content never sits beneath it.
+   This stylesheet is loaded after the Lunar redesign overrides. Home and Web Proxy do not match. */
+body.lunar-site-new-ui:not(#no):has(#apps-container) > .nav-bar {
+  top: 14px !important;
+  bottom: 12px !important;
+}
+body.lunar-site-new-ui:not(#no):has(#apps-container) .input-c {
+  position: relative !important;
+  z-index: 2 !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  margin: 28px 24px 0 96px !important;
+  width: calc(100% - 120px) !important;
+  max-width: none !important;
+  box-sizing: border-box !important;
+}
+body.lunar-site-new-ui:not(#no):has(#apps-container) .input-c input {
+  flex: 1 1 auto !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+body.lunar-site-new-ui:not(#no):has(#apps-container) #apps-container {
+  position: relative !important;
+  z-index: 1 !important;
+  display: block !important;
+  margin: 16px 24px 48px 96px !important;
+  width: calc(100% - 120px) !important;
+  max-width: none !important;
+  box-sizing: border-box !important;
+}
+@media (max-width: 760px) {
+  body.lunar-site-new-ui:not(#no):has(#apps-container) > .nav-bar {
+    top: 12px !important;
+    bottom: 12px !important;
+  }
+  body.lunar-site-new-ui:not(#no):has(#apps-container) .input-c {
+    margin: 22px 14px 0 76px !important;
+    width: calc(100% - 90px) !important;
+  }
+  body.lunar-site-new-ui:not(#no):has(#apps-container) #apps-container {
+    margin: 14px 14px 32px 76px !important;
+    width: calc(100% - 90px) !important;
+  }
+}
