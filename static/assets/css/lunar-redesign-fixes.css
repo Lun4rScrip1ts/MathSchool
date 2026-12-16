@@ -1497,3 +1497,17 @@ body.interface-glass.lunar-site-new-ui:not(#no) .lunar-sidebar-toggle::before {
   -webkit-backdrop-filter: blur(var(--interface-glass-blur,19px)) saturate(140%);
   backdrop-filter: blur(var(--interface-glass-blur,19px)) saturate(140%);
 }
+
+/* In glass mode the visible glass stays on the small pseudo-element, not the full hit area. */
+body.interface-glass.lunar-site-new-ui:not(#no) .lunar-sidebar-toggle {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+body.interface-glass.lunar-site-new-ui:not(#no) .lunar-sidebar-toggle:hover,
+body.interface-glass.lunar-site-new-ui:not(#no) .lunar-sidebar-toggle:focus-visible {
+  background: transparent !important;
+  border-color: transparent !important;
+}
