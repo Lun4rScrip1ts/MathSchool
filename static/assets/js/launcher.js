@@ -1,5 +1,6 @@
-const isGamesPage = window.location.pathname === "/games";
-const isAppsPage = window.location.pathname === "/apps";
+const launcherPath = window.location.pathname.replace(/\/+$/, "");
+const isGamesPage = launcherPath === "/games" || launcherPath === "/games.html";
+const isAppsPage = launcherPath === "/apps" || launcherPath === "/apps.html";
 
 function getStorageKey(baseKey) {
   if (isGamesPage) return `G${baseKey}`;
