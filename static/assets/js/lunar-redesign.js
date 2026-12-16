@@ -10,8 +10,18 @@
 
     const fixesStyle = document.createElement('link');
     fixesStyle.rel = 'stylesheet';
-    fixesStyle.href = '/assets/css/lunar-redesign-fixes.css?v=fix13';
+    fixesStyle.href = '/assets/css/lunar-redesign-fixes.css?v=fix14';
     document.head.appendChild(fixesStyle);
+    
+    // Load launcher spacing last so it wins over the general redesign/fix styles.
+    if (document.getElementById("apps-container") && !document.querySelector('link[data-lunar-launcher-layout]')) {
+      const launcherLayout = document.createElement("link");
+      launcherLayout.rel = "stylesheet";
+      launcherLayout.href = "/assets/css/lunar-launcher-layout.css?v=1";
+      launcherLayout.dataset.lunarLauncherLayout = "true";
+      document.head.appendChild(launcherLayout);
+    }
+
 
   const loadChatFixes = () => {
     if (path !== '/chat' && path !== '/chat.html' && path !== '/friends' && path !== '/friends.html') return;
