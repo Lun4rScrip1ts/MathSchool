@@ -90,6 +90,19 @@ function reconstructSafeUrl(raw) {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+  // Shared spacing pass: keep regular pages clear of the fixed dock and reduce excess top whitespace.
+  const layoutPath = window.location.pathname.replace(/\\/+$/, "") || "/";
+  const isHomeLayout = layoutPath === "/" || layoutPath === "/index.html" || document.body.classList.contains("lunar-home");
+  const isProxyLayout = layoutPath === "/tabs" || layoutPath.startsWith("/proxy") || layoutPath.startsWith("/web-proxy");
+  if (!isHomeLayout && !isProxyLayout && !document.querySelector('link[data-lunar-layout-fixes]')) {
+    const layoutFixes = document.createElement("link");
+    layoutFixes.rel = "stylesheet";
+    layoutFixes.href = "/assets/css/lunar-layout-fixes.css?v=1";
+    layoutFixes.dataset.lunarLayoutFixes = "true";
+    document.head.appendChild(layoutFixes);
+  }
+
+
   // Load custom cursors on every Lunar page, not only Settings.
   // Settings has its own script tag, so this guard prevents duplicates.
   if (!window.LunarCustomCursors && !document.querySelector('script[src*="custom-cursors.js"],script[data-lunar-custom-cursors]')) {
