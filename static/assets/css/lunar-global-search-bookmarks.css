@@ -1032,3 +1032,34 @@ body.lunar-site-new-ui.lunar-home .main > .search-container,
 body.lunar-site-new-ui.lunar-home .main .search-container {
   display:none!important;
 }
+
+
+/* Keep the frontend workspace tabs clear and neutral; the active tab stays fully clickable. */
+#lunar-frontend-tabs-host .lunar-frontend-tab,
+#lunar-frontend-tabs-host .lunar-frontend-tab:hover,
+#lunar-frontend-tabs-host .lunar-frontend-tab.active,
+#lunar-frontend-tabs-host .lunar-frontend-tab.active:hover {
+  opacity: 1 !important;
+  background: transparent !important;
+  border-color: rgba(255,255,255,.09) !important;
+  box-shadow: none !important;
+  filter: none !important;
+}
+#lunar-frontend-tabs-host .lunar-frontend-tab-label,
+#lunar-frontend-tabs-host .lunar-frontend-tab-label:hover,
+#lunar-frontend-tabs-host .lunar-frontend-tab.active .lunar-frontend-tab-label {
+  opacity: 1 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  filter: none !important;
+}
+#lunar-frontend-tabs-host .lunar-frontend-tab.active .lunar-frontend-tab-label {
+  color: #fff !important;
+}
+#lunar-frontend-tabs-host .lunar-frontend-tab-close {
+  opacity: 1 !important;
+}
+#lunar-frontend-tabs-host .lunar-frontend-tab-close:hover {
+  background: rgba(255,255,255,.10) !important;
+  filter: none !important;
+}

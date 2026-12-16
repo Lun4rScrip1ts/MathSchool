@@ -1443,3 +1443,57 @@ body.lunar-site-new-ui.lunar-sidebar-expanded:not(#no) .lunar-side-link i {
 body.lunar-site-new-ui:not(#no) > .nav-bar .lunar-sidebar-toggle {
   pointer-events:auto!important;
 }
+
+
+/* Larger invisible hit target for the sidebar chevron; preserve its 28px visual. */
+.lunar-sidebar-toggle {
+  top: -3px !important;
+  left: 50% !important;
+  width: 48px !important;
+  min-width: 48px !important;
+  max-width: 48px !important;
+  height: 48px !important;
+  min-height: 48px !important;
+  max-height: 48px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 12px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  pointer-events: auto !important;
+  touch-action: manipulation !important;
+  -webkit-tap-highlight-color: transparent !important;
+}
+.lunar-sidebar-toggle::before {
+  content: "";
+  position: absolute;
+  inset: 10px;
+  border: 1px solid rgba(255,255,255,.15);
+  border-radius: 9px;
+  background: rgba(255,255,255,.07);
+  box-shadow: 0 4px 14px rgba(0,0,0,.12);
+  pointer-events: none;
+  transition: background .16s ease, border-color .16s ease;
+}
+.lunar-sidebar-toggle > i {
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+}
+.lunar-sidebar-toggle:hover,
+.lunar-sidebar-toggle:focus-visible {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+.lunar-sidebar-toggle:hover::before,
+.lunar-sidebar-toggle:focus-visible::before {
+  background: rgba(255,255,255,.15);
+  border-color: rgba(255,255,255,.27);
+}
+body.interface-glass.lunar-site-new-ui:not(#no) .lunar-sidebar-toggle::before {
+  border-color: rgba(255,255,255,.19);
+  background: rgba(24,29,40,var(--interface-glass-alpha,.54));
+  -webkit-backdrop-filter: blur(var(--interface-glass-blur,19px)) saturate(140%);
+  backdrop-filter: blur(var(--interface-glass-blur,19px)) saturate(140%);
+}
