@@ -128,11 +128,33 @@ document.addEventListener("DOMContentLoaded", () => {
     return /^data:video\/(mp4|webm|ogg);/i.test(String(value || "")) ||
       [".mp4",".webm",".ogv",".ogg"].some(extension => path.endsWith(extension));
   };
-  const readFileAsDataUrl = file => new Promise((resolve,reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result || ""));
-    reader.onerror = () => reject(new Error("Could not read the selected background."));
-    reader.readAsDataURL(file);
+  const uploadBackgroundBinary = (file, mimeType, onProgress) => new Promise((resolve,reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", "/api/backgrounds/upload");
+    xhr.withCredentials = true;
+    xhr.setRequestHeader("Content-Type", "application/octet-stream");
+    xhr.setRequestHeader("X-Background-Mime", mimeType);
+    xhr.upload.addEventListener("progress", event => {
+      if (event.lengthComputable && typeof onProgress === "function") {
+        onProgress(Math.round((event.loaded / event.total) * 100), event.loaded, event.total);
+      }
+    });
+    xhr.addEventListener("load", () => {
+      let result = {};
+      try { result = JSON.parse(xhr.responseText || "{}"); } catch {}
+      if (xhr.status < 200 || xhr.status >= 300) {
+        reject(new Error(result.error || (xhr.status === 401 ? "Sign in to upload animated GIFs and videos." : "Background upload failed.")));
+        return;
+      }
+      if (!result.url) {
+        reject(new Error("The server did not return a saved background URL."));
+        return;
+      }
+      resolve(result);
+    });
+    xhr.addEventListener("error", () => reject(new Error("Network error while uploading the background.")));
+    xhr.addEventListener("abort", () => reject(new Error("Background upload was cancelled.")));
+    xhr.send(file);
   });
 
   const readSavedBackgrounds = () => {
@@ -379,32 +401,38 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!videoLike && !gifLike && file.size > BACKGROUND_IMAGE_MAX_BYTES) { bgStatus.textContent = "Still images must be 8 MB or smaller."; return; }
 
     try {
-      bgStatus.textContent = "Preparing background media…";
-      let data;
-      if (videoLike || gifLike) {
-        data = await readFileAsDataUrl(file);
-        if (videoLike && !data.startsWith("data:" + videoMime + ";")) data = data.replace(/^data:[^;]+;/, "data:" + videoMime + ";");
-        if (gifLike && !data.startsWith("data:image/gif;")) data = data.replace(/^data:[^;]+;/, "data:image/gif;");
-      } else {
-        data = await readImage(file);
-      }
-      bgStatus.textContent = "Uploading background media…";
-      const response = await fetch("/api/chat/uploads", {
-        method: "POST",
-        credentials: "same-origin",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ kind: "background", data }),
-      });
       let backgroundValue = "";
-      if (response.ok) {
-        const result = await response.json();
-        if (!result.url) throw new Error("The server did not return a saved background URL.");
+      if (videoLike || gifLike) {
+        const mediaType = videoLike ? videoMime : "image/gif";
+        bgStatus.textContent = "Uploading background media… 0%";
+        const result = await uploadBackgroundBinary(file, mediaType, (percent, loaded, total) => {
+          bgStatus.textContent = "Uploading background media… " + percent + "% (" +
+            (loaded / (1024 * 1024)).toFixed(1) + " / " +
+            (total / (1024 * 1024)).toFixed(1) + " MB)";
+        });
         backgroundValue = result.url;
-      } else if (videoLike || gifLike) {
-        throw new Error("Sign in to upload and save animated GIF or video backgrounds. Large media files cannot be stored safely in browser settings.");
       } else {
-        backgroundValue = data;
+        bgStatus.textContent = "Preparing image…";
+        const data = await readImage(file);
+        bgStatus.textContent = "Uploading image…";
+        const response = await fetch("/api/chat/uploads", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ kind: "background", data }),
+        });
+        let result = {};
+        try { result = await response.json(); } catch {}
+        if (!response.ok) {
+          // Guests can retain the compressed still-image local fallback.
+          if (response.status === 401) backgroundValue = data;
+          else throw new Error(result.error || "Image upload failed.");
+        } else {
+          if (!result.url) throw new Error("The server did not return a saved background URL.");
+          backgroundValue = result.url;
+        }
       }
+
       rememberBackground(backgroundValue, file.name);
       store.set("backgroundImage", backgroundValue);
       store.set("backgroundMode", "custom");

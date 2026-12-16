@@ -357,7 +357,7 @@ function videoDataToFile(value) {
   const mimeType = match[1].toLowerCase();
   const extension = mimeType === "video/mp4" ? "mp4" : mimeType === "video/webm" ? "webm" : "ogv";
   const buffer = Buffer.from(match[2], "base64");
-  if (!buffer.length || buffer.length > MAX_PROFILE_VIDEO_BYTES) throw new Error("Videos must be 20 MB or smaller.");
+  if (!buffer.length || buffer.length > MAX_PROFILE_VIDEO_BYTES) throw new Error("Videos must be 50 MB or smaller.");
   return { extension, buffer };
 }
 
@@ -382,6 +382,37 @@ async function saveProfileBackground(dataUrl, userId) {
   const filename = userId + "-background-" + randomUUID() + "." + media.extension;
   await mkdir(UPLOAD_DIR, { recursive: true });
   await fs.writeFile(path.join(UPLOAD_DIR, filename), media.buffer, { mode: 0o644 });
+  return "/uploads/" + filename;
+}
+
+async function saveProfileBackgroundBuffer(buffer, mimeType, userId) {
+  const formats = {
+    "image/gif": { extension: "gif", maxBytes: MAX_PROFILE_GIF_BYTES },
+    "video/mp4": { extension: "mp4", maxBytes: MAX_PROFILE_VIDEO_BYTES },
+    "video/webm": { extension: "webm", maxBytes: MAX_PROFILE_VIDEO_BYTES },
+    "video/ogg": { extension: "ogv", maxBytes: MAX_PROFILE_VIDEO_BYTES },
+  };
+  const format = formats[String(mimeType || "").toLowerCase()];
+  if (!format) throw new Error("Use an animated GIF, MP4, WebM, or OGG/OGV video.");
+  if (!Buffer.isBuffer(buffer) || !buffer.length) throw new Error("The uploaded file was empty.");
+  if (buffer.length > format.maxBytes) {
+    throw new Error(format.extension === "gif" ? "Animated GIFs must be 25 MB or smaller." : "Videos must be 50 MB or smaller.");
+  }
+
+  // Check the file signature so the MIME header cannot disguise a different file type.
+  const validSignature =
+    format.extension === "gif"
+      ? buffer.length >= 6 && ["GIF87a", "GIF89a"].includes(buffer.toString("ascii", 0, 6))
+      : format.extension === "mp4"
+        ? buffer.length >= 12 && buffer.toString("ascii", 4, 8) === "ftyp"
+        : format.extension === "webm"
+          ? buffer.length >= 4 && buffer.subarray(0, 4).equals(Buffer.from([0x1a, 0x45, 0xdf, 0xa3]))
+          : buffer.length >= 4 && buffer.toString("ascii", 0, 4) === "OggS";
+  if (!validSignature) throw new Error("The file contents do not match the selected media format.");
+
+  const filename = userId + "-background-" + randomUUID() + "." + format.extension;
+  await mkdir(UPLOAD_DIR, { recursive: true });
+  await fs.writeFile(path.join(UPLOAD_DIR, filename), buffer, { mode: 0o644 });
   return "/uploads/" + filename;
 }
 
@@ -1787,6 +1818,22 @@ router.get("/chat/messages", (req, res) => {
   });
   res.set("Cache-Control", "no-store");
   res.json({ messages });
+});
+
+router.post("/backgrounds/upload", requireUser, express.raw({
+  type: "application/octet-stream",
+  limit: MAX_PROFILE_VIDEO_BYTES,
+}), async (req, res) => {
+  try {
+    const url = await saveProfileBackgroundBuffer(
+      req.body,
+      req.get("x-background-mime"),
+      req.user.id,
+    );
+    res.status(201).json({ url, kind: "background" });
+  } catch (error) {
+    res.status(400).json({ error: error.message || "Background upload failed." });
+  }
 });
 
 router.post("/chat/uploads", requireUser, async (req, res) => {
