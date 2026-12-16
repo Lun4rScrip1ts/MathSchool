@@ -91,7 +91,7 @@ function reconstructSafeUrl(raw) {
 
 document.addEventListener("DOMContentLoaded", () => {
   // Shared spacing pass: keep regular pages clear of the fixed dock and reduce excess top whitespace.
-  const layoutPath = window.location.pathname.replace(/\\/+$/, "") || "/";
+  const layoutPath = window.location.pathname.replace(/\/+$/, "") || "/";
   const isHomeLayout = layoutPath === "/" || layoutPath === "/index.html" || document.body.classList.contains("lunar-home");
   const isProxyLayout = layoutPath === "/tabs" || layoutPath.startsWith("/proxy") || layoutPath.startsWith("/web-proxy");
   if (!isHomeLayout && !isProxyLayout && !document.querySelector('link[data-lunar-layout-fixes]')) {
