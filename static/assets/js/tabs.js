@@ -271,13 +271,8 @@ window.addEventListener("load", () => {
     form.addEventListener("submit", async event => {
       event.preventDefault();
       const formValue = stripZeroWidth(input.value).trim();
-      let engine = store.get("engine");
-      if (!engine || engine === "https://search.brave.com/search?q=" || store.get("enginename") === "Brave") {
-        engine = "https://www.google.com/search?q=";
-        store.set("engine", engine);
-        store.set("enginename", "Google");
-      }
-      const url = isUrl(formValue) ? prependHttps(formValue) : `${engine}${encodeURIComponent(formValue)}`;
+      const engine = store.get("engine") || "https://search.brave.com/search?q=";
+      const url = isUrl(formValue) ? prependHttps(formValue) : `${engine}${formValue}`;
       await navigateActiveTab(url);
       input.blur();
     });
