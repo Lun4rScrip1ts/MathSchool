@@ -341,8 +341,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const hiding = tabSideNav.style.display !== "none";
     tabSideNav.style.display = hiding ? "none" : "";
-    activeIframe.style.top = hiding ? "5%" : "10%";
-    activeIframe.style.height = hiding ? "95%" : "90%";
+    activeIframe.style.top = "0";
+    activeIframe.style.height = "100%";
 
     const icon = tabToggleBtn.querySelector("i");
     icon.classList.toggle("fa-magnifying-glass-minus", !hiding);
