@@ -2619,7 +2619,6 @@ router.get("/friends/gifs/config", requireUser, (_req, res) => {
 const MAX_AI_CHATS_PER_USER = 50;
 const MAX_AI_MESSAGES_PER_CHAT = 100;
 const MAX_AI_TEXT_LENGTH = 20000;
-const MAX_AI_IMAGE_BYTES = 4 * 1024 * 1024;
 
 function publicAiChat(chat, includeMessages = false) {
   const result = {
@@ -2670,8 +2669,8 @@ router.delete("/ai/chats/:id", requireUser, async (req, res) => {
 });
 
 router.post("/ai/chats/:id/messages", requireUser, async (req, res) => {
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) return res.status(503).json({ error: "AI is not configured yet. Add GEMINI_API_KEY to your server environment variables." });
+  const apiKey = process.env.NOTRACK_API_KEY || process.env.NOTRACK_KEY;
+  if (!apiKey) return res.status(503).json({ error: "AI is not configured yet. Add NOTRACK_API_KEY to your server environment variables." });
 
   const chat = getUserAiChats(req.user.id).find(item => item.id === req.params.id);
   if (!chat) return res.status(404).json({ error: "Chat not found." });
@@ -2680,69 +2679,86 @@ router.post("/ai/chats/:id/messages", requireUser, async (req, res) => {
 
   const message = cleanText(req.body?.message, MAX_AI_TEXT_LENGTH);
   const attachments = Array.isArray(req.body?.attachments) ? req.body.attachments.slice(0, 3) : [];
-  const imageParts = [];
   const attachmentLabels = [];
   const documentTexts = [];
-  let totalImageBytes = 0;
 
   for (const attachment of attachments) {
     const name = cleanText(attachment?.name, 160) || "attachment";
     const type = String(attachment?.type || "").toLowerCase();
     attachmentLabels.push(name);
+
     if (type === "text/plain" || name.toLowerCase().endsWith(".txt")) {
       const text = typeof attachment?.text === "string" ? attachment.text.slice(0, 12000) : "";
       if (text) documentTexts.push("Contents of " + name + ":\n" + text);
       continue;
     }
-    if (!["image/png", "image/jpeg", "image/webp"].includes(type)) {
-      return res.status(400).json({ error: "Only .txt, PNG, JPG, and WEBP files are supported." });
+
+    if (type.startsWith("image/") || /\.(png|jpe?g|webp)$/i.test(name)) {
+      return res.status(400).json({ error: "NoTrack currently accepts text only. .txt documents work, but image uploads cannot be analyzed by this AI provider yet." });
     }
-    const dataUrl = typeof attachment?.data === "string" ? attachment.data : "";
-    const match = dataUrl.match(/^data:(image\/(?:png|jpeg|webp));base64,([A-Za-z0-9+/=]+)$/);
-    if (!match || match[1] !== type) return res.status(400).json({ error: "An uploaded image could not be read. Please choose it again." });
-    const buffer = Buffer.from(match[2], "base64");
-    totalImageBytes += buffer.length;
-    if (buffer.length > MAX_AI_IMAGE_BYTES || totalImageBytes > MAX_AI_IMAGE_BYTES) return res.status(413).json({ error: "Images must total 4 MB or less per message." });
-    imageParts.push({ inlineData: { mimeType: type, data: buffer.toString("base64") } });
+
+    return res.status(400).json({ error: "Only .txt files are supported by the configured AI provider." });
   }
 
   if (!message && !attachments.length) return res.status(400).json({ error: "Write a message or attach a file first." });
-  const userText = [message, ...documentTexts, ...imageParts.map((_, index) => "Please inspect attached image " + (index + 1) + ".")].filter(Boolean).join("\n\n").slice(0, MAX_AI_TEXT_LENGTH);
+
+  const userText = [message, ...documentTexts].filter(Boolean).join("\n\n").slice(0, MAX_AI_TEXT_LENGTH);
   const savedUserText = [message, ...documentTexts, ...attachmentLabels.map(name => "[Attachment: " + name + "]")].filter(Boolean).join("\n\n").slice(0, MAX_AI_TEXT_LENGTH);
-  const contents = chat.messages.slice(-12).map(item => ({
-    role: item.role === "assistant" ? "model" : "user",
-    parts: [{ text: String(item.content || "").slice(0, MAX_AI_TEXT_LENGTH) }],
+  const history = chat.messages.slice(-12).map(item => ({
+    role: item.role === "assistant" ? "assistant" : "user",
+    content: String(item.content || "").slice(0, MAX_AI_TEXT_LENGTH),
   }));
-  const currentParts = [{ text: userText || "Please analyze the attached file and help me understand it." }, ...imageParts];
-  contents.push({ role: "user", parts: currentParts });
+  const messages = [
+    {
+      role: "system",
+      content: "You are Lunar AI, a friendly and careful study assistant. Help users understand questions and attached text documents step by step. Be accurate, explain uncertainty, and keep responses clear and useful.",
+    },
+    ...history,
+    { role: "user", content: userText || "Please analyze the attached text document and help me understand it." },
+  ];
 
   let providerTimeout;
   try {
     const providerController = new AbortController();
     providerTimeout = setTimeout(() => providerController.abort(), 45000);
-    const model = cleanText(process.env.GEMINI_MODEL, 80) || "gemini-3.6-flash";
-    const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent?key=" + encodeURIComponent(apiKey), {
+    const response = await fetch("https://api.notrack.ai/v1/chat/completions", {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: {
+        "authorization": "Bearer " + apiKey,
+        "content-type": "application/json",
+      },
       body: JSON.stringify({
-        systemInstruction: { parts: [{ text: "You are Lunar AI, a friendly and careful study assistant. Help users understand questions and images step by step. Be accurate, explain uncertainty, and do not claim to see details that are unclear. Keep responses clear and useful." }] },
-        contents,
-        generationConfig: { temperature: 0.7, maxOutputTokens: 1200 },
+        model: "notrack-uncensored",
+        messages,
+        temperature: 0.7,
+        max_tokens: 1200,
       }),
       signal: providerController.signal,
     });
     clearTimeout(providerTimeout);
     const data = await response.json().catch(() => ({}));
     if (!response.ok) {
-      const providerMessage = cleanText(data?.error?.message, 300);
-      console.warn("[Lunar AI] Provider request failed:", response.status, providerMessage);
-      return res.status(502).json({ error: response.status === 429 ? "The free AI limit has been reached. Try again later." : "The AI provider could not answer right now. Check the server API key and model settings." });
+      const providerMessage = cleanText(data?.error?.message || data?.message, 300);
+      console.warn("[Lunar AI] NoTrack request failed:", response.status, providerMessage);
+      if (response.status === 401) {
+        return res.status(502).json({ error: "NoTrack rejected the API key. Check the NOTRACK_API_KEY server variable." });
+      }
+      if (response.status === 402) {
+        return res.status(502).json({ error: "The NoTrack API account has run out of available credit." });
+      }
+      if (response.status === 429) {
+        return res.status(502).json({ error: "NoTrack is busy or the API rate limit was reached. Please try again shortly." });
+      }
+      return res.status(502).json({ error: "NoTrack could not answer right now. Please try again in a moment." });
     }
-    const answer = (Array.isArray(data?.candidates?.[0]?.content?.parts) ? data.candidates[0].content.parts.map(part => part.text || "").join("") : "").trim();
+
+    const answer = (typeof data?.choices?.[0]?.message?.content === "string"
+      ? data.choices[0].message.content
+      : "").trim();
     if (!answer) return res.status(502).json({ error: "The AI returned an empty response. Please try again." });
 
     const now = new Date().toISOString();
-    const userEntry = { id: randomUUID(), role: "user", content: savedUserText || "Please analyze the attached file.", attachments: attachmentLabels, createdAt: now };
+    const userEntry = { id: randomUUID(), role: "user", content: savedUserText || "Please analyze the attached text document.", attachments: attachmentLabels, createdAt: now };
     const assistantEntry = { id: randomUUID(), role: "assistant", content: answer, attachments: [], createdAt: new Date().toISOString() };
     chat.messages.push(userEntry, assistantEntry);
     if (chat.messages.length > MAX_AI_MESSAGES_PER_CHAT) chat.messages.splice(0, chat.messages.length - MAX_AI_MESSAGES_PER_CHAT);
@@ -2752,11 +2768,10 @@ router.post("/ai/chats/:id/messages", requireUser, async (req, res) => {
     res.json({ chat: publicAiChat(chat, true), answer });
   } catch (error) {
     if (providerTimeout) clearTimeout(providerTimeout);
-    console.warn("[Lunar AI] Request failed:", error.message);
+    console.warn("[Lunar AI] NoTrack request failed:", error.message);
     res.status(502).json({ error: "Could not reach the AI provider. Please try again in a moment." });
   }
 });
-
 await loadState();
 
 export default router;
