@@ -462,3 +462,21 @@ body:not(.interface-glass) .nav-bar {
   background: var(--surface-card, #11151d) !important;
 }
 
+
+
+/* Lightweight site-wide hover response for buttons and button-like controls.
+   Only the hovered control receives the effect; no scripts or looping animations. */
+:is(button,input[type="button"],input[type="submit"],input[type="reset"],a[role="button"],[role="button"],.key-button,.lunar-select-trigger,.donate-action,.navbar-link,.lunar-side-link) {
+  transition: filter 160ms ease, box-shadow 160ms ease, background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+@media (hover: hover) {
+  :is(button,input[type="button"],input[type="submit"],input[type="reset"],a[role="button"],[role="button"],.key-button,.lunar-select-trigger,.donate-action,.navbar-link,.lunar-side-link):not(:disabled):not([aria-disabled="true"]):hover {
+    filter: brightness(1.055) drop-shadow(0 2px 7px rgba(155, 134, 255, .16));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(button,input[type="button"],input[type="submit"],input[type="reset"],a[role="button"],[role="button"],.key-button,.lunar-select-trigger,.donate-action,.navbar-link,.lunar-side-link) {
+    transition-duration: 0.01ms !important;
+  }
+}
