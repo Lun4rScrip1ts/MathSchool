@@ -38,7 +38,7 @@ if (vendorMap) {
 const server = http.createServer();
 const app = express();
 app.set("trust proxy", 1);
-const PORT = Number(process.env.PORT) || 16723;
+const PORT = Number(process.env.PORT) || 9774;
 
 wisp.options.allow_loopback_ips = false;
 wisp.options.allow_private_ips = false;
@@ -182,7 +182,10 @@ server.on("upgrade", (req, socket, head) => {
 });
 
 server.on("listening", () => {
-  console.log(chalk.green(`🌍 Server is running on http://localhost:${PORT}`));
+  const address = server.address();
+  const host = address && typeof address === "object" ? address.address : "unknown";
+  const port = address && typeof address === "object" ? address.port : PORT;
+  console.log(chalk.green(`🌍 Server is running on http://${host}:${port}`));
 });
 
 server.listen({ port: PORT, host: "0.0.0.0" });
