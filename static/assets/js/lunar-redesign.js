@@ -15,14 +15,6 @@
     
 
     
-    // Load launcher spacing last so it wins over the general redesign/fix styles.
-    if (document.getElementById("apps-container") && !document.querySelector('link[data-lunar-launcher-layout]')) {
-      const launcherLayout = document.createElement("link");
-      launcherLayout.rel = "stylesheet";
-      launcherLayout.href = "/assets/css/lunar-launcher-layout.css?v=1";
-      launcherLayout.dataset.lunarLauncherLayout = "true";
-      document.head.appendChild(launcherLayout);
-    }
 
 
   const loadChatFixes = () => {
