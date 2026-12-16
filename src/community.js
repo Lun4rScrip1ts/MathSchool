@@ -21,7 +21,8 @@ const MAX_MESSAGES = 500;
 const MAX_MESSAGE_LENGTH = 500;
 const MAX_USERS = 10000;
 const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
-const MAX_PROFILE_VIDEO_BYTES = 20 * 1024 * 1024;
+const MAX_PROFILE_GIF_BYTES = 25 * 1024 * 1024;
+const MAX_PROFILE_VIDEO_BYTES = 50 * 1024 * 1024;
 const MAX_STICKERS = 100;
 const MAX_PROFILE_ROLES = 12;
 const PROFILE_ROLE_MAX = 32;
@@ -337,13 +338,15 @@ function getRememberedAccounts(req) {
   return result;
 }
 
-function imageDataToFile(value) {
+function imageDataToFile(value, maxBytes = MAX_IMAGE_BYTES) {
   if (typeof value !== "string" || !value.startsWith("data:image/")) return null;
   const match = value.match(/^data:image\/(png|jpeg|jpg|webp|gif);base64,([A-Za-z0-9+/=]+)$/i);
   if (!match) throw new Error("Only PNG, JPG, WEBP, or GIF images are supported.");
   const extension = match[1].toLowerCase() === "jpeg" || match[1].toLowerCase() === "jpg" ? "jpg" : match[1].toLowerCase();
   const buffer = Buffer.from(match[2], "base64");
-  if (!buffer.length || buffer.length > MAX_IMAGE_BYTES) throw new Error("Images must be smaller than 8 MB.");
+  if (!buffer.length || buffer.length > maxBytes) {
+    throw new Error(maxBytes === MAX_PROFILE_GIF_BYTES ? "Animated GIFs must be 25 MB or smaller." : "Images must be smaller than 8 MB.");
+  }
   return { extension, buffer };
 }
 
@@ -370,7 +373,11 @@ async function saveImage(dataUrl, userId, kind) {
 
 async function saveProfileBackground(dataUrl, userId) {
   if (!dataUrl) return "";
-  const media = String(dataUrl).startsWith("data:video/") ? videoDataToFile(dataUrl) : imageDataToFile(dataUrl);
+  const media = String(dataUrl).startsWith("data:video/")
+    ? videoDataToFile(dataUrl)
+    : String(dataUrl).startsWith("data:image/gif;")
+      ? imageDataToFile(dataUrl, MAX_PROFILE_GIF_BYTES)
+      : imageDataToFile(dataUrl);
   if (!media) throw new Error("Invalid profile background upload.");
   const filename = userId + "-background-" + randomUUID() + "." + media.extension;
   await mkdir(UPLOAD_DIR, { recursive: true });
@@ -1783,10 +1790,12 @@ router.get("/chat/messages", (req, res) => {
 });
 
 router.post("/chat/uploads", requireUser, async (req, res) => {
-  const kind = ["image","gif","sticker"].includes(req.body?.kind) ? req.body.kind : "image";
+  const kind = ["image","gif","sticker","background"].includes(req.body?.kind) ? req.body.kind : "image";
   try {
-    const url = await saveImage(req.body?.data, req.user.id, "chat-" + kind);
-    if (!url) return res.status(400).json({ error: "Choose an image first." });
+    const url = kind === "background"
+      ? await saveProfileBackground(req.body?.data, req.user.id)
+      : await saveImage(req.body?.data, req.user.id, "chat-" + kind);
+    if (!url) return res.status(400).json({ error: "Choose a file first." });
     res.status(201).json({ url, kind });
   } catch (error) {
     res.status(400).json({ error: error.message });

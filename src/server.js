@@ -67,7 +67,7 @@ if (config.challenge !== false) {
 mountGhGames(app);
 
 app.use(cookieParser());
-app.use(express.json({ limit: "32mb" }));
+app.use(express.json({ limit: "72mb" }));
 app.use(express.urlencoded({ extended: true }));
 
 app.use("/api", generalLimiter);

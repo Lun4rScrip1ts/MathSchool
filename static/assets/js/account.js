@@ -339,10 +339,10 @@
         const animatedGif=file.type==="image/gif"||/\.gif$/i.test(file.name||"");
         if(videoLike){
           if(!videoMime)throw new Error("Background videos must be MP4, WebM, or OGG/OGV.");
-          if(file.size>20*1024*1024)throw new Error("Videos must be 20 MB or smaller.");
+          if(file.size>50*1024*1024)throw new Error("Videos must be 50 MB or smaller.");
           data=await readFileData(file,videoMime);
         }else if(animatedGif){
-          if(file.size>8*1024*1024)throw new Error("Images must be 8 MB or smaller.");
+          if(file.size>25*1024*1024)throw new Error("Animated GIFs must be 25 MB or smaller.");
           data=await readFileData(file,"image/gif");
         }else{
           if(file.size>8*1024*1024)throw new Error("Images must be 8 MB or smaller.");
