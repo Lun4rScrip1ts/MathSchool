@@ -1005,3 +1005,23 @@ body.interface-glass.lunar-site-new-ui:not(#no) #lunar-global-chrome:not(.lunar-
   -webkit-backdrop-filter:blur(calc(var(--interface-glass-blur,19px) * .75)) saturate(145%)!important;
   backdrop-filter:blur(calc(var(--interface-glass-blur,19px) * .75)) saturate(145%)!important;
 }
+
+
+/* Clear translucent Home URL field in Glass mode, with high-contrast typed text. */
+body.interface-glass.lunar-site-new-ui.lunar-home #lunar-global-chrome:not(.lunar-global-chrome-tabs) .lunar-global-search-form {
+  background:rgba(255,255,255,.045)!important;border:1px solid rgba(255,255,255,.22)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 6px 22px rgba(0,0,0,.10)!important;
+  -webkit-backdrop-filter:blur(var(--interface-glass-blur,19px)) saturate(150%)!important;
+  backdrop-filter:blur(var(--interface-glass-blur,19px)) saturate(150%)!important;
+}
+body.interface-glass.lunar-site-new-ui.lunar-home #lunar-global-chrome .lunar-global-search-input {
+  background:transparent!important;border:0!important;color:#fff!important;-webkit-text-fill-color:#fff!important;
+  caret-color:#fff!important;text-shadow:0 1px 2px rgba(0,0,0,.22)!important;box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+body.interface-glass.lunar-site-new-ui.lunar-home #lunar-global-chrome .lunar-global-search-input::placeholder {
+  color:rgba(245,247,255,.72)!important;-webkit-text-fill-color:rgba(245,247,255,.72)!important;
+}
+body.interface-glass.lunar-site-new-ui.lunar-home #lunar-global-chrome .lunar-global-search-form:focus-within {
+  background:rgba(255,255,255,.075)!important;border-color:rgba(255,255,255,.32)!important;
+}

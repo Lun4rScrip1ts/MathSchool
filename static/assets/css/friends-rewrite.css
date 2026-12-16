@@ -896,3 +896,71 @@ body.friends-rewrite .friends-send .friends-send-submit {
     width:36px!important;min-width:36px!important;max-width:36px!important;flex-basis:36px!important;
   }
 }
+
+
+/* Friends panel is fixed and must not inherit generic page-width rules. */
+body.friends-rewrite .friends-shell {
+  position:fixed!important;
+  left:calc(var(--lunar-sidebar-width,76px) + (100vw - var(--lunar-sidebar-width,76px))/2)!important;
+  top:50%!important;right:auto!important;bottom:auto!important;
+  width:min(900px,calc(100vw - var(--lunar-sidebar-width,76px) - 40px))!important;
+  max-width:calc(100vw - var(--lunar-sidebar-width,76px) - 40px)!important;
+  height:min(700px,calc(100dvh - 120px))!important;max-height:calc(100dvh - 120px)!important;
+  min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;
+  transform:translate(-50%,-50%)!important;display:grid!important;
+  grid-template-columns:minmax(190px,230px) minmax(0,1fr)!important;
+  overflow:hidden!important;box-sizing:border-box!important;
+}
+body.friends-rewrite .friends-shell *,
+body.friends-rewrite .friends-shell *::before,
+body.friends-rewrite .friends-shell *::after {box-sizing:border-box}
+body.friends-rewrite .friends-chat,
+body.friends-rewrite .friends-dm:not([hidden]),
+body.friends-rewrite .friends-messages,
+body.friends-rewrite #friends-send-form {min-width:0!important;max-width:100%!important}
+body.friends-rewrite .friends-send {
+  display:flex!important;flex-flow:row nowrap!important;align-items:center!important;gap:8px!important;
+  width:100%!important;min-width:0!important;max-width:100%!important;min-height:58px!important;
+  height:auto!important;padding:8px 10px!important;margin:0!important;overflow:hidden!important;
+}
+body.friends-rewrite .friends-compose-tools {
+  display:flex!important;flex:0 0 auto!important;align-items:center!important;gap:4px!important;
+  width:auto!important;min-width:0!important;overflow:visible!important;
+}
+body.friends-rewrite .friends-compose-tools button {
+  display:grid!important;place-items:center!important;flex:0 0 30px!important;width:30px!important;
+  min-width:30px!important;max-width:30px!important;height:32px!important;padding:0!important;
+}
+body.friends-rewrite #friends-message {
+  display:block!important;flex:1 1 0!important;width:0!important;min-width:0!important;max-width:100%!important;
+  height:38px!important;min-height:38px!important;max-height:38px!important;margin:0!important;
+  padding:0 10px!important;font-size:11px!important;box-sizing:border-box!important;
+}
+body.friends-rewrite #friends-image-file[hidden] {display:none!important}
+body.friends-rewrite .friends-send .friends-send-submit {
+  display:grid!important;place-items:center!important;flex:0 0 38px!important;width:38px!important;
+  min-width:38px!important;max-width:38px!important;height:38px!important;min-height:38px!important;
+  margin:0!important;padding:0!important;
+}
+@media(max-width:760px) {
+  body.friends-rewrite .friends-shell {
+    left:calc(var(--lunar-sidebar-width,64px) + (100vw - var(--lunar-sidebar-width,64px))/2)!important;
+    top:50%!important;width:calc(100vw - var(--lunar-sidebar-width,64px) - 20px)!important;
+    max-width:calc(100vw - var(--lunar-sidebar-width,64px) - 20px)!important;
+    height:calc(100dvh - 100px)!important;max-height:calc(100dvh - 100px)!important;
+    grid-template-columns:minmax(104px,30%) minmax(0,1fr)!important;
+  }
+  body.friends-rewrite .friends-send {
+    display:grid!important;grid-template-columns:minmax(0,1fr) 36px!important;grid-template-rows:28px 36px!important;
+    gap:5px!important;min-height:76px!important;padding:5px!important;
+  }
+  body.friends-rewrite .friends-compose-tools {grid-column:1 / -1!important;grid-row:1!important}
+  body.friends-rewrite .friends-compose-tools button {width:27px!important;min-width:27px!important;max-width:27px!important;flex-basis:27px!important;height:27px!important}
+  body.friends-rewrite #friends-message {
+    grid-column:1!important;grid-row:2!important;width:100%!important;height:36px!important;min-height:36px!important;max-height:36px!important;
+  }
+  body.friends-rewrite .friends-send .friends-send-submit {
+    grid-column:2!important;grid-row:2!important;width:36px!important;min-width:36px!important;max-width:36px!important;
+    flex-basis:36px!important;height:36px!important;
+  }
+}

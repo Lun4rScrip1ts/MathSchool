@@ -10,7 +10,7 @@
 
     const fixesStyle = document.createElement('link');
     fixesStyle.rel = 'stylesheet';
-    fixesStyle.href = '/assets/css/lunar-redesign-fixes.css?v=fix15';
+    fixesStyle.href = '/assets/css/lunar-redesign-fixes.css?v=fix16';
     document.head.appendChild(fixesStyle);
     
 
@@ -161,6 +161,29 @@
         </div>
       </aside>
 `;
+    const sidebarToggle = document.createElement("button");
+    sidebarToggle.type = "button";
+    sidebarToggle.className = "lunar-sidebar-toggle";
+    sidebarToggle.innerHTML = '<i class="fa-solid fa-chevron-right" aria-hidden="true"></i>';
+    const savedSidebarMode = window.store?.get("lunarSidebarExpanded") === "on";
+    const applySidebarMode = (expanded, persist = false) => {
+      document.body.classList.toggle("lunar-sidebar-expanded", expanded);
+      const icon = sidebarToggle.querySelector("i");
+      icon?.classList.toggle("fa-chevron-right", !expanded);
+      icon?.classList.toggle("fa-chevron-left", expanded);
+      sidebarToggle.title = expanded ? "Collapse sidebar" : "Expand sidebar";
+      sidebarToggle.setAttribute("aria-label", sidebarToggle.title);
+      sidebarToggle.setAttribute("aria-expanded", String(expanded));
+      if (persist) {
+        try { window.store?.set("lunarSidebarExpanded", expanded ? "on" : "off"); } catch {}
+      }
+    };
+    applySidebarMode(savedSidebarMode);
+    sidebarToggle.addEventListener("click", () => {
+      applySidebarMode(!document.body.classList.contains("lunar-sidebar-expanded"), true);
+    });
+    nav.appendChild(sidebarToggle);
+
     const rail = nav.querySelector(".lunar-sidebar-items");
     enableDockReordering(rail);
 
