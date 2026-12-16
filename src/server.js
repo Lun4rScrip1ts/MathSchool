@@ -14,7 +14,7 @@ import config from "../config.js";
 import { mountAnalytics } from "./analytics.js";
 import { mountGhGames } from "./games.js";
 import { injectVersionInfo, resolveVersionInfo } from "./version.js";
-import communityRouter from "./community.js";
+import communityRouter, { requireCommunityPageUser } from "./community.js";
 import memberCounterRouter from "./member-counter.js";
 
 console.log(chalk.yellow("🚀 Starting server..."));
@@ -118,6 +118,27 @@ if (!vendorMap) {
   }
 }
 
+app.use((req, res, next) => {
+  let requestedPath = req.path || "/";
+  try {
+    requestedPath = decodeURIComponent(requestedPath);
+  } catch {
+    return res.status(400).end();
+  }
+  requestedPath = path.posix.normalize(requestedPath).toLowerCase().replace(/\/+$/, "") || "/";
+
+  let feature = "";
+  if (requestedPath === "/friends" || requestedPath === "/friends.html" || requestedPath.startsWith("/friends/")) {
+    feature = "friends";
+  } else if (requestedPath === "/chat" || requestedPath === "/chat.html" || requestedPath.startsWith("/chat/")) {
+    feature = "chat";
+  }
+  if (!feature) return next();
+
+  req.communityAccessFeature = feature;
+  return requireCommunityPageUser(req, res, next);
+});
+
 app.use(express.static(SERVE_DIR, { ...jsStaticOptions, dotfiles: "ignore" }));
 
 if (!vendorMap) {
@@ -149,6 +170,7 @@ const routes = [
   { path: "/projects", file: "projects.html" },
   { path: "/friends", file: "friends.html" },
   { path: "/account", file: "account.html" },
+  { path: "/community-access", file: "community-access.html" },
   { path: "/donate", file: "donate.html" },
   { path: "/tabs", file: "tabs.html" },
   { path: "/", file: "index.html" },

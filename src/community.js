@@ -306,6 +306,17 @@ function requireUser(req, res, next) {
   next();
 }
 
+export function requireCommunityPageUser(req, res, next) {
+  const user = getSessionUser(req);
+  res.set("Cache-Control", "private, no-store");
+  if (!user) {
+    const feature = req.communityAccessFeature === "friends" ? "friends" : "chat";
+    return res.redirect(302, "/community-access?feature=" + feature);
+  }
+  req.user = user;
+  next();
+}
+
 function setSession(res, userId) {
   const guestToken = res.req?.cookies?.lunar_guest;
   if (guestToken) guestSessions.delete(guestToken);
@@ -1548,7 +1559,7 @@ router.post("/auth/login", async (req, res) => {
   );
 
   if (!user || !(await verifyPassword(password, user))) {
-    return res.status(401).json({ error: "Incorrect username/email or password." });
+    return res.status(401).json({ error: "Incorrect username or password." });
   }
   if (user.kickedAt) {
     return res.status(403).json({ error: "This account has been kicked from LunarProxys." });
@@ -1766,21 +1777,21 @@ const liveGlobalMessages = [];
 const liveGlobalLastSent = new Map();
 const LIVE_GLOBAL_MAX = 100;
 
-router.get("/chat/live/messages", (req, res) => {
-  const user = getSessionUser(req);
+router.get("/chat/live/messages", requireUser, (req, res) => {
+  const user = req.user;
   res.set("Cache-Control", "no-store, no-cache, must-revalidate");
   res.json({
     messages: liveGlobalMessages.slice(-LIVE_GLOBAL_MAX),
-    viewer: user ? {
+    viewer: {
       id: user.id,
       username: user.username,
       displayName: user.displayName || user.username,
       avatarUrl: user.avatarUrl || "",
-    } : null,
+    },
   });
 });
 
-router.post("/chat/live/messages", (req, res) => {
+router.post("/chat/live/messages", requireUser, (req, res) => {
   const text = cleanText(req.body?.message, MAX_MESSAGE_LENGTH);
   if (!text) return res.status(400).json({ error: "Write a message first." });
   const now = Date.now();
@@ -1788,13 +1799,13 @@ router.post("/chat/live/messages", (req, res) => {
   const lastSent = liveGlobalLastSent.get(address) || 0;
   if (now - lastSent < 900) return res.status(429).json({ error: "Please wait a moment before sending another message." });
 
-  const user = getSessionUser(req);
+  const user = req.user;
   const message = {
     id: randomUUID(),
-    userId: user?.id || "",
-    username: user?.username || "guest",
-    displayName: user?.displayName || user?.username || "Guest",
-    avatarUrl: user?.avatarUrl || "",
+    userId: user.id,
+    username: user.username,
+    displayName: user.displayName || user.username,
+    avatarUrl: user.avatarUrl || "",
     message: text,
     createdAt: new Date(now).toISOString(),
   };
@@ -1804,7 +1815,7 @@ router.post("/chat/live/messages", (req, res) => {
   res.status(201).json({ message });
 });
 
-router.get("/chat/messages", (req, res) => {
+router.get("/chat/messages", requireUser, (req, res) => {
   const limit = Math.min(Math.max(Number.parseInt(req.query.limit, 10) || 100, 1), 100);
   const messages = state.messages.slice(-limit).map(message => {
     const user = state.users[message.userId];

@@ -362,7 +362,7 @@
   const returnTo = new URLSearchParams(location.search).get("returnTo") || "/";
   const savedLogin = localStorage.getItem("ls_login_identifier") || "";
   const identifierInput = document.getElementById("auth-identifier");
-  if (identifierInput) identifierInput.value = savedLogin;
+  if (identifierInput && /^[a-z0-9_]{3,20}$/i.test(savedLogin)) identifierInput.value = savedLogin;
   tabs.forEach(t=>t.addEventListener("click",()=>setMode(t.dataset.mode)));
   authForm.addEventListener("submit",async e=>{e.preventDefault();errorEl.textContent="";const b=document.getElementById("auth-submit");b.disabled=true;
     try{const data=await api(mode==="register"?"/api/auth/register":"/api/auth/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(mode==="register"?{
@@ -427,6 +427,6 @@
     const guestButton=document.getElementById("browse-as-guest");if(guestButton)guestButton.disabled=true;
     api("/api/auth/guest",{method:"POST"}).then(()=>{const destination=returnTo.startsWith("/")&&!returnTo.startsWith("//")?returnTo:"/";location.replace(destination);}).catch(error=>{errorEl.textContent=error.message;if(guestButton)guestButton.disabled=false;});
   }
-  api("/api/auth/me").then(async d=>{user=d.user;if(d.guest){document.getElementById("auth-title").textContent="Browsing as Guest";document.getElementById("auth-subtitle").textContent="You can explore Lunar, but social features and settings require an account.";document.getElementById("auth-submit").hidden=false;document.getElementById("browse-as-guest").hidden=true;if(initialMode==="register")setMode("register");}else if(user){if(window.store?.loadAccountSettings) await window.store.loadAccountSettings();setProfile();}else setMode(initialMode==="register"?"register":"login");}).catch(()=>setMode(initialMode==="register"?"register":"login"));
+  api("/api/auth/me").then(async d=>{user=d.user;if(user){if(window.store?.loadAccountSettings) await window.store.loadAccountSettings();setProfile();}else if(initialMode==="register"||initialMode==="login"){setMode(initialMode);}else if(d.guest){document.getElementById("auth-title").textContent="Browsing as Guest";document.getElementById("auth-subtitle").textContent="You can explore the site as a guest. Friends and Global Chat require an account.";document.getElementById("auth-submit").hidden=false;document.getElementById("browse-as-guest").hidden=true;}else setMode("login");}).catch(()=>setMode(initialMode==="register"?"register":"login"));
 })();
 

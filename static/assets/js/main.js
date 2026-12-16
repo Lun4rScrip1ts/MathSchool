@@ -132,37 +132,39 @@ document.addEventListener("DOMContentLoaded", () => {
   // The single New UI sidebar is built by lunar-redesign.js. No legacy navbar is constructed here.
 
   const lunarCurrentPath = window.location.pathname.replace(/\/+$/, "") || "/";
-  const isLunarGlobalChat = lunarCurrentPath === "/chat" || lunarCurrentPath === "/chat.html";
-  const isLunarProjectsPage = lunarCurrentPath === "/projects" || lunarCurrentPath === "/projects.html";
-  if (lunarCurrentPath !== "/account" && lunarCurrentPath !== "/account.html" && !isLunarGlobalChat && !isLunarProjectsPage) {
-    fetch("/api/auth/me", {credentials:"same-origin", cache:"no-store"}).then(response => response.ok ? response.json() : {user:null}).then(data => {
-      if (data?.user || document.getElementById("lunar-auth-gate")) return;
-      if (data?.guest) {
-        document.documentElement.dataset.lunarGuest = "true";
-        document.body.classList.add("lunar-guest-mode");
-        const guestStyle=document.createElement("style");
-        guestStyle.textContent='html[data-lunar-guest="true"] [href*="settings"],html[data-lunar-guest="true"] .friend-action,html[data-lunar-guest="true"] .message-action,html[data-lunar-guest="true"] [data-friend-request],html[data-lunar-guest="true"] [data-dm-action],html[data-lunar-guest="true"] .chat-form,html[data-lunar-guest="true"] #reply-bar,html[data-lunar-guest="true"] #edit-bar,html[data-lunar-guest="true"] .chat-compose-tools,html[data-lunar-guest="true"] .chat-message-actions,html[data-lunar-guest="true"] .chat-message-menu-trigger,html[data-lunar-guest="true"] .chat-reaction,html[data-lunar-guest="true"] .sticker-save-badge,html[data-lunar-guest="true"] #lunar-ai-launcher,html[data-lunar-guest="true"] #lunar-ai-modal{display:none!important}';
-        document.head.appendChild(guestStyle);
-        document.querySelectorAll('a[href*="settings"]').forEach(el=>el.hidden=true);
-        const guestPath=window.location.pathname;
-        const settingsRestricted=guestPath === "/settings" || guestPath === "/settings.html";
-        if (settingsRestricted) {
-          const restriction=document.createElement("div");restriction.id="lunar-guest-restriction";restriction.style.cssText="position:fixed;inset:0;z-index:2147483646;display:grid;place-items:center;padding:24px;background:rgba(5,7,12,.94);color:#f5f6fa;text-align:center";
-          restriction.innerHTML='<section style="max-width:440px"><h2>Settings are for members</h2><p>Guest browsing is read-only. Create an account or log in to customize Lunar.</p><a href="/account?mode=register" style="display:inline-block;margin-top:12px">Create an account</a></section>';
-          document.body.appendChild(restriction);
+  if (lunarCurrentPath !== "/account" && lunarCurrentPath !== "/account.html" &&
+      lunarCurrentPath !== "/community-access" && lunarCurrentPath !== "/community-access.html") {
+    const applyGuestMode = () => {
+      if (document.documentElement.dataset.lunarGuest === "true") return;
+      document.documentElement.dataset.lunarGuest = "true";
+      document.body.classList.add("lunar-guest-mode");
+      const guestStyle = document.createElement("style");
+      guestStyle.textContent = 'html[data-lunar-guest="true"] .friend-action,html[data-lunar-guest="true"] .message-action,html[data-lunar-guest="true"] [data-friend-request],html[data-lunar-guest="true"] [data-dm-action],html[data-lunar-guest="true"] .chat-form,html[data-lunar-guest="true"] #reply-bar,html[data-lunar-guest="true"] #edit-bar,html[data-lunar-guest="true"] .chat-compose-tools,html[data-lunar-guest="true"] .chat-message-actions,html[data-lunar-guest="true"] .chat-message-menu-trigger,html[data-lunar-guest="true"] .chat-reaction,html[data-lunar-guest="true"] .sticker-save-badge,html[data-lunar-guest="true"] #lunar-ai-launcher,html[data-lunar-guest="true"] #lunar-ai-modal{display:none!important}';
+      document.head.appendChild(guestStyle);
+    };
+
+    fetch("/api/auth/me", { credentials: "same-origin", cache: "no-store" })
+      .then(async response => {
+        if (!response.ok) throw new Error("Could not verify the current session.");
+        const data = await response.json();
+        if (data?.user) return;
+        if (data?.guest) {
+          applyGuestMode();
+          return;
         }
-        return;
-      }
-      const gate=document.createElement("div");
-      gate.id="lunar-auth-gate";
-      gate.innerHTML='<div class="lunar-auth-backdrop"></div><section class="lunar-auth-panel" role="dialog" aria-modal="true" aria-labelledby="lunar-auth-title"><div class="lunar-auth-orb"><i class="fa-solid fa-moon"></i></div><span class="lunar-auth-kicker">LUNAR MEMBERS</span><h2 id="lunar-auth-title">Create your Lunar account</h2><p>Register to unlock the proxy, chats, games, apps, settings, and the rest of Lunar.</p><div class="lunar-auth-actions"><a class="lunar-auth-primary" href="/account?mode=register&returnTo='+encodeURIComponent(location.pathname+location.search)+'">Register</a><a class="lunar-auth-secondary" href="/account?returnTo='+encodeURIComponent(location.pathname+location.search)+'">Log In</a><a class="lunar-auth-secondary" href="/account?guest=1&returnTo='+encodeURIComponent(location.pathname+location.search)+'">Browse as Guest</a></div><div class="lunar-auth-security"><i class="fa-solid fa-shield-halved"></i><span><strong>Your privacy matters</strong><br>Account credentials are protected and are not exposed to other users or displayed on the Lunar interface.</span></div><small>Your account keeps your profile, chat features, and preferences connected across Lunar.</small></section>';
-      document.body.appendChild(gate);
-      gate.style.setProperty("position","fixed","important");
-      gate.style.setProperty("z-index","2147483647","important");
-      gate.style.setProperty("inset","0","important");
-      gate.style.setProperty("pointer-events","auto","important");
-      document.body.classList.add("lunar-auth-locked");
-    }).catch(()=>{});
+        const guestResponse = await fetch("/api/auth/guest", {
+          method: "POST",
+          credentials: "same-origin",
+          cache: "no-store",
+          headers: { "Content-Type": "application/json" },
+          body: "{}"
+        });
+        if (!guestResponse.ok) throw new Error("Guest browsing could not be started.");
+        applyGuestMode();
+      })
+      .catch(error => {
+        console.warn("[Lunar] Guest session could not be initialized:", error.message);
+      });
   }
 
   const applyLunarBackground = () => {
