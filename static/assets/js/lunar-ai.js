@@ -23,6 +23,109 @@
   let signedIn = false;
 
   const escapeText = value => String(value ?? "");
+
+  function appendInline(parent, source) {
+    const pattern = /(\\\([^\n]*?\\\)|\\\[[^\n]*?\\\]|\*\*[^*]+\*\*|__[^_]+__|\`[^\`]+\`|\*[^*]+\*|_[^_]+_)/g;
+    let last = 0;
+    let match;
+    while ((match = pattern.exec(source))) {
+      if (match.index > last) parent.appendChild(document.createTextNode(source.slice(last, match.index)));
+      const token = match[0];
+      const node = document.createElement(token.startsWith("\`") ? "code" :
+        token.startsWith("\\(") ? "span" :
+        token.startsWith("\\[") ? "span" :
+        token.startsWith("**") || token.startsWith("__") ? "strong" : "em");
+      if (token.startsWith("\\(")) node.className = "lunar-ai-math-inline";
+      if (token.startsWith("\\[")) node.className = "lunar-ai-math-block";
+      const isItalic = token.startsWith("*") || token.startsWith("_");
+      node.textContent = token.startsWith("\`") ? token.slice(1,-1) :
+        token.startsWith("\\(") ? token.slice(2,-2) :
+        token.startsWith("\\[") ? token.slice(2,-2) :
+        isItalic ? token.slice(1,-1) : token.slice(2,-2);
+      parent.appendChild(node);
+      last = pattern.lastIndex;
+    }
+    if (last < source.length) parent.appendChild(document.createTextNode(source.slice(last)));
+  }
+
+  function renderRichText(container, value) {
+    const source = String(value ?? "").replace(/\r\n?/g, "\n");
+    const lines = source.split("\n");
+    let paragraph = [];
+    let list = null;
+    let codeLines = null;
+    let codeLanguage = "";
+    const flushParagraph = () => {
+      if (!paragraph.length) return;
+      const block = document.createElement("p");
+      paragraph.forEach((line,index) => {
+        if (index) block.appendChild(document.createElement("br"));
+        appendInline(block,line);
+      });
+      container.appendChild(block);
+      paragraph = [];
+    };
+    const flushList = () => { list = null; };
+    const flushCode = () => {
+      if (codeLines === null) return;
+      const pre = document.createElement("pre");
+      pre.className = "lunar-ai-code-block";
+      if (codeLanguage) {
+        const label = document.createElement("span");
+        label.className = "lunar-ai-code-language";
+        label.textContent = codeLanguage;
+        pre.appendChild(label);
+      }
+      const code = document.createElement("code");
+      code.textContent = codeLines.join("\n");
+      pre.appendChild(code);
+      container.appendChild(pre);
+      codeLines = null;
+      codeLanguage = "";
+    };
+    for (const line of lines) {
+      if (codeLines !== null) {
+        if (/^\s*\`\`\`/.test(line)) flushCode();
+        else codeLines.push(line);
+        continue;
+      }
+      const fence = line.match(/^\s*\`\`\`\s*([\w+#.-]*)\s*$/);
+      if (fence) { flushParagraph(); flushList(); codeLines = []; codeLanguage = fence[1]; continue; }
+      if (!line.trim()) { flushParagraph(); flushList(); continue; }
+      const heading = line.match(/^(#{1,3})\s+(.+)$/);
+      if (heading) {
+        flushParagraph(); flushList();
+        const h = document.createElement("h" + Math.min(heading[1].length + 1,4));
+        appendInline(h,heading[2]);
+        container.appendChild(h);
+        continue;
+      }
+      const bullet = line.match(/^\s*[-*+]\s+(.+)$/);
+      const numbered = line.match(/^\s*\d+[.)]\s+(.+)$/);
+      if (bullet || numbered) {
+        flushParagraph();
+        const kind = bullet ? "ul" : "ol";
+        if (!list || list.tagName.toLowerCase() !== kind) {
+          flushList();
+          list = document.createElement(kind);
+          container.appendChild(list);
+        }
+        const item = document.createElement("li");
+        appendInline(item,(bullet || numbered)[1]);
+        list.appendChild(item);
+        continue;
+      }
+      if (/^\s*([-*_])\1\1+\s*$/.test(line)) {
+        flushParagraph(); flushList(); container.appendChild(document.createElement("hr")); continue;
+      }
+      flushList();
+      paragraph.push(line);
+    }
+    flushParagraph();
+    flushList();
+    flushCode();
+  }
+
   const setStatus = value => { status.textContent = value || ""; };
   const api = async (url, options = {}) => {
     const response = await fetch(url, { credentials: "same-origin", cache: "no-store", ...options });
@@ -114,7 +217,7 @@
       const heading = document.createElement("h2");
       heading.textContent = "How can I help you today?";
       const sub = document.createElement("p");
-      sub.textContent = "Ask a question, work through a problem, or attach an image or text document for help.";
+      sub.textContent = "Coding, math, reading, science, social studies, writing, and more. Ask a question or attach a text document.";
       empty.append(mark, heading, sub);
       messages.appendChild(empty);
       return;
@@ -132,7 +235,8 @@
       }
       const body = document.createElement("div");
       body.className = "lunar-ai-message-body";
-      body.textContent = escapeText(item.content);
+      if (item.role === "assistant") renderRichText(body, item.content);
+      else body.textContent = escapeText(item.content);
       if (Array.isArray(item.attachments) && item.attachments.length) {
         const chips = document.createElement("div");
         chips.className = "lunar-ai-attachments";
@@ -230,6 +334,7 @@
 
   async function openAi() {
     modal.hidden = false;
+    launcher.hidden = true;
     document.body.classList.add("lunar-ai-open");
     setStatus("");
     const ok = await refreshChats();
@@ -248,6 +353,7 @@
 
   function closeAi() {
     modal.hidden = true;
+    launcher.hidden = false;
     document.body.classList.remove("lunar-ai-open");
     panel.classList.remove("sidebar-open");
     launcher.focus();
@@ -344,9 +450,9 @@
     const accepted = [];
     for (const file of chosen) {
       const isText = file.name.toLowerCase().endsWith(".txt") || file.type === "text/plain";
-      const isImage = ["image/png", "image/jpeg", "image/webp"].includes(file.type);
+      const isImage = false;
       if (!isText && !isImage) {
-        setStatus(file.name + ": use .txt, PNG, JPG, or WEBP files.");
+        setStatus(file.name + ": only .txt text documents are supported right now.");
         continue;
       }
       if (isText && file.size > 100 * 1024) {
