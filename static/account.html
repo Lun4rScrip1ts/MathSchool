@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="/assets/css/global.css">
   <link rel="stylesheet" href="/assets/css/nav.css?v=lunar14">
   <link rel="stylesheet" href="/assets/css/lunar.css?v=lunar4">
-  <link rel="stylesheet" href="/assets/css/community.css?v=lunar18">
+  <link rel="stylesheet" href="/assets/css/community.css?v=lunar19">
   <script src="/assets/js/storage.js?v=lunar9"></script>
   <script src="/assets/js/main.js?v=lunar44"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
@@ -116,13 +116,13 @@
           </label>
           <label class="upload-box">
             <span><i class="fa-solid fa-image"></i> Profile background</span>
-            <input id="profile-background-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
-            <div class="profile-image-current" id="profile-background-current" hidden><img alt="" loading="lazy"><span>Current background</span></div>
+            <input id="profile-background-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm,video/ogg,.mp4,.webm,.ogv,.ogg">
+            <div class="profile-image-current" id="profile-background-current" hidden><img alt="" loading="lazy"><video muted loop playsinline preload="metadata" hidden></video><span>Current background</span></div>
             <div class="profile-image-actions">
               <button type="button" class="profile-image-action" data-profile-image-edit="background"><i class="fa-solid fa-pen"></i> Edit Background</button>
               <button type="button" class="profile-image-action secondary" data-profile-image-choose="background"><i class="fa-solid fa-upload"></i> Choose image</button>
             </div>
-            <small class="profile-image-guidance"><strong>Recommended: 1600 × 900 px</strong><span>Aspect ratio: 16:9 (landscape). Use a high-resolution image for larger screens.</span></small>
+            <small class="profile-image-guidance"><strong>Recommended: 1600 × 900 px</strong><span>Use JPG, PNG, WEBP, animated GIF, MP4, WebM, or OGG/OGV. Images up to 8 MB; videos up to 20 MB. Videos autoplay muted and loop.</span></small>
           </label>
         </div>
 
@@ -200,7 +200,7 @@
     </div>
   </div>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script>
-  <script src="/assets/js/account.js?v=lunar11"></script>
+  <script src="/assets/js/account.js?v=lunar12"></script>
   <script src="/assets/js/lunar-redesign.js?v=figma20"></script>
 </body>
 </html>

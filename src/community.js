@@ -21,6 +21,7 @@ const MAX_MESSAGES = 500;
 const MAX_MESSAGE_LENGTH = 500;
 const MAX_USERS = 10000;
 const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
+const MAX_PROFILE_VIDEO_BYTES = 20 * 1024 * 1024;
 const MAX_STICKERS = 100;
 const MAX_PROFILE_ROLES = 12;
 const PROFILE_ROLE_MAX = 32;
@@ -346,6 +347,17 @@ function imageDataToFile(value) {
   return { extension, buffer };
 }
 
+function videoDataToFile(value) {
+  if (typeof value !== "string") return null;
+  const match = value.match(/^data:(video\/(?:mp4|webm|ogg));base64,([A-Za-z0-9+/]+={0,2})$/i);
+  if (!match) throw new Error("Background videos must be MP4, WebM, or OGG/OGV.");
+  const mimeType = match[1].toLowerCase();
+  const extension = mimeType === "video/mp4" ? "mp4" : mimeType === "video/webm" ? "webm" : "ogv";
+  const buffer = Buffer.from(match[2], "base64");
+  if (!buffer.length || buffer.length > MAX_PROFILE_VIDEO_BYTES) throw new Error("Videos must be 20 MB or smaller.");
+  return { extension, buffer };
+}
+
 async function saveImage(dataUrl, userId, kind) {
   if (!dataUrl) return "";
   const image = imageDataToFile(dataUrl);
@@ -353,6 +365,16 @@ async function saveImage(dataUrl, userId, kind) {
   const filename = userId + "-" + kind + "-" + randomUUID() + "." + image.extension;
   await mkdir(UPLOAD_DIR, { recursive: true });
   await fs.writeFile(path.join(UPLOAD_DIR, filename), image.buffer, { mode: 0o644 });
+  return "/uploads/" + filename;
+}
+
+async function saveProfileBackground(dataUrl, userId) {
+  if (!dataUrl) return "";
+  const media = String(dataUrl).startsWith("data:video/") ? videoDataToFile(dataUrl) : imageDataToFile(dataUrl);
+  if (!media) throw new Error("Invalid profile background upload.");
+  const filename = userId + "-background-" + randomUUID() + "." + media.extension;
+  await mkdir(UPLOAD_DIR, { recursive: true });
+  await fs.writeFile(path.join(UPLOAD_DIR, filename), media.buffer, { mode: 0o644 });
   return "/uploads/" + filename;
 }
 
@@ -1578,7 +1600,9 @@ router.patch("/profile", requireUser, async (req, res) => {
   try {
     for (const kind of ["avatar", "banner", "background"]) {
       const field = kind + "Data";
-      if (req.body?.[field]) req.user[kind + "Url"] = await saveImage(req.body[field], req.user.id, kind);
+      if (req.body?.[field]) req.user[kind + "Url"] = kind === "background"
+        ? await saveProfileBackground(req.body[field], req.user.id)
+        : await saveImage(req.body[field], req.user.id, kind);
     }
   } catch (error) {
     return res.status(400).json({ error: error.message });

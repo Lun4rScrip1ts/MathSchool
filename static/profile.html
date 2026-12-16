@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="/assets/css/global.css">
   <link rel="stylesheet" href="/assets/css/nav.css?v=lunar7">
   <link rel="stylesheet" href="/assets/css/lunar.css?v=lunar9">
-  <link rel="stylesheet" href="/assets/css/community.css?v=lunar15">
+  <link rel="stylesheet" href="/assets/css/community.css?v=lunar16">
   <script src="/assets/js/storage.js?v=lunar9"></script>
   <script src="/assets/js/main.js?v=lunar44"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
@@ -18,6 +18,7 @@
   <div class="nav-bar"></div>
   <main class="account-shell">
     <section class="account-card profile-public-card" id="public-profile-card">
+      <video id="profile-background-video" class="profile-public-background-video" muted loop playsinline autoplay preload="metadata" aria-hidden="true" hidden></video>
       <div class="profile-public-banner" id="banner"></div>
       <div class="profile-public-body">
         <div class="profile-public-identity">
@@ -64,12 +65,28 @@
         const publicCard=document.getElementById("public-profile-card");
         const safeImageUrl=value=>/^(?:\/uploads\/|\/assets\/|https:\/\/)/i.test(String(value||""))?String(value):"";
         const background=safeImageUrl(x.backgroundUrl);
-        if(background){
+        const backgroundVideo=document.getElementById("profile-background-video");
+        const videoPath=String(background||"").split(/[?#]/)[0].toLowerCase();
+        const isVideoBackground=[".mp4",".webm",".ogv",".ogg"].some(extension=>videoPath.endsWith(extension));
+        if(background&&isVideoBackground){
           publicCard.classList.remove("profile-default-background");
-          publicCard.style.backgroundImage=`linear-gradient(180deg,rgba(10,12,18,.14),rgba(10,12,18,.72)),url("${background}")`;
+          publicCard.style.backgroundImage="none";
+          backgroundVideo.src=background;
+          backgroundVideo.hidden=false;
+          backgroundVideo.load();
+          backgroundVideo.play().catch(()=>{});
         }else{
-          publicCard.classList.add("profile-default-background");
-          publicCard.style.backgroundImage="";
+          backgroundVideo.pause();
+          backgroundVideo.removeAttribute("src");
+          backgroundVideo.load();
+          backgroundVideo.hidden=true;
+          if(background){
+            publicCard.classList.remove("profile-default-background");
+            publicCard.style.backgroundImage=`linear-gradient(180deg,rgba(10,12,18,.14),rgba(10,12,18,.72)),url("${background}")`;
+          }else{
+            publicCard.classList.add("profile-default-background");
+            publicCard.style.backgroundImage="";
+          }
         }
         if(x.bannerUrl)document.getElementById("banner").style.backgroundImage='url("'+x.bannerUrl+'")';
         document.getElementById("owner").hidden=!x.isOwner;

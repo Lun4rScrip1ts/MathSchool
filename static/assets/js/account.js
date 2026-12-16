@@ -8,10 +8,22 @@
     banner:{label:"Profile banner",width:1200,height:400,aspect:3},
     background:{label:"Profile background",width:1600,height:900,aspect:16/9}
   };
-  const readFileData=file=>new Promise((resolve,reject)=>{
+  const VIDEO_BACKGROUND_TYPES=["video/mp4","video/webm","video/ogg"];
+  const VIDEO_BACKGROUND_EXTENSIONS={mp4:"video/mp4",webm:"video/webm",ogv:"video/ogg",ogg:"video/ogg"};
+  const backgroundVideoMime=file=>{
+    const type=String(file?.type||"").toLowerCase();
+    if(VIDEO_BACKGROUND_TYPES.includes(type))return type;
+    const extension=String(file?.name||"").toLowerCase().split(".").pop();
+    return VIDEO_BACKGROUND_EXTENSIONS[extension]||"";
+  };
+  const isVideoBackgroundUrl=url=>/^data:video\/(?:mp4|webm|ogg);/i.test(String(url||""))||/\.(?:mp4|webm|ogv|ogg)(?:[?#]|$)/i.test(String(url||""));
+  const readFileData=(file,forcedMime="")=>new Promise((resolve,reject)=>{
     const reader=new FileReader();
-    reader.onload=()=>resolve(reader.result);
-    reader.onerror=()=>reject(new Error("Could not read image."));
+    reader.onload=()=>{
+      const result=String(reader.result||"");
+      resolve(forcedMime&&!result.startsWith("data:"+forcedMime+";")?result.replace(/^data:[^;]+;/,"data:"+forcedMime+";"):result);
+    };
+    reader.onerror=()=>reject(new Error("Could not read the selected file."));
     reader.readAsDataURL(file);
   });
   const imageEditorModal=document.getElementById("profile-image-editor");
@@ -89,13 +101,55 @@
     const preview=document.getElementById("profile-"+kind+"-current");
     if(!preview)return;
     const image=preview.querySelector("img");
+    const video=preview.querySelector("video");
+    const isVideo=kind==="background"&&isVideoBackgroundUrl(url);
     preview.hidden=!url;
-    if(url)image.src=url;
-    else image.removeAttribute("src");
+    if(image){
+      image.hidden=isVideo;
+      if(url&&!isVideo)image.src=url;
+      else image.removeAttribute("src");
+    }
+    if(video){
+      if(isVideo){
+        video.hidden=false;
+        video.src=url;
+        video.load();
+        video.play().catch(()=>{});
+      }else{
+        video.pause();
+        video.removeAttribute("src");
+        video.load();
+        video.hidden=true;
+      }
+    }
+    const label=preview.querySelector("span");
+    if(label)label.textContent=isVideo?"Current video background":"Current background";
+  };
+  const setProfileBackground=(url)=>{
+    const layer=document.getElementById("profile-background");
+    if(!layer)return;
+    layer.querySelectorAll("video.profile-background-video").forEach(video=>{video.pause();video.remove();});
+    const isVideo=Boolean(url)&&isVideoBackgroundUrl(url);
+    layer.style.backgroundImage=url&&!isVideo?'url("'+String(url).replace(/"/g,"%22")+'")':"none";
+    layer.classList.toggle("profile-default-background",!url);
+    if(isVideo){
+      const video=document.createElement("video");
+      video.className="profile-background-video";
+      video.src=url;
+      video.autoplay=true;
+      video.muted=true;
+      video.loop=true;
+      video.playsInline=true;
+      video.preload="metadata";
+      video.setAttribute("aria-hidden","true");
+      layer.appendChild(video);
+      video.play().catch(()=>{});
+    }
   };
   const applyProfileDraftPreview=(kind,data)=>{
     if(!data)return;
     if(kind==="avatar")document.getElementById("profile-avatar").innerHTML='<img src="'+data+'" alt="">';
+    else if(kind==="background")setProfileBackground(data);
     else document.getElementById("profile-"+kind).style.backgroundImage='url("'+data+'")';
     setProfileImagePreview(kind,data);
   };
@@ -188,9 +242,7 @@
     document.getElementById("profile-status").value=user.status||"";
     document.getElementById("profile-bio").value=user.bio||"";
     document.getElementById("profile-banner").style.backgroundImage=user.bannerUrl?'url("'+user.bannerUrl+'")':"";
-    const backgroundLayer=document.getElementById("profile-background");
-    backgroundLayer.style.backgroundImage=user.backgroundUrl?'url("'+user.backgroundUrl+'")':"";
-    backgroundLayer.classList.toggle("profile-default-background",!user.backgroundUrl);
+    setProfileBackground(user.backgroundUrl||"");
     setProfileImagePreview("avatar",user.avatarUrl||"");
     setProfileImagePreview("banner",user.bannerUrl||"");
     setProfileImagePreview("background",user.backgroundUrl||"");
@@ -257,6 +309,11 @@
       if(!response.ok)throw new Error("Could not load that image for editing.");
       const blob=await response.blob();
       const file=new File([blob],"profile-image."+((blob.type||"image/jpeg").split("/")[1]||"jpg"),{type:blob.type||"image/jpeg"});
+      if(kind==="background"&&(file.type==="image/gif"||backgroundVideoMime(file))){
+        document.getElementById("profile-error").textContent="Animated GIF and video backgrounds keep their motion and cannot be cropped here. Choose a replacement to preserve the animation.";
+        document.getElementById(profileImageInputMap[kind])?.click();
+        return;
+      }
       const data=await openImageEditor(kind,file);
       if(data){profileImageDrafts[kind]=data;applyProfileDraftPreview(kind,data);}
     }catch(error){document.getElementById("profile-error").textContent=error.message;}
@@ -274,8 +331,33 @@
 
   Object.entries(profileImageInputMap).forEach(([kind,id])=>document.getElementById(id)?.addEventListener("change",async e=>{
     const file=e.target.files?.[0];if(!file)return;
-    try{const data=await openImageEditor(kind,file);if(!data){e.target.value="";return;}profileImageDrafts[kind]=data;applyProfileDraftPreview(kind,data);}
-    catch(error){e.target.value="";document.getElementById("profile-error").textContent=error.message;}
+    try{
+      let data=null;
+      if(kind==="background"){
+        const videoMime=backgroundVideoMime(file);
+        const videoLike=String(file.type||"").toLowerCase().startsWith("video/")||/\.(?:mp4|webm|ogv|ogg)$/i.test(file.name||"");
+        const animatedGif=file.type==="image/gif"||/\.gif$/i.test(file.name||"");
+        if(videoLike){
+          if(!videoMime)throw new Error("Background videos must be MP4, WebM, or OGG/OGV.");
+          if(file.size>20*1024*1024)throw new Error("Videos must be 20 MB or smaller.");
+          data=await readFileData(file,videoMime);
+        }else if(animatedGif){
+          if(file.size>8*1024*1024)throw new Error("Images must be 8 MB or smaller.");
+          data=await readFileData(file,"image/gif");
+        }else{
+          if(file.size>8*1024*1024)throw new Error("Images must be 8 MB or smaller.");
+          data=await openImageEditor(kind,file);
+        }
+      }else{
+        data=await openImageEditor(kind,file);
+      }
+      if(!data){e.target.value="";return;}
+      profileImageDrafts[kind]=data;
+      applyProfileDraftPreview(kind,data);
+    }catch(error){
+      e.target.value="";
+      document.getElementById("profile-error").textContent=error.message;
+    }
   }));
   const returnTo = new URLSearchParams(location.search).get("returnTo") || "/";
   const savedLogin = localStorage.getItem("ls_login_identifier") || "";

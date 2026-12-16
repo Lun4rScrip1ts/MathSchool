@@ -1825,3 +1825,47 @@ body.profile-image-editor-open{overflow:hidden!important}
 /* Keep grouped chat messages aligned with the message body above. */
 .chat-message.is-grouped .chat-avatar{display:block!important;visibility:hidden!important;flex:0 0 42px!important;width:42px!important;min-width:42px!important;height:42px!important;margin:1px 0 0!important;padding:0!important;}
 .chat-message.is-grouped .chat-message-body{margin-left:0!important;}
+
+/* Animated profile backgrounds */
+.profile-card .profile-background > video.profile-background-video {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:center;
+  pointer-events:none;
+}
+.profile-image-current video {
+  display:block;
+  width:52px;
+  height:42px;
+  flex:0 0 52px;
+  object-fit:cover;
+  border-radius:7px;
+  background:#0b0e15;
+}
+.profile-image-current video[hidden] { display:none!important; }
+.profile-public-card {
+  position:relative!important;
+  isolation:isolate!important;
+}
+.profile-public-card > video.profile-public-background-video {
+  position:absolute!important;
+  inset:0!important;
+  z-index:0!important;
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  object-fit:cover!important;
+  object-position:center!important;
+  pointer-events:none!important;
+}
+.profile-public-card > video.profile-public-background-video[hidden] {
+  display:none!important;
+}
+.profile-public-card::before { z-index:1!important; }
+.profile-public-card > *:not(video.profile-public-background-video) {
+  position:relative!important;
+  z-index:2!important;
+}
