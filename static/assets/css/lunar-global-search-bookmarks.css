@@ -687,3 +687,28 @@ body#no #frame-container iframe.active{
   .lunar-home .lunar-home-shortcut-icon{width:36px!important;height:36px!important;flex-basis:36px!important;font-size:15px!important}
   .lunar-home .lunar-home-shortcut-name{font-size:9px!important}
 }
+
+
+/* Final homepage-only alignment: center occupied shortcut columns without moving
+   the bookmark banner, title, member counter, or the rest of the homepage. */
+.lunar-home .lunar-home-shortcut-grid{
+  grid-template-columns:repeat(auto-fit,minmax(0,112px))!important;
+  justify-content:center!important;
+  justify-items:stretch!important;
+  margin-left:auto!important;
+  margin-right:auto!important;
+}
+.lunar-home .lunar-home-shortcut-add .lunar-home-shortcut-name{
+  overflow:visible!important;
+  text-overflow:clip!important;
+  white-space:normal!important;
+  line-height:1.2!important;
+  max-width:100%!important;
+  text-align:center!important;
+}
+.lunar-home #lunar-report-button{
+  display:inline-flex!important;
+  align-self:center!important;
+  justify-self:center!important;
+  margin:14px auto 0!important;
+}

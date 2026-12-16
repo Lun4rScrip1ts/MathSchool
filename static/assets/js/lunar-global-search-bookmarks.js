@@ -415,6 +415,13 @@
           title.insertAdjacentElement("afterend", homeGrid);
         }
         renderHomeShortcutGrid();
+
+        const feedbackButton = document.querySelector("#lunar-report-button");
+        if (feedbackButton && feedbackButton.parentElement !== homeGrid) {
+          homeGrid.insertAdjacentElement("afterend", feedbackButton);
+          const oldActions = feedbackButton.closest(".lunar-home-actions");
+          if (oldActions && !oldActions.querySelector("#lunar-report-button")) oldActions.remove();
+        }
       }
     }
     window.lunarBookmarks={
