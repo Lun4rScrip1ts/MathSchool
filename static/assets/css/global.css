@@ -421,15 +421,44 @@ body:not(.interface-glass) :is(
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
+/* Enabling the setting applies the selected blur strength to shared and page-specific surfaces. */
 body.interface-glass :is(
+  .nav-bar,
+  .navbar,
+  .lunar-ai-launcher,
+  .lunar-ai-window,
+  .lunar-report-panel,
+  .lunar-home .truncate,
+  .lunar-home .search-container,
+  .lunar-home .lunar-member-status,
+  .lunar-home .lunar-quick,
+  .lunar-home .lunar-quick a,
   .lunar-home .lunar-changelog,
+  .settings-card,
+  .column,
+  .browser,
+  .browser-bar,
+  .browser-post .bar,
+  .lunar-community-page .chat-card,
   .lunar-community-page .account-card,
+  .lunar-community-page .reaction-picker,
+  .lunar-community-page .reaction-users,
+  .lunar-community-page .chat-compose-menu,
+  .lunar-community-page .emoji-sticker-picker,
   .lunar-context-menu,
   .lunar-select-menu,
   .background-saved-panel,
-  .chat-compose-menu,
-  .lunar-report-panel
+  .friends-sidebar,
+  .friends-chat,
+  .dm-head,
+  .friends-send,
+  .friends-picker,
+  .friends-tag-modal > section
 ) {
   -webkit-backdrop-filter: blur(var(--interface-glass-blur, 19px)) saturate(140%) !important;
   backdrop-filter: blur(var(--interface-glass-blur, 19px)) saturate(140%) !important;
 }
+body:not(.interface-glass) .nav-bar {
+  background: var(--surface-card, #11151d) !important;
+}
+
