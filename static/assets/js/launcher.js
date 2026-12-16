@@ -346,6 +346,21 @@ function renderAppCard(app, appIndex, isCustom = false) {
     columnDiv.appendChild(createPinButton(app, appIndex));
   }
 
+  if (typeof app.link === "string" && /^https?:\/\//i.test(app.link) && !app.catalogUploadAction) {
+    const reportButton = document.createElement("button");
+    reportButton.type = "button";
+    reportButton.className = "catalog-report-button";
+    reportButton.innerHTML = '<i class="fa-regular fa-flag"></i><span>Report</span>';
+    reportButton.setAttribute("aria-label", "Report " + String(app.name || "this game or app"));
+    reportButton.title = "Report a blocked or unavailable game/app";
+    reportButton.addEventListener("click", event => {
+      event.preventDefault();
+      event.stopPropagation();
+      if (typeof window.openLunarGameReport === "function") window.openLunarGameReport(app);
+    });
+    columnDiv.appendChild(reportButton);
+  }
+
   return columnDiv;
 }
 
@@ -560,6 +575,28 @@ document.addEventListener("DOMContentLoaded", async () => {
     ".catalog-admin-remove:hover{background:rgba(127,29,29,.9);color:#fff}",
     ".catalog-admin-edit{position:absolute;top:7px;left:7px;z-index:6;padding:5px 8px;border:1px solid rgba(255,255,255,.2);border-radius:8px;background:rgba(20,22,34,.92);color:#c4b5fd;font-size:10px;font-weight:700;cursor:pointer}",
     ".catalog-admin-edit:hover{background:rgba(76,55,150,.95);color:#fff}",
+    ".catalog-report-button{position:absolute;right:8px;bottom:8px;z-index:8;display:inline-flex;align-items:center;gap:5px;padding:5px 8px;border:1px solid rgba(255,255,255,.18);border-radius:8px;background:rgba(12,15,29,.88);color:rgba(226,222,255,.9);font-size:10px;font-weight:700;line-height:1;cursor:pointer;backdrop-filter:blur(6px)}",
+    ".catalog-report-button:hover{border-color:rgba(165,150,255,.6);background:rgba(75,61,145,.94);color:#fff}",
+    ".catalog-report-modal[hidden]{display:none!important}",
+    ".catalog-report-modal{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;z-index:2147483001!important;display:grid!important;place-items:center!important;align-content:center!important;box-sizing:border-box!important;padding:18px!important;margin:0!important;background:rgba(3,5,12,.78)!important;backdrop-filter:blur(11px)!important}",
+    ".catalog-report-dialog{position:relative!important;width:min(470px,100%)!important;max-height:90vh!important;overflow:auto!important;margin:auto!important;padding:24px!important;border:1px solid rgba(160,150,255,.25)!important;border-radius:20px!important;background:#151827!important;color:#e8eaf4!important;box-shadow:0 25px 90px rgba(0,0,0,.52)!important;box-sizing:border-box!important}",
+    ".catalog-report-dialog header{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:18px}",
+    ".catalog-report-dialog header span{font-size:9px;font-weight:800;letter-spacing:.16em;color:#aaa1ff}",
+    ".catalog-report-dialog h2{margin:5px 0 0;font-size:21px}",
+    ".catalog-report-dialog button{cursor:pointer}",
+    ".catalog-report-context{display:grid;gap:6px;margin-bottom:16px;padding:12px;border:1px solid rgba(255,255,255,.1);border-radius:12px;background:rgba(255,255,255,.035)}",
+    ".catalog-report-context small{color:#9298ad;font-size:10px}",
+    ".catalog-report-context strong{font-size:13px;overflow-wrap:anywhere}",
+    ".catalog-report-context a{color:#b5aaff;font-size:11px;overflow-wrap:anywhere}",
+    ".catalog-report-dialog label{display:grid;gap:7px;color:#c9cddd;font-size:12px;font-weight:700}",
+    ".catalog-report-dialog textarea{width:100%;min-height:105px;box-sizing:border-box;padding:11px 12px;border:1px solid rgba(255,255,255,.14);border-radius:10px;background:rgba(0,0,0,.2);color:inherit;font:inherit;font-size:13px;resize:vertical}",
+    ".catalog-report-dialog textarea:focus{outline:none;border-color:#9b8aff;box-shadow:0 0 0 3px rgba(139,128,255,.12)}",
+    ".catalog-report-dialog footer{display:flex;justify-content:flex-end;gap:9px;margin-top:14px}",
+    ".catalog-report-dialog footer button{padding:9px 13px;border:1px solid rgba(255,255,255,.15);border-radius:9px;background:rgba(255,255,255,.06);color:inherit;font:inherit;font-size:12px}",
+    ".catalog-report-dialog footer .send-report{border-color:rgba(151,139,255,.35);background:rgba(123,110,255,.22)}",
+    ".catalog-report-dialog button:disabled{opacity:.55;cursor:wait}",
+    ".catalog-report-status{min-height:16px;margin:9px 0 0;color:#aaa1ff;font-size:12px}",
+    ".catalog-report-status.error{color:#f87171}",
     "@media(max-width:600px){.catalog-admin-dialog{padding:18px}}"
   ].join("");
   document.head.appendChild(style);
@@ -816,4 +853,102 @@ document.addEventListener("DOMContentLoaded", async () => {
       console.warn("Lunar upload tools could not verify manager permissions:", error);
     }
   }, { once: true });
+})();
+/* Report a specific Games / Apps catalogue link to Lunar Moderation. */
+(() => {
+  if (window.__lunarGameReportReady) return;
+  window.__lunarGameReportReady = true;
+  let selectedItem = null;
+  let modal = null;
+  function createModal() {
+    if (modal) return modal;
+    modal = document.createElement("div");
+    modal.className = "catalog-report-modal";
+    modal.hidden = true;
+    modal.innerHTML = '<section class="catalog-report-dialog" role="dialog" aria-modal="true" aria-labelledby="catalog-report-title"><header><div><span>LUNAR SUPPORT</span><h2 id="catalog-report-title">Report this game/app</h2></div><button type="button" class="close" aria-label="Close">&times;</button></header><div class="catalog-report-context"><small>GAME / APP</small><strong class="catalog-report-name"></strong><small>LINK</small><a class="catalog-report-link" target="_blank" rel="noopener noreferrer"></a></div><form><label>What is wrong? (optional)<textarea name="message" maxlength="3000" placeholder="For example: this game is blocked, unavailable, or will not load."></textarea></label><p class="catalog-report-status" role="status"></p><footer><button type="button" class="cancel">Cancel</button><button type="submit" class="send-report"><i class="fa-regular fa-flag"></i> Send Report</button></footer></form></section>';
+    document.body.appendChild(modal);
+
+    const form = modal.querySelector("form");
+    const status = modal.querySelector(".catalog-report-status");
+    const submit = modal.querySelector(".send-report");
+    const close = () => {
+      modal.hidden = true;
+      modal.style.display = "none";
+      selectedItem = null;
+      form.reset();
+      status.textContent = "";
+      status.classList.remove("error");
+      submit.disabled = false;
+      submit.innerHTML = '<i class="fa-regular fa-flag"></i> Send Report';
+    };
+    modal.querySelector(".close").addEventListener("click", close);
+    modal.querySelector(".cancel").addEventListener("click", close);
+    modal.addEventListener("click", event => { if (event.target === modal) close(); });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && modal && !modal.hidden) close();
+    });
+
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      if (!selectedItem) return;
+      submit.disabled = true;
+      status.textContent = "Sending report…";
+      status.classList.remove("error");
+      try {
+        const response = await fetch("/api/reports", {
+          method: "POST",
+          credentials: "same-origin",
+          cache: "no-store",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            type: "game",
+            gameApp: selectedItem.name,
+            gameLink: selectedItem.link,
+            message: form.elements.message.value.trim(),
+            page: location.pathname,
+            viewport: window.innerWidth + "x" + window.innerHeight
+          })
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          if (response.status === 401) throw new Error("Please sign in to submit a game/app report.");
+          throw new Error(result.error || "Could not send the report.");
+        }
+        status.textContent = "Report sent to Lunar Moderation. Thank you.";
+        submit.innerHTML = '<i class="fa-solid fa-check"></i> Sent';
+        window.setTimeout(close, 900);
+      } catch (error) {
+        status.textContent = error.message || "Could not send the report.";
+        status.classList.add("error");
+        submit.disabled = false;
+      }
+    });
+    return modal;
+  }
+
+  window.openLunarGameReport = app => {
+    if (!app || typeof app.link !== "string" || !/^https?:\/\//i.test(app.link)) return;
+    selectedItem = {
+      name: String(app.name || "Untitled game/app").slice(0, 120),
+      link: String(app.link).slice(0, 1200)
+    };
+    const panel = createModal();
+    panel.querySelector(".catalog-report-name").textContent = selectedItem.name;
+    const link = panel.querySelector(".catalog-report-link");
+    link.href = selectedItem.link;
+    link.textContent = selectedItem.link;
+    const submit = panel.querySelector(".send-report");
+    submit.disabled = false;
+    submit.innerHTML = '<i class="fa-regular fa-flag"></i> Send Report';
+    panel.querySelector(".catalog-report-status").textContent = "";
+    panel.querySelector(".catalog-report-status").classList.remove("error");
+    panel.hidden = false;
+    panel.style.display = "grid";
+    panel.style.position = "fixed";
+    panel.style.inset = "0";
+    panel.style.width = "100vw";
+    panel.style.height = "100vh";
+    panel.style.zIndex = "2147483001";
+    panel.querySelector("textarea").focus();
+  };
 })();

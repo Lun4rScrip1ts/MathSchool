@@ -541,6 +541,7 @@ function publicReport(report) {
     subject: report.subject || "",
     message: report.message || "",
     gameApp: report.gameApp || "",
+    gameLink: report.gameLink || "",
     page: report.page || "",
     viewport: report.viewport || "",
     createdAt: report.createdAt,
@@ -701,10 +702,21 @@ router.post("/reports", requireUser, async (req, res) => {
   const type = ["bug", "game", "feature"].includes(req.body?.type) ? req.body.type : "bug";
   const message = cleanText(req.body?.message, 3000);
   const gameApp = cleanText(req.body?.gameApp, 120);
+  const gameLinkInput = cleanText(req.body?.gameLink, 1200);
   const page = cleanText(req.body?.page, 300);
   const viewport = cleanText(req.body?.viewport, 40);
-  if (!message) return res.status(400).json({ error: "Please describe the report or recommendation." });
+  if (!message && type !== "game") return res.status(400).json({ error: "Please describe the report or recommendation." });
   if (type === "game" && !gameApp) return res.status(400).json({ error: "Enter the game or app name." });
+  let gameLink = "";
+  if (type === "game" && gameLinkInput) {
+    try {
+      const parsed = new URL(gameLinkInput);
+      if (!["http:", "https:"].includes(parsed.protocol) || !parsed.hostname) throw new Error("invalid");
+      gameLink = parsed.toString();
+    } catch {
+      return res.status(400).json({ error: "The game or app link must be a valid http or https URL." });
+    }
+  }
 
   const report = {
     id: randomUUID(),
@@ -716,6 +728,7 @@ router.post("/reports", requireUser, async (req, res) => {
     subject: type === "bug" ? "Bug Report" : type === "game" ? "Game/App Report" : "Feature Recommendation",
     message,
     gameApp,
+    gameLink,
     page,
     viewport,
     createdAt: new Date().toISOString(),

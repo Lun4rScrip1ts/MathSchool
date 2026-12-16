@@ -77,7 +77,10 @@
   };
 
     const setupReportNotifications = (nav, user) => {
-      if (!nav || !user || !["lunar","lunarstudios"].includes(String(user.username || "").toLowerCase())) return;
+      const username = String(user?.username || "").toLowerCase();
+      const hasCoOwnerRole = (Array.isArray(user?.roles) ? user.roles : [])
+        .some(role => String(role).toLowerCase().replace(/[^a-z0-9]/g, "") === "coowner");
+      if (!nav || !user || !(user.isSiteManager || hasCoOwnerRole || ["lunar","lunarstudios"].includes(username))) return;
       const bell=document.createElement("button");
       bell.type="button";
       bell.className="lunar-side-link lunar-report-notifications";
@@ -91,6 +94,12 @@
       panel.hidden=true;
       panel.innerHTML='<div class="lunar-report-center-backdrop" data-report-center-close></div><section class="lunar-report-center-panel" role="dialog" aria-modal="true" aria-labelledby="lunar-report-center-title"><header><div><span>LUNAR MODERATION</span><h2 id="lunar-report-center-title">Reports</h2><p id="lunar-report-stats">Loading reports…</p></div><button type="button" data-report-center-close aria-label="Close"><i class="fa-solid fa-xmark"></i></button></header><div class="lunar-report-center-list" id="lunar-report-center-list"></div><div class="lunar-mini-profile" id="lunar-mini-profile" hidden></div></section>';
       document.body.appendChild(panel);
+      if (!document.getElementById("lunar-report-game-link-style")) {
+        const style=document.createElement("style");
+        style.id="lunar-report-game-link-style";
+        style.textContent=".lunar-report-game-link{display:block;max-width:100%;margin:7px 0 5px;color:#b7aaff!important;font-size:10px;line-height:1.5;overflow-wrap:anywhere;text-decoration:none}.lunar-report-game-link:hover{text-decoration:underline}";
+        document.head.appendChild(style);
+      }
       const list=panel.querySelector("#lunar-report-center-list");
       const stats=panel.querySelector("#lunar-report-stats");
       const count=bell.querySelector(".lunar-report-count");
@@ -125,7 +134,7 @@
           list.innerHTML=reports.length?reports.map(report=>{
             const r=report.reporter||{};
             const date=report.createdAt?new Date(report.createdAt):null;
-            return '<article class="lunar-report-item '+escapeHtml(report.status||"new")+'" data-report-id="'+escapeHtml(report.id)+'"><div class="lunar-report-item-head"><button type="button" class="lunar-report-person" data-lunar-profile="'+escapeHtml(r.username||"")+'"><span class="lunar-report-avatar">'+avatar(r)+'</span><span><strong>'+escapeHtml(r.displayName||r.username||"Unknown")+'</strong><small>@'+escapeHtml(r.username||"unknown")+'</small></span></button><time>'+escapeHtml(date?date.toLocaleString([],{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"")+'</time></div><div class="lunar-report-type"><i class="fa-solid '+(report.type==="bug"?"fa-bug":report.type==="game"?"fa-gamepad":"fa-lightbulb")+'"></i><strong>'+escapeHtml(report.subject)+'</strong>'+(report.gameApp?'<span> · '+escapeHtml(report.gameApp)+'</span>':"")+'</div><p>'+escapeHtml(report.message)+'</p><div class="lunar-report-meta"><span>'+escapeHtml(report.page||"Unknown page")+'</span><span>'+escapeHtml(report.viewport||"")+'</span><button type="button" data-report-status="'+escapeHtml(report.id)+'" data-status="'+(report.status==="resolved"?"new":"resolved")+'">'+(report.status==="resolved"?"Reopen":"Resolve")+'</button></div></article>';
+            return '<article class="lunar-report-item '+escapeHtml(report.status||"new")+'" data-report-id="'+escapeHtml(report.id)+'"><div class="lunar-report-item-head"><button type="button" class="lunar-report-person" data-lunar-profile="'+escapeHtml(r.username||"")+'"><span class="lunar-report-avatar">'+avatar(r)+'</span><span><strong>'+escapeHtml(r.displayName||r.username||"Unknown")+'</strong><small>@'+escapeHtml(r.username||"unknown")+'</small></span></button><time>'+escapeHtml(date?date.toLocaleString([],{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"")+'</time></div><div class="lunar-report-type"><i class="fa-solid '+(report.type==="bug"?"fa-bug":report.type==="game"?"fa-gamepad":"fa-lightbulb")+'"></i><strong>'+escapeHtml(report.subject)+'</strong>'+(report.gameApp?'<span> · '+escapeHtml(report.gameApp)+'</span>':"")+'</div>'+(report.gameLink?'<a class="lunar-report-game-link" href="'+escapeHtml(report.gameLink)+'" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-arrow-up-right-from-square"></i> '+escapeHtml(report.gameLink)+'</a>':"")+'<p>'+escapeHtml(report.message||(report.type==="game"?"No additional details provided.":""))+'</p><div class="lunar-report-meta"><span>'+escapeHtml(report.page||"Unknown page")+'</span><span>'+escapeHtml(report.viewport||"")+'</span><button type="button" data-report-status="'+escapeHtml(report.id)+'" data-status="'+(report.status==="resolved"?"new":"resolved")+'">'+(report.status==="resolved"?"Reopen":"Resolve")+'</button></div></article>';
           }).join(""):'<div class="lunar-report-empty"><i class="fa-regular fa-flag"></i><strong>No reports yet</strong><span>New reports will appear here.</span></div>';
           list.querySelectorAll("[data-lunar-profile]").forEach(el=>el.addEventListener("click",async e=>{e.stopPropagation();await openMiniProfile(el.dataset.lunarProfile);}));
         }catch(error){
