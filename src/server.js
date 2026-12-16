@@ -181,11 +181,18 @@ server.on("upgrade", (req, socket, head) => {
   wisp.routeRequest(req, socket, head);
 });
 
-server.on("listening", () => {
-  console.log(chalk.green(`🌍 Server is running on http://localhost:${PORT}`));
+server.on("error", (error) => {
+  console.error(chalk.red("[HTTP] Failed to bind the web server:"), error);
+  process.exitCode = 1;
 });
 
-server.listen({ port: PORT, host: "0.0.0.0" });
+
+server.listen(PORT, "0.0.0.0", () => {
+  const address = server.address();
+  const host = address && typeof address === "object" ? address.address : "unknown";
+  const port = address && typeof address === "object" ? address.port : PORT;
+  console.log(chalk.green(`🌍 HTTP server bound to ${host}:${port}`));
+});
 
 const backupVariables = ["BACKUP_S3_ENDPOINT", "BACKUP_S3_BUCKET", "BACKUP_S3_ACCESS_KEY_ID", "BACKUP_S3_SECRET_ACCESS_KEY"];
 const automaticBackupsEnabled = backupVariables.every(name => Boolean(process.env[name]));
