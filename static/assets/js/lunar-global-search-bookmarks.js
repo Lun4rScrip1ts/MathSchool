@@ -31,6 +31,7 @@
   const allowedIcons = new Set(presets.map(x=>x[2]).concat(icons.map(x=>x[0])));
   let items = [];
   let list;
+  let homeGrid = null;
   let modal;
   let customPanel;
   let presetPanel;
@@ -117,27 +118,74 @@
     toast("Bookmark removed");
   }
 
-  function render() {
-    if (!list) return;
-    list.replaceChildren();
-    items.forEach(item=>{
-      const chip=el("div","lunar-bookmark-chip");
-      const open=el("button","lunar-bookmark-open");
-      open.type="button"; open.title="Open "+item.name;
-      const icon=el("i",item.icon); icon.setAttribute("aria-hidden","true");
-      open.append(icon,el("span","",item.name));
-      open.addEventListener("click",()=>openTarget(item.href));
-      const removeButton=el("button","lunar-bookmark-remove");
-      removeButton.type="button"; removeButton.title="Remove bookmark";
-      removeButton.setAttribute("aria-label","Remove "+item.name+" bookmark");
-      removeButton.innerHTML='<i class="fa-solid fa-xmark" aria-hidden="true"></i>';
-      removeButton.addEventListener("click",()=>remove(item.id));
-      chip.append(open,removeButton); list.appendChild(chip);
+  function renderHomeShortcutGrid() {
+    if (!homeGrid) return;
+    homeGrid.replaceChildren();
+
+    items.forEach(item => {
+      const tile = el("div", "lunar-home-shortcut-tile");
+      const open = el("button", "lunar-home-shortcut-open");
+      open.type = "button";
+      open.title = "Open " + item.name;
+      open.setAttribute("aria-label", "Open " + item.name);
+      const iconWrap = el("span", "lunar-home-shortcut-icon");
+      const icon = el("i", item.icon);
+      icon.setAttribute("aria-hidden", "true");
+      iconWrap.appendChild(icon);
+      const label = el("span", "lunar-home-shortcut-name", item.name);
+      open.append(iconWrap, label);
+      open.addEventListener("click", () => openTarget(item.href));
+
+      const removeButton = el("button", "lunar-home-shortcut-remove");
+      removeButton.type = "button";
+      removeButton.title = "Remove " + item.name;
+      removeButton.setAttribute("aria-label", "Remove " + item.name);
+      removeButton.innerHTML = '<i class="fa-solid fa-xmark" aria-hidden="true"></i>';
+      removeButton.addEventListener("click", event => {
+        event.preventDefault();
+        event.stopPropagation();
+        remove(item.id);
+      });
+      tile.append(open, removeButton);
+      homeGrid.appendChild(tile);
     });
-    const bar=list.closest(".lunar-bookmarks-bar");
-    if(bar) bar.classList.toggle("is-empty",items.length===0);
-    const addButton=bar && bar.querySelector(".lunar-bookmark-add");
-    if(addButton) addButton.classList.toggle("is-centered",items.length===0);
+
+    if (items.length < max) {
+      const addTile = el("button", "lunar-home-shortcut-tile lunar-home-shortcut-add");
+      addTile.type = "button";
+      addTile.title = "Add shortcut";
+      addTile.setAttribute("aria-label", "Add shortcut");
+      addTile.innerHTML =
+        '<span class="lunar-home-shortcut-icon"><i class="fa-solid fa-plus" aria-hidden="true"></i></span>' +
+        '<span class="lunar-home-shortcut-name">Add shortcut</span>';
+      addTile.addEventListener("click", () => openModal(null));
+      homeGrid.appendChild(addTile);
+    }
+  }
+
+  function render() {
+    if (list) {
+      list.replaceChildren();
+      items.forEach(item=>{
+        const chip=el("div","lunar-bookmark-chip");
+        const open=el("button","lunar-bookmark-open");
+        open.type="button"; open.title="Open "+item.name;
+        const icon=el("i",item.icon); icon.setAttribute("aria-hidden","true");
+        open.append(icon,el("span","",item.name));
+        open.addEventListener("click",()=>openTarget(item.href));
+        const removeButton=el("button","lunar-bookmark-remove");
+        removeButton.type="button"; removeButton.title="Remove bookmark";
+        removeButton.setAttribute("aria-label","Remove "+item.name+" bookmark");
+        removeButton.innerHTML='<i class="fa-solid fa-xmark" aria-hidden="true"></i>';
+        removeButton.addEventListener("click",()=>remove(item.id));
+        chip.append(open,removeButton); list.appendChild(chip);
+      });
+      const bar=list.closest(".lunar-bookmarks-bar");
+      if(bar) bar.classList.toggle("is-empty",items.length===0);
+      const addButton=bar && bar.querySelector(".lunar-bookmark-add");
+      if(addButton) addButton.classList.toggle("is-centered",items.length===0);
+    }
+    renderHomeShortcutGrid();
   }
 
   function closeModal() {
@@ -358,12 +406,15 @@
       const splash=document.querySelector(".lunar-home #splash"); if(splash) splash.hidden=true;
       const oldSearch=document.querySelector(".lunar-home .search-container"); if(oldSearch) oldSearch.hidden=true;
       const quick=document.querySelector(".lunar-home .lunar-quick"); if(quick) quick.hidden=true;
-      if(title && !document.querySelector(".lunar-home-add-shortcut")) {
-        const homeAdd=el("button","lunar-home-add-shortcut");
-        homeAdd.type="button";
-        homeAdd.innerHTML='<span class="lunar-home-add-icon"><i class="fa-solid fa-plus" aria-hidden="true"></i></span><span>Add shortcut</span>';
-        homeAdd.addEventListener("click",()=>openModal(null));
-        title.insertAdjacentElement("afterend",homeAdd);
+      if(title) {
+        homeGrid = document.querySelector(".lunar-home-shortcut-grid");
+        if(!homeGrid) {
+          homeGrid = el("div", "lunar-home-shortcut-grid");
+          homeGrid.setAttribute("role", "list");
+          homeGrid.setAttribute("aria-label", "Homepage shortcuts");
+          title.insertAdjacentElement("afterend", homeGrid);
+        }
+        renderHomeShortcutGrid();
       }
     }
     window.lunarBookmarks={

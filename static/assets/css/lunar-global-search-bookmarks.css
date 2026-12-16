@@ -511,3 +511,179 @@ body#no #frame-container iframe.active{
     gap:6px!important;
   }
 }
+
+
+/* Homepage shortcuts: four tiles per row, then the next row. The Add tile
+   is always the next grid cell so new shortcuts take its previous position. */
+.lunar-home .lunar-home-shortcut-grid{
+  display:grid!important;
+  grid-template-columns:repeat(4,minmax(0,112px))!important;
+  grid-auto-rows:112px!important;
+  justify-content:center!important;
+  align-content:start!important;
+  align-items:stretch!important;
+  justify-items:stretch!important;
+  gap:13px!important;
+  width:min(487px,calc(100% - 20px))!important;
+  max-width:487px!important;
+  margin:24px auto 0!important;
+  padding:0!important;
+  box-sizing:border-box!important;
+}
+.lunar-home .lunar-home-shortcut-tile{
+  position:relative!important;
+  display:flex!important;
+  align-items:stretch!important;
+  justify-content:stretch!important;
+  min-width:0!important;
+  min-height:0!important;
+  width:100%!important;
+  height:112px!important;
+  margin:0!important;
+  padding:0!important;
+  overflow:visible!important;
+  border:1px solid rgba(255,255,255,.105)!important;
+  border-radius:15px!important;
+  background:rgba(15,19,31,.24)!important;
+  box-shadow:0 5px 18px rgba(0,0,0,.08)!important;
+  color:rgba(246,246,255,.9)!important;
+  cursor:default!important;
+  transition:border-color .16s ease,background .16s ease!important;
+}
+.lunar-home .lunar-home-shortcut-tile:hover{
+  border-color:rgba(255,255,255,.15)!important;
+  background:rgba(15,19,31,.28)!important;
+  box-shadow:0 5px 18px rgba(0,0,0,.08)!important;
+  transform:none!important;
+  filter:none!important;
+}
+.lunar-home .lunar-home-shortcut-open{
+  display:flex!important;
+  flex:1 1 auto!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:10px!important;
+  width:100%!important;
+  min-width:0!important;
+  height:100%!important;
+  margin:0!important;
+  padding:10px 7px!important;
+  border:0!important;
+  border-radius:inherit!important;
+  outline:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  color:inherit!important;
+  cursor:pointer!important;
+  font:600 11px/1.25 Inter,system-ui,sans-serif!important;
+  text-align:center!important;
+  transition:none!important;
+}
+.lunar-home .lunar-home-shortcut-open:hover,
+.lunar-home .lunar-home-shortcut-open:active{
+  background:transparent!important;
+  box-shadow:none!important;
+  color:#fff!important;
+  transform:none!important;
+  filter:none!important;
+}
+.lunar-home .lunar-home-shortcut-open:focus-visible{
+  outline:1px solid rgba(255,255,255,.4)!important;
+  outline-offset:-4px!important;
+}
+.lunar-home .lunar-home-shortcut-icon{
+  display:grid!important;
+  place-items:center!important;
+  flex:0 0 44px!important;
+  width:44px!important;
+  height:44px!important;
+  border:1px solid rgba(255,255,255,.1)!important;
+  border-radius:13px!important;
+  background:rgba(255,255,255,.055)!important;
+  color:rgba(245,244,255,.88)!important;
+  font-size:18px!important;
+  box-shadow:none!important;
+  transition:none!important;
+}
+.lunar-home .lunar-home-shortcut-name{
+  display:block!important;
+  width:100%!important;
+  overflow:hidden!important;
+  color:rgba(246,246,255,.88)!important;
+  font:600 11px/1.25 Inter,system-ui,sans-serif!important;
+  text-overflow:ellipsis!important;
+  white-space:nowrap!important;
+}
+.lunar-home .lunar-home-shortcut-add{
+  align-items:stretch!important;
+  justify-content:stretch!important;
+  background:rgba(15,19,31,.16)!important;
+  border-style:dashed!important;
+  border-color:rgba(255,255,255,.18)!important;
+  cursor:pointer!important;
+}
+.lunar-home .lunar-home-shortcut-add .lunar-home-shortcut-icon{
+  border-radius:50%!important;
+  background:rgba(255,255,255,.035)!important;
+  color:rgba(245,244,255,.74)!important;
+  font-size:17px!important;
+}
+.lunar-home .lunar-home-shortcut-add:hover,
+.lunar-home .lunar-home-shortcut-add:focus,
+.lunar-home .lunar-home-shortcut-add:active{
+  background:rgba(15,19,31,.2)!important;
+  border-color:rgba(255,255,255,.2)!important;
+  box-shadow:none!important;
+  color:rgba(246,246,255,.9)!important;
+  outline:none!important;
+  transform:none!important;
+  filter:none!important;
+}
+.lunar-home .lunar-home-shortcut-add:hover .lunar-home-shortcut-icon{
+  background:rgba(255,255,255,.035)!important;
+  border-color:rgba(255,255,255,.1)!important;
+  color:rgba(245,244,255,.74)!important;
+  box-shadow:none!important;
+}
+.lunar-home .lunar-home-shortcut-remove{
+  position:absolute!important;
+  top:5px!important;
+  right:5px!important;
+  z-index:2!important;
+  display:grid!important;
+  place-items:center!important;
+  width:21px!important;
+  height:21px!important;
+  min-width:21px!important;
+  margin:0!important;
+  padding:0!important;
+  border:1px solid rgba(255,255,255,.12)!important;
+  border-radius:7px!important;
+  background:rgba(8,10,17,.66)!important;
+  color:rgba(255,255,255,.66)!important;
+  font-size:10px!important;
+  opacity:0!important;
+  cursor:pointer!important;
+  transition:opacity .12s ease!important;
+}
+.lunar-home .lunar-home-shortcut-tile:hover .lunar-home-shortcut-remove,
+.lunar-home .lunar-home-shortcut-remove:focus-visible{opacity:1!important}
+.lunar-home .lunar-home-shortcut-remove:hover{
+  background:rgba(8,10,17,.82)!important;
+  border-color:rgba(255,255,255,.2)!important;
+  color:#fff!important;
+}
+.lunar-home .lunar-home-add-shortcut,
+.lunar-home .lunar-home-add-icon{display:none!important}
+@media(max-width:620px){
+  .lunar-home .lunar-home-shortcut-grid{
+    grid-template-columns:repeat(4,minmax(0,1fr))!important;
+    grid-auto-rows:minmax(88px,104px)!important;
+    gap:7px!important;
+    width:min(440px,100%)!important;
+  }
+  .lunar-home .lunar-home-shortcut-tile{height:100%!important;min-height:88px!important}
+  .lunar-home .lunar-home-shortcut-icon{width:36px!important;height:36px!important;flex-basis:36px!important;font-size:15px!important}
+  .lunar-home .lunar-home-shortcut-name{font-size:9px!important}
+}
