@@ -5,12 +5,12 @@
 
     const style = document.createElement('link');
     style.rel = 'stylesheet';
-    style.href = '/assets/css/lunar-redesign.css?v=figma5';
+    style.href = '/assets/css/lunar-redesign.css?v=figma6';
     document.head.appendChild(style);
 
     const fixesStyle = document.createElement('link');
     fixesStyle.rel = 'stylesheet';
-    fixesStyle.href = '/assets/css/lunar-redesign-fixes.css?v=fix9';
+    fixesStyle.href = '/assets/css/lunar-redesign-fixes.css?v=fix10';
     document.head.appendChild(fixesStyle);
 
   const loadChatFixes = () => {
@@ -21,30 +21,143 @@
     document.body.appendChild(script);
   };
 
+  function readDockOrder() {
+    try {
+      const raw = window.store?.get("lunarDockOrder");
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed.filter(value => typeof value === "string") : [];
+    } catch { return []; }
+  }
+
+  function applyDockOrder(rail) {
+    if (!rail) return;
+    const order = readDockOrder();
+    const items = Array.from(rail.querySelectorAll(":scope > [data-dock-id]"));
+    items.sort((a, b) => {
+      const ai = order.indexOf(a.dataset.dockId);
+      const bi = order.indexOf(b.dataset.dockId);
+      return (ai < 0 ? Number.MAX_SAFE_INTEGER : ai) - (bi < 0 ? Number.MAX_SAFE_INTEGER : bi);
+    });
+    items.forEach(item => rail.appendChild(item));
+  }
+
+  function enableDockReordering(rail) {
+    if (!rail || rail.dataset.dragReady === "true") return;
+    rail.dataset.dragReady = "true";
+    let holdTimer = null;
+    let dragItem = null;
+    let dragGhost = null;
+    let startX = 0;
+    let startY = 0;
+    let suppressClickUntil = 0;
+
+    const saveOrder = () => {
+      const order = Array.from(rail.querySelectorAll(":scope > [data-dock-id]"))
+        .map(item => item.dataset.dockId);
+      try { window.store?.set("lunarDockOrder", JSON.stringify(order)); } catch {}
+    };
+
+    const moveGhost = (x, y) => {
+      if (!dragGhost) return;
+      dragGhost.style.left = Math.round(x - dragGhost.offsetWidth / 2) + "px";
+      dragGhost.style.top = Math.round(y - dragGhost.offsetHeight / 2) + "px";
+    };
+
+    const clearHold = () => {
+      if (holdTimer) window.clearTimeout(holdTimer);
+      holdTimer = null;
+    };
+
+    rail.addEventListener("pointerdown", event => {
+      const item = event.target.closest(".lunar-side-link[data-dock-id]");
+      if (!item || (event.pointerType === "mouse" && event.button !== 0)) return;
+      startX = event.clientX;
+      startY = event.clientY;
+      clearHold();
+      holdTimer = window.setTimeout(() => {
+        dragItem = item;
+        dragItem.classList.add("is-dragging");
+        dragItem.setAttribute("aria-grabbed", "true");
+        dragGhost = item.cloneNode(true);
+        dragGhost.classList.add("lunar-dock-drag-ghost");
+        dragGhost.removeAttribute("href");
+        document.body.appendChild(dragGhost);
+        moveGhost(event.clientX, event.clientY);
+      }, 280);
+    });
+
+    window.addEventListener("pointermove", event => {
+      if (!dragItem) {
+        if (holdTimer && Math.hypot(event.clientX - startX, event.clientY - startY) > 10) clearHold();
+        return;
+      }
+      event.preventDefault();
+      moveGhost(event.clientX, event.clientY);
+      const target = document.elementFromPoint(event.clientX, event.clientY)
+        ?.closest?.(".lunar-side-link[data-dock-id]");
+      if (!target || target === dragItem || target.parentElement !== rail) return;
+      const rect = target.getBoundingClientRect();
+      rail.insertBefore(dragItem, event.clientY < rect.top + rect.height / 2 ? target : target.nextSibling);
+    }, { passive: false });
+
+    const finishDrag = () => {
+      clearHold();
+      if (!dragItem) return;
+      dragItem.classList.remove("is-dragging");
+      dragItem.removeAttribute("aria-grabbed");
+      dragGhost?.remove();
+      dragGhost = null;
+      dragItem = null;
+      suppressClickUntil = Date.now() + 380;
+      saveOrder();
+    };
+    window.addEventListener("pointerup", finishDrag);
+    window.addEventListener("pointercancel", finishDrag);
+    rail.addEventListener("click", event => {
+      if (Date.now() >= suppressClickUntil) return;
+      const item = event.target.closest(".lunar-side-link[data-dock-id]");
+      if (!item) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }, true);
+    applyDockOrder(rail);
+  }
+
   const buildNav = () => {
     const nav = document.querySelector('.nav-bar');
     if (!nav) return;
-    const links = [
-      ['/','fa-house','Home'],
-      ['/friends','fa-user-group','Friends'],
-      ['/chat','fa-comments','Chat'],
-      ['/projects','fa-cube','Projects'],
-      ['/donate','fa-heart','Donate'],
-      ['/apps','fa-table-cells','Apps'],
-      ['/games','fa-gamepad','Games'],
-      ['/soundboard','fa-volume-high','Soundboard'],
-      ['/settings','fa-gear','Settings']
-    ];
     const normalize = p => p.replace(/\/$/, '') || '/';
     const current = normalize(window.location.pathname);
+    if (current !== "/" && current !== "/index.html") {
+      nav.remove();
+      return;
+    }
+    const links = [
+      ['home','/','fa-house','Home'],
+      ['friends','/friends','fa-user-group','Friends'],
+      ['chat','/chat','fa-comments','Chat'],
+      ['projects','/projects','fa-cube','Projects'],
+      ['donate','/donate','fa-heart','Donate'],
+      ['apps','/apps','fa-table-cells','Apps'],
+      ['games','/games','fa-gamepad','Games'],
+      ['soundboard','/soundboard','fa-volume-high','Soundboard'],
+      ['settings','/settings','fa-gear','Settings']
+    ];
+    const order = readDockOrder();
+    const orderedLinks = [...links].sort((a, b) => {
+      const ai = order.indexOf(a[0]);
+      const bi = order.indexOf(b[0]);
+      return (ai < 0 ? Number.MAX_SAFE_INTEGER : ai) - (bi < 0 ? Number.MAX_SAFE_INTEGER : bi);
+    });
     nav.innerHTML = `
-      <aside class="lunar-sidebar">
-        <a class="lunar-sidebar-brand" href="/" aria-label="LunarProxys">LS</a>
-        ${links.map(([href, icon, label]) => `<a class="lunar-side-link navbar-link lunar-nav-${label.toLowerCase()}" href="${href}"><i class="fa-solid ${icon}"></i><span>${label}</span></a>`).join('')}
-        <div class="lunar-side-spacer"></div>
-        <a class="lunar-side-link lunar-account-mini navbar-link lunar-account-nav" href="/account"><span>A</span></a>
+      <aside class="lunar-sidebar" aria-label="Lunar navigation dock">
+        <div class="lunar-sidebar-items">
+          ${orderedLinks.map(([id,href,icon,label]) => `<a data-dock-id="${id}" data-label="${label}" title="${label}" aria-label="${label}" class="lunar-side-link navbar-link lunar-nav-${label.toLowerCase()}" href="${href}"><i class="fa-solid ${icon}" aria-hidden="true"></i><span>${label}</span></a>`).join('')}
+        </div>
       </aside>
 `;
+    const rail = nav.querySelector(".lunar-sidebar-items");
+    enableDockReordering(rail);
 
     nav.querySelectorAll('.navbar-link').forEach(link => {
       const href = normalize(new URL(link.href, window.location.origin).pathname);
@@ -59,20 +172,20 @@
         if (!data?.user) return;
         if (String(data.user.username || "").toLowerCase() === "lunar" && !nav.querySelector(".lunar-console-nav")) {
           const consoleLink = document.createElement("a");
+          consoleLink.dataset.dockId = "lunar-console";
+          consoleLink.dataset.label = "Lunar Console";
+          consoleLink.title = "Lunar Console";
+          consoleLink.setAttribute("aria-label", "Lunar Console");
           consoleLink.className = "lunar-side-link navbar-link lunar-console-nav";
           consoleLink.href = "/lunar-console";
-          consoleLink.innerHTML = '<i class="fa-solid fa-moon"></i><span>Lunar Console</span>';
-          const spacer = nav.querySelector(".lunar-side-spacer");
-          if (spacer) spacer.before(consoleLink);
-          else nav.querySelector(".lunar-sidebar")?.appendChild(consoleLink);
+          consoleLink.innerHTML = '<i class="fa-solid fa-moon" aria-hidden="true"></i><span>Lunar Console</span>';
+          rail.appendChild(consoleLink);
+          applyDockOrder(rail);
           if (normalize(window.location.pathname) === "/lunar-console") {
             consoleLink.classList.add("is-active");
             consoleLink.setAttribute("aria-current", "page");
           }
         }
-        const labels = nav.querySelectorAll('.lunar-account-nav span');
-        if (labels[0]) labels[0].textContent = String(data.user.displayName || data.user.username || 'A').slice(0, 1).toUpperCase();
-        if (labels[1]) labels[1].textContent = 'Profile';
       }).catch(() => {});
   };
 
@@ -84,10 +197,16 @@
       const bell=document.createElement("button");
       bell.type="button";
       bell.className="lunar-side-link lunar-report-notifications";
+      bell.dataset.dockId="reports";
+      bell.dataset.label="Reports";
+      bell.title="Reports";
       bell.setAttribute("aria-label","Lunar reports");
       bell.innerHTML='<i class="fa-solid fa-bell"></i><span>Reports</span><b class="lunar-report-count" hidden>0</b>';
-      const brand=nav.querySelector(".lunar-sidebar-brand");
-      brand?.after(bell);
+      const rail=nav.querySelector(".lunar-sidebar-items");
+      if (rail) {
+        rail.appendChild(bell);
+        applyDockOrder(rail);
+      }
 
       const panel=document.createElement("div");
       panel.className="lunar-report-center";

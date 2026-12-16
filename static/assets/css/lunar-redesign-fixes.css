@@ -402,3 +402,251 @@
   cursor:wait!important;
 }
 
+
+
+/* Full-width global top bar after the left navigation rail is removed from content pages. */
+#lunar-global-chrome{
+  left:0!important;
+  right:0!important;
+  width:100vw!important;
+  max-width:none!important;
+  box-sizing:border-box!important;
+}
+.lunar-global-searchbar{width:100%!important;box-sizing:border-box!important}
+.lunar-global-mark{
+  width:44px!important;
+  min-width:44px!important;
+  flex:0 0 44px!important;
+  height:44px!important;
+  border:1px solid rgba(255,255,255,.09)!important;
+  border-radius:13px!important;
+  background:rgba(255,255,255,.045)!important;
+  color:rgba(245,247,255,.88)!important;
+  font-size:17px!important;
+  text-shadow:none!important;
+}
+.lunar-global-mark i{font-size:17px!important}
+.lunar-global-mark span{display:none!important}
+
+/* The movable icon dock exists only on the home page. No left sidebar on internal pages. */
+body.lunar-site-new-ui:not(.lunar-home) > .nav-bar{display:none!important}
+body.lunar-site-new-ui.lunar-home > .nav-bar{
+  position:fixed!important;
+  top:110px!important;
+  left:0!important;
+  right:auto!important;
+  bottom:0!important;
+  width:76px!important;
+  height:auto!important;
+  min-height:0!important;
+  margin:0!important;
+  padding:12px 0 14px!important;
+  display:block!important;
+  box-sizing:border-box!important;
+  overflow:visible!important;
+  z-index:1800!important;
+  border:0!important;
+  border-right:1px solid rgba(255,255,255,.075)!important;
+  border-radius:0!important;
+  background:rgba(10,14,25,.94)!important;
+  box-shadow:6px 0 22px rgba(0,0,0,.12)!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
+.lunar-sidebar{
+  position:relative!important;
+  inset:auto!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  width:100%!important;
+  height:100%!important;
+  min-height:0!important;
+  padding:0!important;
+  box-sizing:border-box!important;
+}
+.lunar-sidebar-items{
+  display:flex!important;
+  flex:1 1 auto!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  gap:8px!important;
+  width:100%!important;
+  min-height:0!important;
+  padding:0 8px!important;
+  box-sizing:border-box!important;
+  overflow-y:auto!important;
+  overflow-x:hidden!important;
+  scrollbar-width:none!important;
+}
+.lunar-sidebar-items::-webkit-scrollbar{display:none!important}
+.lunar-side-link{
+  position:relative!important;
+  display:grid!important;
+  place-items:center!important;
+  flex:0 0 48px!important;
+  width:48px!important;
+  height:48px!important;
+  min-width:48px!important;
+  min-height:48px!important;
+  margin:0!important;
+  padding:0!important;
+  border:1px solid transparent!important;
+  border-radius:15px!important;
+  background:transparent!important;
+  color:rgba(226,232,246,.64)!important;
+  text-decoration:none!important;
+  cursor:grab!important;
+  touch-action:none!important;
+  user-select:none!important;
+  -webkit-user-select:none!important;
+  transition:background .16s ease,border-color .16s ease,color .16s ease,transform .16s ease!important;
+}
+.lunar-side-link i{font-size:18px!important;line-height:1!important}
+.lunar-side-link>span:not(.lunar-report-count){display:none!important}
+.lunar-side-link:hover{
+  color:#f5f7ff!important;
+  border-color:rgba(255,255,255,.105)!important;
+  background:rgba(255,255,255,.07)!important;
+  transform:none!important;
+  box-shadow:none!important;
+}
+.lunar-side-link.is-active{
+  color:#f5f7ff!important;
+  border-color:rgba(138,164,214,.22)!important;
+  background:rgba(135,156,198,.15)!important;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.035)!important;
+}
+.lunar-side-link.is-active::after{
+  content:""!important;
+  position:absolute!important;
+  left:-8px!important;
+  top:11px!important;
+  bottom:11px!important;
+  width:3px!important;
+  border-radius:0 3px 3px 0!important;
+  background:#a9c5f4!important;
+  box-shadow:0 0 10px rgba(169,197,244,.35)!important;
+}
+.lunar-side-link[data-label]::before{
+  content:attr(data-label)!important;
+  position:absolute!important;
+  left:58px!important;
+  top:50%!important;
+  z-index:15!important;
+  transform:translate(4px,-50%)!important;
+  padding:7px 10px!important;
+  border:1px solid rgba(255,255,255,.1)!important;
+  border-radius:8px!important;
+  background:rgba(18,22,32,.96)!important;
+  color:#f1f4fa!important;
+  font:500 11px Inter,system-ui,sans-serif!important;
+  white-space:nowrap!important;
+  opacity:0!important;
+  visibility:hidden!important;
+  pointer-events:none!important;
+  transition:opacity .12s ease,transform .12s ease!important;
+}
+.lunar-side-link[data-label]:hover::before,
+.lunar-side-link[data-label]:focus-visible::before{
+  opacity:1!important;
+  visibility:visible!important;
+  transform:translate(0,-50%)!important;
+}
+.lunar-side-link.is-dragging{
+  opacity:.25!important;
+  cursor:grabbing!important;
+}
+.lunar-dock-drag-ghost{
+  position:fixed!important;
+  z-index:2147483646!important;
+  display:grid!important;
+  place-items:center!important;
+  width:48px!important;
+  height:48px!important;
+  min-width:48px!important;
+  min-height:48px!important;
+  margin:0!important;
+  padding:0!important;
+  border:1px solid rgba(255,255,255,.18)!important;
+  border-radius:15px!important;
+  background:rgba(27,34,49,.94)!important;
+  color:#fff!important;
+  box-shadow:0 15px 36px rgba(0,0,0,.3)!important;
+  pointer-events:none!important;
+  opacity:.96!important;
+  transform:scale(1.06)!important;
+}
+.lunar-dock-drag-ghost>span:not(.lunar-report-count),
+.lunar-dock-drag-ghost::before,
+.lunar-dock-drag-ghost::after{display:none!important}
+.lunar-report-notifications{border-color:rgba(255,255,255,.07)!important}
+.lunar-report-count{
+  position:absolute!important;
+  top:5px!important;
+  right:5px!important;
+  min-width:15px!important;
+  height:15px!important;
+  padding:0 3px!important;
+  display:grid!important;
+  place-items:center!important;
+  border-radius:9px!important;
+  background:#e65c69!important;
+  color:#fff!important;
+  font:700 9px/1 Inter,system-ui,sans-serif!important;
+}
+.lunar-report-count[hidden]{display:none!important}
+
+/* The home page keeps the rail; all other content receives the full viewport width. */
+body.lunar-site-new-ui:not(.lunar-home) .main,
+body.lunar-site-new-ui:not(.lunar-home) .friends-app,
+body.lunar-site-new-ui:not(.lunar-home) .community-shell,
+body.lunar-site-new-ui:not(.lunar-home) .account-shell,
+body.lunar-site-new-ui:not(.lunar-home) .movies-shell,
+body.lunar-site-new-ui:not(.lunar-home) .donate-page,
+body.lunar-site-new-ui:not(.lunar-home) .settings-container,
+body.lunar-site-new-ui:not(.lunar-home) .projects-page,
+body.lunar-site-new-ui:not(.lunar-home) .soundboard-shell{
+  margin-left:0!important;
+  width:100%!important;
+  max-width:none!important;
+  box-sizing:border-box!important;
+}
+body.lunar-site-new-ui:not(.lunar-home) .settings-container{
+  padding-left:clamp(16px,4vw,48px)!important;
+  padding-right:clamp(16px,4vw,48px)!important;
+}
+
+/* Respect Settings > Interface > Glass effect for the dock and its icon buttons. */
+body.interface-glass.lunar-site-new-ui.lunar-home > .nav-bar{
+  background:rgba(18,22,29,var(--interface-glass-alpha,.54))!important;
+  border-right-color:rgba(255,255,255,.13)!important;
+  -webkit-backdrop-filter:blur(var(--interface-glass-blur,19px)) saturate(135%)!important;
+  backdrop-filter:blur(var(--interface-glass-blur,19px)) saturate(135%)!important;
+}
+body.interface-glass.lunar-site-new-ui.lunar-home .lunar-side-link{
+  background:rgba(255,255,255,.035)!important;
+  border-color:rgba(255,255,255,.075)!important;
+  -webkit-backdrop-filter:blur(calc(var(--interface-glass-blur,19px) * .65)) saturate(135%)!important;
+  backdrop-filter:blur(calc(var(--interface-glass-blur,19px) * .65)) saturate(135%)!important;
+}
+body.interface-glass.lunar-site-new-ui.lunar-home .lunar-side-link:hover{
+  background:rgba(255,255,255,.11)!important;
+  border-color:rgba(255,255,255,.16)!important;
+}
+body.interface-glass.lunar-site-new-ui.lunar-home .lunar-side-link.is-active{
+  background:rgba(150,174,218,.2)!important;
+  border-color:rgba(190,210,245,.3)!important;
+}
+@media(max-width:760px){
+  body.lunar-site-new-ui.lunar-home > .nav-bar{width:64px!important}
+  .lunar-sidebar-items{padding:0 6px!important}
+  .lunar-side-link{width:46px!important;height:46px!important;min-width:46px!important;min-height:46px!important;flex-basis:46px!important}
+  body.lunar-site-new-ui:not(.lunar-home) .main,
+  body.lunar-site-new-ui:not(.lunar-home) .friends-app,
+  body.lunar-site-new-ui:not(.lunar-home) .community-shell,
+  body.lunar-site-new-ui:not(.lunar-home) .account-shell,
+  body.lunar-site-new-ui:not(.lunar-home) .movies-shell,
+  body.lunar-site-new-ui:not(.lunar-home) .donate-page,
+  body.lunar-site-new-ui:not(.lunar-home) .settings-container{margin-left:0!important;width:100%!important}
+}
