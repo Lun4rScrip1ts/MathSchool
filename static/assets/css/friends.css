@@ -1645,3 +1645,29 @@
   display:grid!important;
   place-items:center!important;
 }
+
+/* Video profile backgrounds in the friends profile drawer */
+.lunar-friends-page .friends-profile-card { isolation:isolate!important; }
+.lunar-friends-page .friends-profile-background-video {
+  position:absolute!important;
+  inset:0!important;
+  z-index:0!important;
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  object-fit:cover!important;
+  object-position:center!important;
+  pointer-events:none!important;
+}
+.lunar-friends-page .friends-profile-background-video[hidden] { display:none!important; }
+.lunar-friends-page .friends-profile-card::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:1;
+  pointer-events:none;
+  background:linear-gradient(180deg,rgba(10,12,17,.2),rgba(10,12,17,.9) 65%);
+}
+.lunar-friends-page .friends-profile-banner,
+.lunar-friends-page .friends-profile-body { position:relative!important;z-index:2!important; }
+.lunar-friends-page .friends-profile-close { z-index:3!important; }
