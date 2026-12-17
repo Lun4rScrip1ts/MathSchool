@@ -88,6 +88,7 @@
           url,
           title: String(item.title || "").slice(0, 160),
           kind: String(item.kind || "website").slice(0, 24),
+          direct: item.direct === true,
           time
         };
       }).filter(Boolean);
@@ -104,7 +105,7 @@
     renderList();
   }
 
-  function record(rawUrl, kind = "website", title = "") {
+  function record(rawUrl, kind = "website", title = "", options = {}) {
     if (!enabled()) return false;
     const url = safeUrl(rawUrl);
     if (!url) return false;
@@ -119,6 +120,8 @@
         ["game", "app", "search", "game-search", "app-search"].includes(existing.kind);
       if (!preserveCategory) existing.kind = nextKind;
       if (nextTitle && !preserveCategory) existing.title = nextTitle;
+      if (options.direct === true) existing.direct = true;
+      else if (nextKind === "game" || nextKind === "app") existing.direct = false;
       entries.unshift(existing);
     } else {
       entries.unshift({
@@ -126,6 +129,7 @@
         url,
         title: nextTitle || url,
         kind: nextKind,
+        direct: options.direct === true,
         time: now
       });
     }
@@ -169,6 +173,12 @@
     if (!entry || !entry.url) return;
     const target = safeUrl(entry.url);
     if (!target) return;
+    if (entry.direct && !target.startsWith("/")) {
+      const opened = window.open(target, "_blank");
+      if (opened) { try { opened.opener = null; } catch {} }
+      else location.assign(target);
+      return;
+    }
     if (target.startsWith("/")) {
       markInternalNavigation();
       location.assign(target);

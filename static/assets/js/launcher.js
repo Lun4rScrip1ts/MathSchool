@@ -43,7 +43,7 @@ function handleAppClick(app) {
 
   const proxy = app.proxy;
   if (selectedUrl) {
-    window.lunarHistory?.record(selectedUrl, isGamesPage ? "game" : "app", app.name || "");
+    window.lunarHistory?.record(selectedUrl, isGamesPage ? "game" : "app", app.name || "", { direct: Boolean(app.direct) });
   }
 
   // Some Unity/WebGL games cannot be transported through UV/Scramjet. Open these
