@@ -155,11 +155,11 @@
       return (ai < 0 ? Number.MAX_SAFE_INTEGER : ai) - (bi < 0 ? Number.MAX_SAFE_INTEGER : bi);
     });
     nav.innerHTML = `
-      <aside class="lunar-sidebar" aria-label="Lunar navigation dock">
+      <nav class="lunar-sidebar" aria-label="Primary navigation">
         <div class="lunar-sidebar-items">
           ${orderedLinks.map(([id,href,icon,label]) => `<a data-dock-id="${id}" data-label="${label}" title="${label}" aria-label="${label}" class="lunar-side-link navbar-link lunar-nav-${label.toLowerCase()}" href="${href}"><i class="fa-solid ${icon}" aria-hidden="true"></i><span>${label}</span></a>`).join('')}
         </div>
-      </aside>
+      </nav>
 `;
     const sidebarToggle = document.createElement("button");
     sidebarToggle.type = "button";

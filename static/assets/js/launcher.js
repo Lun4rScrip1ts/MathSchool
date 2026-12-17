@@ -35,7 +35,7 @@ function handleAppClick(app) {
     alert(app.say);
   }
 
-  let selectedUrl = app.link;
+  let selectedUrl = app.link || (Array.isArray(app.links) ? app.links[0]?.url : "");
   if (app.links && app.links.length > 1) {
     selectedUrl = promptUserForLink(app.links);
     if (!selectedUrl) return false;
@@ -186,6 +186,7 @@ function togglePin(app, appIndex) {
       pinButton.classList.toggle("is-pinned", !isCurrentlyPinned);
       pinButton.setAttribute("aria-pressed", String(!isCurrentlyPinned));
       pinButton.title = isCurrentlyPinned ? "Pin" : "Unpin";
+      pinButton.setAttribute("aria-label", `${isCurrentlyPinned ? "Pin" : "Unpin"} ${String(app.name || "item")}`);
     }
     const pinnedContainer = document.querySelector(".pinned");
     const nonPinnedContainer = document.querySelector(".apps");
@@ -232,6 +233,7 @@ function createPinButton(app, appIndex) {
   button.classList.toggle("is-pinned", initiallyPinned);
   button.setAttribute("aria-pressed", String(initiallyPinned));
   button.title = initiallyPinned ? "Unpin" : "Pin";
+  button.setAttribute("aria-label", `${initiallyPinned ? "Unpin" : "Pin"} ${String(app.name || "item")}`);
   button.onclick = event => {
     event.preventDefault();
     event.stopPropagation();
@@ -308,8 +310,20 @@ function renderAppCard(app, appIndex, isCustom = false) {
   columnDiv.dataset.searchOrder = String(launcherCardSequence++);
   columnDiv._catalogueEntry = app;
 
-  const link = document.createElement("a");
-  link.onclick = () => handleAppClick(app);
+  const navigationTarget = app.link || (Array.isArray(app.links) ? app.links[0]?.url : "");
+  const hasNavigationTarget = typeof navigationTarget === "string" && /^https?:\/\//i.test(navigationTarget);
+  const link = document.createElement(hasNavigationTarget ? "a" : "button");
+  link.classList.add("launcher-card-link");
+  if (hasNavigationTarget) {
+    link.href = navigationTarget;
+  } else {
+    link.type = "button";
+  }
+  link.setAttribute("aria-label", `Open ${String(app.name || "item")}`);
+  link.onclick = event => {
+    event.preventDefault();
+    handleAppClick(app);
+  };
 
   const image = document.createElement("img");
   image.width = 145;
@@ -508,18 +522,6 @@ function normalizeLauncherSearch(value) {
     .trim();
 }
 
-function launcherSubsequenceScore(query, candidate) {
-  let cursor = 0;
-  let skipped = 0;
-  for (const character of query) {
-    const foundAt = candidate.indexOf(character, cursor);
-    if (foundAt < 0) return Infinity;
-    skipped += foundAt - cursor;
-    cursor = foundAt + 1;
-  }
-  return 4 + skipped * 0.12;
-}
-
 function launcherEditDistance(left, right, limit) {
   if (Math.abs(left.length - right.length) > limit) return limit + 1;
   let previous = Array.from({ length: right.length + 1 }, (_, i) => i);
@@ -550,15 +552,14 @@ function launcherTextScore(query, rawText) {
   const words = text.split(/\s+/).filter(Boolean);
   if (words.some(word => word.startsWith(query))) return 1;
   if (text.includes(query)) return 2;
-  const subsequence = launcherSubsequenceScore(query, text.replace(/\s/g, ""));
-  const typoLimit = query.length >= 5 ? 2 : 1;
+  const typoLimit = query.length >= 6 ? 1 : 0;
   let typo = Infinity;
   for (const word of words) {
     if (Math.abs(word.length - query.length) > typoLimit) continue;
     typo = Math.min(typo, launcherEditDistance(query, word, typoLimit));
   }
   const typoScore = Number.isFinite(typo) && typo <= typoLimit ? 5 + typo : Infinity;
-  return Math.min(subsequence, typoScore);
+  return typoScore;
 }
 
 function launcherCardScore(card, queryWords) {
@@ -776,12 +777,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     const app = { name: "Upload", image: "/assets/media/icons/custom.webp", link: "#", catalogUploadAction: true };
     const card = renderAppCard(app, -1, true);
     card.classList.add("catalog-upload-card");
-    const anchor = card.querySelector("a");
-    if (anchor) {
-      anchor.href = "#";
-      anchor.setAttribute("role", "button");
-      anchor.setAttribute("aria-label", "Upload a shared " + itemName);
-      anchor.onclick = event => {
+    const uploadAction = card.querySelector(".launcher-card-link");
+    if (uploadAction) {
+      uploadAction.setAttribute("aria-label", "Upload a shared " + itemName);
+      uploadAction.onclick = event => {
         event.preventDefault();
         event.stopPropagation();
         openModal();
