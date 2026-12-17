@@ -445,21 +445,31 @@ document.addEventListener("DOMContentLoaded", () => {
     menu.className="lunar-context-menu";
     menu.setAttribute("role","menu");
     menu.setAttribute("aria-label","Lunar page actions");
+    menu.setAttribute("aria-hidden","true");
     menu.innerHTML=
-      '<div class="lunar-context-head"><span class="lunar-context-mark">L</span><div><strong>Lunar</strong><small>Page actions</small></div></div>'+
+      '<div class="lunar-context-head"><span class="lunar-context-mark">L</span><div><strong>Lunar</strong><small>Quick actions</small></div></div>'+
       '<div class="lunar-context-actions">'+
         '<button type="button" class="lunar-context-item" role="menuitem" data-context-action="back"><i class="fa-solid fa-arrow-left"></i><span>Back</span><kbd>Alt ←</kbd></button>'+
-        '<button type="button" class="lunar-context-item" role="menuitem" data-context-action="reload"><i class="fa-solid fa-rotate-right"></i><span>Reload</span><kbd>Ctrl R</kbd></button>'+
-        '<button type="button" class="lunar-context-item" role="menuitem" data-context-action="leave"><i class="fa-solid fa-xmark"></i><span>Leave Tab</span><kbd>Esc</kbd></button>'+
-        '<button type="button" class="lunar-context-item" role="menuitem" data-context-action="devtools"><i class="fa-solid fa-code"></i><span>Dev Tools</span><kbd>F12</kbd></button>'+
-        '<div class="lunar-context-separator"></div>'+
-        '<button type="button" class="lunar-context-item lunar-context-bookmark" role="menuitem" data-context-action="bookmark"><i class="fa-solid fa-bookmark"></i><span>Bookmark</span><kbd>＋</kbd></button>'+
+        '<button type="button" class="lunar-context-item" role="menuitem" data-context-action="forward"><i class="fa-solid fa-arrow-right"></i><span>Forward</span><kbd>Alt →</kbd></button>'+
+        '<button type="button" class="lunar-context-item" role="menuitem" data-context-action="refresh"><i class="fa-solid fa-rotate-right"></i><span>Refresh</span><kbd>Ctrl R</kbd></button>'+
+        '<button type="button" class="lunar-context-item lunar-context-close" role="menuitem" data-context-action="close"><i class="fa-solid fa-xmark"></i><span>Close site</span><kbd>Ctrl W</kbd></button>'+
       '</div>';
     document.body.appendChild(menu);
 
+    const selectionCss="::selection{background-color:rgba(255,184,213,.44)!important;color:inherit!important;text-shadow:0 0 8px rgba(255,168,204,.16)!important}::-moz-selection{background-color:rgba(255,184,213,.44)!important;color:inherit!important;text-shadow:0 0 8px rgba(255,168,204,.16)!important}";
+    const applySelectionStyle=doc=>{
+      try {
+        if(!doc || !doc.head || doc.getElementById("lunar-selection-style")) return;
+        const style=doc.createElement("style");
+        style.id="lunar-selection-style";
+        style.textContent=selectionCss;
+        doc.head.appendChild(style);
+      } catch {}
+    };
+
     let context={x:0,y:0,frame:null,url:"",title:""};
-    const isTabsPage=()=>location.pathname.replace(/\/+$/,"")==="/tabs";
-    const cleanAddress=value=>String(value||"").replace(/[\u200B-\u200F\uFEFF]/g,"").trim();
+    const isTabsPage=()=>location.pathname==="/tabs" || location.pathname==="/tabs/";
+    const cleanAddress=value=>String(value||"").trim();
 
     function pageInfo(frame) {
       const activeFrame=frame || document.querySelector("#frame-container iframe.active");
@@ -500,15 +510,17 @@ document.addEventListener("DOMContentLoaded", () => {
       openMenu(event.clientX,event.clientY,pageInfo());
     },true);
 
-    // Proxied pages are rendered inside same-origin shell iframes. Hook their
-    // documents too, while safely skipping any frame the browser keeps isolated.
+    // Proxied pages render in same-origin shell iframes; apply the selection tint
+    // and hook their context menus where the browser permits document access.
     const hookFrame=frame=>{
       if(!frame || frame.dataset.lunarContextMenuHooked==="true") return;
       frame.dataset.lunarContextMenuHooked="true";
       const attach=()=>{
         try {
           const doc=frame.contentDocument;
-          if(!doc || doc.__lunarContextMenuHooked) return;
+          if(!doc) return;
+          applySelectionStyle(doc);
+          if(doc.__lunarContextMenuHooked) return;
           doc.__lunarContextMenuHooked=true;
           doc.addEventListener("contextmenu",event=>{
             event.preventDefault();
@@ -541,39 +553,31 @@ document.addEventListener("DOMContentLoaded", () => {
       const button=event.target.closest("[data-context-action]");
       if(!button) return;
       const action=button.dataset.contextAction;
-      const current=pageInfo(context.frame);
       if(action==="back") {
         if(isTabsPage() && typeof window.goBack==="function") window.goBack();
         else if(typeof window.lunarContextNavigate==="function") window.lunarContextNavigate("back");
         else history.back();
-      } else if(action==="reload") {
+      } else if(action==="forward") {
+        if(isTabsPage() && typeof window.goForward==="function") window.goForward();
+        else if(typeof window.lunarContextNavigate==="function") window.lunarContextNavigate("forward");
+        else history.forward();
+      } else if(action==="refresh") {
         if(isTabsPage() && typeof window.reload==="function") window.reload();
         else if(context.frame) {
           try { context.frame.contentWindow.location.reload(); } catch { location.reload(); }
         } else location.reload();
-      } else if(action==="leave") {
+      } else if(action==="close") {
         if(isTabsPage()) {
           const active=document.querySelector("#tab-list li.active");
           const close=active?.querySelector(".close-tab");
           const total=document.querySelectorAll("#tab-list li").length;
           if(total>1 && close) close.click();
           else location.assign("/");
-        } else if(history.length>1) history.back();
-        else location.assign("/");
-      } else if(action==="devtools") {
-        if(typeof window.toggleDevTools==="function") {
-          window.toggleDevTools();
-        } else if(window.lunarDevTools && typeof window.lunarDevTools.open==="function") {
-          window.lunarDevTools.open();
         } else {
-          window.dispatchEvent(new CustomEvent("lunar:toast",{detail:"Browser DevTools are controlled by your browser. Press F12 or Ctrl + Shift + I to open them."}));
-        }
-      } else if(action==="bookmark") {
-        const detail={url:current.url || context.url || location.href,title:current.title || context.title || document.title};
-        if(window.lunarBookmarks && typeof window.lunarBookmarks.openAddModal==="function") {
-          window.lunarBookmarks.openAddModal(detail);
-        } else {
-          setTimeout(()=>window.dispatchEvent(new CustomEvent("lunar:bookmark-page",{detail})),250);
+          window.close();
+          window.setTimeout(()=>{
+            if(!document.hidden) window.dispatchEvent(new CustomEvent("lunar:toast",{detail:"Your browser blocked closing this tab. Press Ctrl + W to close it."}));
+          },120);
         }
       }
       closeMenu();
@@ -663,7 +667,7 @@ document.addEventListener("click", event => {
       script.src=src;script.dataset[marker]="true";script.async=true;document.head.appendChild(script);
     };
     addStyle("lunar-global-search-bookmarks-css","/assets/css/lunar-global-search-bookmarks.css?v=19");
-    addStyle("lunar-context-menu-css","/assets/css/lunar-context-menu.css?v=1");
+    addStyle("lunar-context-menu-css","/assets/css/lunar-context-menu.css?v=2");
     addStyle("lunar-theme-studio-css","/assets/css/lunar-theme-studio.css?v=4");
     addScript('script[data-lunar-search-bookmarks]',"/assets/js/lunar-global-search-bookmarks.js?v=16","lunarSearchBookmarks");
     addScript('script[data-lunar-theme-studio]',"/assets/js/lunar-theme-studio.js?v=4","lunarThemeStudio");

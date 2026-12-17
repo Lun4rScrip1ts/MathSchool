@@ -1,5 +1,5 @@
-/* Premium five-action Lunar context menu */
-.lunar-context-menu{position:fixed;z-index:2147483000;width:232px;padding:9px;box-sizing:border-box;border:1px solid rgba(255,255,255,.12);border-radius:17px;background:linear-gradient(155deg,rgba(24,28,43,.98),rgba(10,13,22,.985));box-shadow:0 22px 70px rgba(0,0,0,.52),inset 0 1px 0 rgba(255,255,255,.055);backdrop-filter:blur(22px) saturate(130%);-webkit-backdrop-filter:blur(22px) saturate(130%);opacity:0;visibility:hidden;transform:translateY(7px) scale(.985);transform-origin:top left;transition:opacity .14s ease,transform .14s ease,visibility .14s ease;color:#f5f6ff;font-family:Inter,system-ui,sans-serif}
+/* Minimal glass Lunar right-click menu and soft pink text selection */
+.lunar-context-menu{position:fixed;z-index:2147483000;width:236px;padding:9px;box-sizing:border-box;border:1px solid rgba(255,255,255,.12);border-radius:17px;background:linear-gradient(155deg,rgba(24,28,43,.98),rgba(10,13,22,.985));box-shadow:0 22px 70px rgba(0,0,0,.52),inset 0 1px 0 rgba(255,255,255,.055);backdrop-filter:blur(22px) saturate(130%);-webkit-backdrop-filter:blur(22px) saturate(130%);opacity:0;visibility:hidden;transform:translateY(7px) scale(.985);transform-origin:top left;transition:opacity .14s ease,transform .14s ease,visibility .14s ease;color:#f5f6ff;font-family:Inter,system-ui,sans-serif}
 .lunar-context-menu.is-open{opacity:1;visibility:visible;transform:translateY(0) scale(1)}
 .lunar-context-head{display:flex;align-items:center;gap:10px;padding:7px 8px 12px;margin-bottom:5px;border-bottom:1px solid rgba(255,255,255,.075)}
 .lunar-context-mark{width:30px;height:30px;display:grid;place-items:center;border:1px solid rgba(163,147,255,.3);border-radius:10px;background:linear-gradient(145deg,rgba(153,135,255,.25),rgba(102,81,218,.1));color:#e8e3ff;font-weight:850;font-size:13px;box-shadow:0 0 18px rgba(132,110,255,.12)}
@@ -16,3 +16,12 @@
 .lunar-context-bookmark{background:rgba(135,113,255,.09);border-color:rgba(163,145,255,.13);color:#e8e3ff}
 .lunar-context-bookmark>i{color:#b6a7ff}
 @media(prefers-reduced-motion:reduce){.lunar-context-menu,.lunar-context-item{transition:none!important}}
+
+
+/* Soft translucent rose glass selection across MathLearn pages. */
+::selection{background-color:rgba(255,184,213,.44)!important;color:inherit!important;text-shadow:0 0 8px rgba(255,168,204,.16)!important}
+::-moz-selection{background-color:rgba(255,184,213,.44)!important;color:inherit!important;text-shadow:0 0 8px rgba(255,168,204,.16)!important}
+.lunar-context-close{color:rgba(255,226,234,.86)}
+.lunar-context-close>i{color:rgba(255,166,190,.84)}
+.lunar-context-close:hover,.lunar-context-close:focus-visible{border-color:rgba(255,137,171,.2);background:rgba(255,126,162,.1);color:#fff}
+.lunar-context-close:hover>i{color:#ffb5ca}
