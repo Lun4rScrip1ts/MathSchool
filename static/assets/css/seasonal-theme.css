@@ -1,0 +1,736 @@
+/* Lunar seasonal layer. All site-wide rules are gated by the
+   .lunar-christmas-theme class so the Original theme remains untouched. */
+:root {
+  --seasonal-pine: #0c3429;
+  --seasonal-deep: #061811;
+  --seasonal-red: #a9364b;
+  --seasonal-gold: #e4bd76;
+  --seasonal-ice: #dff2f5;
+}
+
+html.lunar-christmas-theme,
+body.lunar-christmas-theme {
+  background-color: #06150f !important;
+}
+
+body.lunar-christmas-theme:not(.lunar-spotify-page) {
+  background:
+    radial-gradient(620px 430px at 6% 8%, rgba(35, 113, 83, .24), transparent 72%),
+    radial-gradient(520px 360px at 86% 20%, rgba(158, 48, 67, .13), transparent 72%),
+    radial-gradient(460px 340px at 48% 94%, rgba(196, 151, 75, .09), transparent 72%),
+    linear-gradient(135deg, #06150f, #0a2119 54%, #07150f) !important;
+  background-attachment: fixed !important;
+  color: #e8f4ed !important;
+}
+
+body.lunar-christmas-theme {
+  --lg-bg: #06150f;
+  --lg-bg-2: #0a2119;
+  --lg-surface: rgba(12, 45, 34, .50);
+  --lg-surface-2: rgba(20, 61, 46, .60);
+  --lg-surface-3: rgba(7, 29, 22, .88);
+  --lg-border: rgba(208, 230, 216, .13);
+  --lg-text: #edf6f0;
+  --lg-muted: #adc6b7;
+  --lg-accent: #d9b36f;
+  --lg-accent-2: #b94a5d;
+}
+
+body.lunar-christmas-theme::after {
+  background:
+    radial-gradient(2px 2px at 16% 12%, rgba(250, 255, 252, .50), transparent 60%),
+    radial-gradient(2px 2px at 54% 8%, rgba(250, 255, 252, .34), transparent 60%),
+    radial-gradient(2px 2px at 84% 34%, rgba(250, 255, 252, .34), transparent 60%),
+    radial-gradient(2px 2px at 68% 84%, rgba(250, 255, 252, .28), transparent 60%);
+  opacity: .52;
+}
+
+body.lunar-christmas-theme .nav-bar,
+body.lunar-christmas-theme .lunar-sidebar,
+body.lunar-christmas-theme .lunar-topbar {
+  background: rgba(5, 26, 19, .84) !important;
+  border-color: rgba(222, 239, 226, .12) !important;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, .24), inset 0 1px 0 rgba(255, 255, 255, .035);
+}
+
+body.lunar-christmas-theme .lunar-side-link {
+  color: rgba(229, 241, 232, .54) !important;
+}
+
+body.lunar-christmas-theme .lunar-side-link:hover {
+  color: #fff4df !important;
+  background: rgba(191, 61, 79, .13) !important;
+  border-color: rgba(224, 167, 120, .17) !important;
+}
+
+body.lunar-christmas-theme .lunar-side-link.is-active {
+  color: #f5d99f !important;
+  background: rgba(168, 54, 73, .20) !important;
+  border-color: rgba(218, 170, 112, .31) !important;
+  box-shadow: 0 8px 26px rgba(113, 28, 46, .18);
+}
+
+body.lunar-christmas-theme .lunar-side-link.is-active::after {
+  background: #e2bd78 !important;
+  box-shadow: 0 0 14px rgba(226, 189, 120, .68) !important;
+}
+
+body.lunar-christmas-theme :is(
+  .settings-card,
+  .interface-settings-card,
+  .friends-sidebar,
+  .friends-chat,
+  .friends-shell,
+  .projects-page,
+  .project-upload-panel,
+  .soundboard-upload,
+  .soundboard-library,
+  .soundboard-panel,
+  .lunar-ai-window,
+  .lunar-report-center-panel,
+  .lunar-report-item,
+  .lunar-home-profile-panel,
+  .lunar-home-profile-modal,
+  .donate-hero,
+  .cash-card,
+  .support-card,
+  .column,
+  .app-card
+) {
+  border-color: rgba(205, 231, 214, .15) !important;
+}
+
+body.lunar-christmas-theme :is(
+  .settings-card,
+  .friends-sidebar,
+  .friends-chat,
+  .project-upload-panel,
+  .soundboard-upload,
+  .soundboard-library,
+  .cash-card,
+  .support-card
+) {
+  background-color: rgba(8, 34, 25, .72) !important;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, .17), inset 0 1px 0 rgba(255, 255, 255, .035) !important;
+  backdrop-filter: blur(18px) saturate(120%);
+  -webkit-backdrop-filter: blur(18px) saturate(120%);
+}
+
+body.lunar-christmas-theme :is(input, textarea, select, .lunar-select-trigger) {
+  border-color: rgba(211, 230, 217, .17) !important;
+}
+
+body.lunar-christmas-theme :is(.key-button, .lunar-home-go, .friends-send-submit, .project-publish, .lunar-report-submit) {
+  border-color: rgba(231, 187, 126, .35) !important;
+  background: linear-gradient(135deg, #8d3042, #6f2638) !important;
+  color: #fff8ea !important;
+  box-shadow: 0 8px 24px rgba(96, 28, 43, .22);
+}
+
+body.lunar-christmas-theme :is(.lunar-home-go, .key-button, .project-publish, .lunar-report-submit):hover {
+  filter: brightness(1.12);
+}
+
+body.lunar-christmas-theme .lunar-report-type,
+body.lunar-christmas-theme .lunar-mini-profile-username {
+  color: #e5c488 !important;
+}
+
+body.lunar-christmas-theme .lunar-seasonal-nav i {
+  color: #d7b778;
+}
+
+body.lunar-christmas-theme .lunar-seasonal-fallback-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 6px 8px;
+  padding: 9px 12px;
+  border: 1px solid rgba(225, 190, 133, .3);
+  border-radius: 12px;
+  background: rgba(149, 53, 69, .13);
+  color: inherit;
+  text-decoration: none;
+  font: 700 12px/1 Inter, sans-serif;
+}
+
+#lunar-seasonal-ambience {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(420px 220px at 0% 100%, rgba(31, 99, 70, .10), transparent 75%),
+    radial-gradient(360px 200px at 100% 0%, rgba(157, 47, 67, .08), transparent 75%);
+}
+
+#lunar-seasonal-snow {
+  position: fixed;
+  inset: 0;
+  z-index: 1900;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+#lunar-seasonal-garland {
+  position: fixed;
+  top: -2px;
+  left: 0;
+  right: 0;
+  height: 30px;
+  z-index: 2400;
+  pointer-events: none;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% -14px, transparent 0 57%, rgba(31, 76, 55, .82) 58% 61%, transparent 62%) center top / 100% 34px no-repeat;
+}
+
+#lunar-seasonal-garland::before {
+  content: "";
+  position: absolute;
+  left: -2%;
+  right: -2%;
+  top: 9px;
+  height: 2px;
+  border-radius: 50%;
+  background: linear-gradient(90deg, rgba(34, 88, 61, .1), rgba(42, 99, 65, .92), rgba(34, 88, 61, .1));
+  box-shadow: 0 2px 5px rgba(0, 0, 0, .35);
+}
+
+.lunar-seasonal-bulb {
+  position: absolute;
+  top: 10px;
+  width: 7px;
+  height: 10px;
+  border-radius: 50% 50% 45% 45%;
+  transform: translateX(-50%);
+  animation: lunarSeasonalGlow 2.8s ease-in-out infinite;
+  animation-delay: var(--bulb-delay);
+  box-shadow: 0 0 9px currentColor, 0 0 17px currentColor;
+}
+
+.lunar-seasonal-bulb[data-color="red"] { background: #e35d68; color: rgba(227, 93, 104, .8); }
+.lunar-seasonal-bulb[data-color="gold"] { background: #f2d28b; color: rgba(242, 210, 139, .85); }
+.lunar-seasonal-bulb[data-color="green"] { background: #73d3a0; color: rgba(115, 211, 160, .75); }
+.lunar-seasonal-bulb[data-color="ice"] { background: #c7edf4; color: rgba(199, 237, 244, .8); }
+
+@keyframes lunarSeasonalGlow {
+  0%, 100% { opacity: .72; filter: brightness(.9); }
+  50% { opacity: 1; filter: brightness(1.28); }
+}
+
+#lunar-seasonal-countdown {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 2300;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 176px;
+  padding: 10px 13px;
+  border: 1px solid rgba(229, 195, 135, .24);
+  border-radius: 15px;
+  background: linear-gradient(140deg, rgba(9, 39, 29, .92), rgba(65, 27, 38, .91));
+  color: #f5f2e9;
+  box-shadow: 0 13px 36px rgba(0, 0, 0, .27), inset 0 1px 0 rgba(255, 255, 255, .06);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  pointer-events: none;
+}
+
+.lunar-seasonal-countdown-icon {
+  font-size: 21px;
+  line-height: 1;
+}
+
+.lunar-seasonal-countdown-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.lunar-seasonal-countdown-copy strong {
+  color: #f2d69b;
+  font-size: 11px;
+  letter-spacing: .04em;
+}
+
+.lunar-seasonal-countdown-copy small {
+  color: rgba(245, 246, 239, .76);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.seasonal-theme-studio-page {
+  min-height: 100vh;
+}
+
+.seasonal-studio {
+  width: min(1120px, calc(100% - 150px));
+  margin: 76px 34px 64px 124px;
+  color: #edf5ef;
+}
+
+.seasonal-studio-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 30px;
+  padding: 28px 0 24px;
+}
+
+.seasonal-studio-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #d6b979;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+}
+
+.seasonal-studio h1 {
+  margin: 11px 0 8px;
+  color: #f5f6ee;
+  font-size: clamp(32px, 4vw, 48px);
+  line-height: 1.06;
+  letter-spacing: -.045em;
+}
+
+.seasonal-studio-header p {
+  max-width: 620px;
+  margin: 0;
+  color: rgba(229, 240, 232, .62);
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.seasonal-owner-mark {
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  flex: 0 0 auto;
+  border: 1px solid rgba(224, 192, 132, .28);
+  border-radius: 24px;
+  background: linear-gradient(145deg, rgba(164, 53, 71, .22), rgba(11, 61, 43, .64));
+  color: #f0d49a;
+  font-size: 27px;
+  box-shadow: 0 16px 44px rgba(0, 0, 0, .20), inset 0 1px 0 rgba(255, 255, 255, .06);
+}
+
+.seasonal-countdown-panel {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  overflow: hidden;
+  padding: 22px 25px;
+  border: 1px solid rgba(222, 194, 137, .2);
+  border-radius: 22px;
+  background:
+    radial-gradient(260px 160px at 90% 50%, rgba(169, 54, 75, .18), transparent 75%),
+    linear-gradient(115deg, rgba(10, 54, 39, .88), rgba(12, 34, 27, .92) 62%, rgba(64, 27, 39, .86));
+  box-shadow: 0 18px 50px rgba(0, 0, 0, .20), inset 0 1px 0 rgba(255, 255, 255, .06);
+}
+
+.seasonal-countdown-kicker {
+  color: #dbbd81;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: .19em;
+}
+
+.seasonal-countdown-panel h2 {
+  margin: 6px 0 3px;
+  color: #f4f5ed;
+  font-size: clamp(18px, 2vw, 24px);
+}
+
+.seasonal-countdown-panel p {
+  margin: 0;
+  color: rgba(235, 241, 230, .62);
+  font-size: 12px;
+}
+
+.seasonal-countdown-value {
+  flex: 0 0 auto;
+  max-width: 56%;
+  color: #f4dba6;
+  font-size: clamp(13px, 1.6vw, 19px);
+  font-weight: 800;
+  line-height: 1.5;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.seasonal-section-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+  margin: 32px 0 15px;
+}
+
+.seasonal-section-heading h2 {
+  margin: 0;
+  color: #f1f5ef;
+  font-size: 18px;
+}
+
+.seasonal-section-heading p {
+  margin: 5px 0 0;
+  color: rgba(230, 239, 231, .5);
+  font-size: 12px;
+}
+
+#seasonal-current-theme {
+  color: #dbbd81;
+  font-size: 11px;
+  font-weight: 800;
+  text-align: right;
+}
+
+.seasonal-theme-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.seasonal-theme-option {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-height: 180px;
+  padding: 19px;
+  overflow: hidden;
+  border: 1px solid rgba(213, 231, 219, .12);
+  border-radius: 19px;
+  background: rgba(10, 31, 24, .72);
+  color: #edf5ef;
+  text-align: left;
+  cursor: pointer;
+  transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+
+.seasonal-theme-option:hover:not(:disabled) {
+  transform: translateY(-3px);
+  border-color: rgba(230, 194, 132, .4);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, .18);
+}
+
+.seasonal-theme-option.is-active {
+  border-color: rgba(227, 189, 122, .6);
+  box-shadow: 0 0 0 1px rgba(227, 189, 122, .12), 0 18px 44px rgba(0, 0, 0, .2);
+}
+
+.seasonal-theme-option.is-active::after {
+  content: "ACTIVE";
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  padding: 5px 8px;
+  border-radius: 30px;
+  background: rgba(195, 156, 92, .16);
+  color: #f0d49a;
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: .1em;
+}
+
+.seasonal-theme-swatch {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 15px;
+  border: 1px solid rgba(255, 255, 255, .12);
+  border-radius: 15px;
+  font-size: 21px;
+}
+
+.seasonal-theme-option strong {
+  color: #f2f5ee;
+  font-size: 15px;
+}
+
+.seasonal-theme-option small {
+  margin-top: 6px;
+  color: rgba(230, 240, 231, .55);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.seasonal-theme-option.original .seasonal-theme-swatch {
+  background: linear-gradient(135deg, #151923, #333b4b);
+  color: #dce4ef;
+}
+
+.seasonal-theme-option.christmas .seasonal-theme-swatch {
+  background: linear-gradient(135deg, #0d5439, #9a3044);
+  color: #f4d99f;
+}
+
+.seasonal-theme-option.summer {
+  cursor: not-allowed;
+  opacity: .56;
+  background: rgba(20, 37, 31, .56);
+}
+
+.seasonal-theme-option.summer .seasonal-theme-swatch {
+  background: linear-gradient(135deg, #f0c56e, #e47b54);
+  color: #fff1d1;
+}
+
+.seasonal-coming-soon {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  color: #d6b979;
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: .1em;
+}
+
+.seasonal-controls-panel {
+  margin-top: 22px;
+  padding: 19px 21px;
+  border: 1px solid rgba(213, 231, 219, .12);
+  border-radius: 19px;
+  background: rgba(9, 29, 22, .72);
+}
+
+.seasonal-controls-heading {
+  margin: 0 0 13px;
+  color: #f2f5ee;
+  font-size: 14px;
+}
+
+.seasonal-control-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 0;
+  border-top: 1px solid rgba(218, 236, 224, .08);
+}
+
+.seasonal-control-row strong {
+  display: block;
+  color: #eaf2eb;
+  font-size: 12px;
+}
+
+.seasonal-control-row small {
+  display: block;
+  margin-top: 4px;
+  color: rgba(226, 238, 228, .48);
+  font-size: 10px;
+}
+
+.seasonal-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 72px;
+  padding: 5px 7px 5px 9px;
+  border: 1px solid rgba(222, 238, 226, .16);
+  border-radius: 30px;
+  background: rgba(255, 255, 255, .035);
+  color: #cad8cd;
+  cursor: pointer;
+}
+
+.seasonal-switch-track {
+  position: relative;
+  width: 27px;
+  height: 15px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, .16);
+  transition: background .18s ease;
+}
+
+.seasonal-switch-track::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #f4f5ed;
+  transition: transform .18s ease;
+}
+
+.seasonal-switch.is-enabled .seasonal-switch-track {
+  background: #4d9b73;
+}
+
+.seasonal-switch.is-enabled .seasonal-switch-track::after {
+  transform: translateX(12px);
+}
+
+.seasonal-switch [data-toggle-state] {
+  min-width: 17px;
+  color: #e9d29e;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+#seasonal-theme-status {
+  min-height: 20px;
+  margin: 13px 0 0;
+  color: rgba(232, 241, 232, .65);
+  font-size: 11px;
+}
+
+.seasonal-studio-note {
+  margin: 14px 0 0;
+  color: rgba(230, 240, 231, .4);
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+@media (max-width: 800px) {
+  .seasonal-studio {
+    width: calc(100% - 118px);
+    margin: 78px 16px 48px 98px;
+  }
+  .seasonal-theme-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .seasonal-theme-option.summer {
+    grid-column: 1 / -1;
+    min-height: 125px;
+  }
+}
+
+@media (max-width: 560px) {
+  .seasonal-studio {
+    width: calc(100% - 28px);
+    margin: 78px 14px 80px;
+  }
+  .seasonal-studio-header {
+    padding-top: 20px;
+  }
+  .seasonal-owner-mark {
+    width: 52px;
+    height: 52px;
+    border-radius: 17px;
+    font-size: 20px;
+  }
+  .seasonal-countdown-panel {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 18px;
+  }
+  .seasonal-countdown-value {
+    max-width: 100%;
+    text-align: left;
+  }
+  .seasonal-theme-grid {
+    grid-template-columns: 1fr;
+  }
+  .seasonal-theme-option {
+    min-height: 135px;
+  }
+  #lunar-seasonal-countdown {
+    right: 10px;
+    bottom: 10px;
+    min-width: 0;
+    padding: 8px 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lunar-seasonal-bulb,
+  .seasonal-theme-option {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* The owner-only studio also follows Original mode. It stays useful, but
+   loses its holiday palette when the seasonal layer is switched off. */
+body.seasonal-theme-studio-page:not(.lunar-christmas-theme) .seasonal-studio,
+body.seasonal-theme-studio-page:not(.lunar-christmas-theme) .seasonal-studio h1,
+body.seasonal-theme-studio-page:not(.lunar-christmas-theme) .seasonal-countdown-panel h2,
+body.seasonal-theme-studio-page:not(.lunar-christmas-theme) .seasonal-section-heading h2,
+body.seasonal-theme-studio-page:not(.lunar-christmas-theme) .seasonal-theme-option strong,
+body.seasonal-theme-studio-page:not(.lunar-christmas-theme) .seasonal-controls-heading,
+body.seasonal-theme-studio-page:not(.lunar-christmas-theme) .seasonal-control-row strong {
+  color: var(--text, #f5f5f5);
+}
+
+body.seasonal-theme-studio-page:not(.lunar-christmas-theme) .seasonal-studio-eyebrow,
+body.seasonal-theme-studio-page:not(.lunar-christmas-theme) .seasonal-countdown-kicker,
+body.seasonal-theme-studio-page:not(.lunar-christmas-theme) #seasonal-current-theme,
+body.seasonal-theme-studio-page:not(.lunar-christmas-theme) .seasonal-control-row [data-toggle-state] {
+  color: #b9b1ff;
+}
+
+body.seasonal-theme-studio-page:not(.lunar-christmas-theme) .seasonal-owner-mark,
+body.seasonal-theme-studio-page:not(.lunar-christmas-theme) .seasonal-countdown-panel,
+body.seasonal-theme-studio-page:not(.lunar-christmas-theme) .seasonal-theme-option,
+body.seasonal-theme-studio-page:not(.lunar-christmas-theme) .seasonal-controls-panel {
+  border-color: var(--border, rgba(255, 255, 255, .1));
+  background: rgba(255, 255, 255, .045);
+  box-shadow: 0 16px 44px rgba(0, 0, 0, .18), inset 0 1px 0 rgba(255, 255, 255, .035);
+}
+
+body.seasonal-theme-studio-page:not(.lunar-christmas-theme) .seasonal-countdown-value {
+  color: #c9c2ff;
+}
+
+body.seasonal-theme-studio-page:not(.lunar-christmas-theme) .seasonal-studio-header p,
+body.seasonal-theme-studio-page:not(.lunar-christmas-theme) .seasonal-theme-option small,
+body.seasonal-theme-studio-page:not(.lunar-christmas-theme) .seasonal-section-heading p,
+body.seasonal-theme-studio-page:not(.lunar-christmas-theme) .seasonal-control-row small,
+body.seasonal-theme-studio-page:not(.lunar-christmas-theme) .seasonal-studio-note,
+body.seasonal-theme-studio-page:not(.lunar-christmas-theme) #seasonal-theme-status {
+  color: var(--text-muted, rgba(230, 234, 242, .55));
+}
+
+body.seasonal-theme-studio-page:not(.lunar-christmas-theme) .seasonal-theme-option.is-active {
+  border-color: rgba(169, 156, 255, .55);
+  box-shadow: 0 0 0 1px rgba(169, 156, 255, .12), 0 18px 44px rgba(0, 0, 0, .2);
+}
+
+body.seasonal-theme-studio-page:not(.lunar-christmas-theme) .seasonal-theme-option.is-active::after {
+  background: rgba(145, 128, 255, .16);
+  color: #c9c2ff;
+}
+
+body.seasonal-theme-studio-page:not(.lunar-christmas-theme) .seasonal-theme-swatch {
+  border-color: rgba(255, 255, 255, .1);
+}
+
+body.seasonal-theme-studio-page:not(.lunar-christmas-theme) .seasonal-switch {
+  border-color: var(--border, rgba(255,255,255,.1));
+  background: rgba(255,255,255,.045);
+}
+
+body.seasonal-theme-studio-page:not(.lunar-christmas-theme) .seasonal-switch.is-enabled .seasonal-switch-track {
+  background: #7770bd;
+}
+
+body:not(.lunar-christmas-theme) .lunar-seasonal-fallback-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 6px 8px;
+  padding: 9px 12px;
+  border: 1px solid var(--border, rgba(255, 255, 255, .1));
+  border-radius: 12px;
+  background: var(--surface-button, rgba(255, 255, 255, .05));
+  color: var(--text, inherit);
+  text-decoration: none;
+  font: 700 12px/1 Inter, sans-serif;
+}

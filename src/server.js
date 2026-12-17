@@ -139,6 +139,21 @@ app.use((req, res, next) => {
   return requireCommunityPageUser(req, res, next);
 });
 
+// Keep the seasonal theme studio private to the real @lunar account. This check
+// runs before express.static so the .html filename cannot bypass the clean route.
+function requireLunarSeasonalThemeOwner(req, res, next) {
+  if (String(req.user?.username || "").toLowerCase() !== "lunar") return res.sendStatus(404);
+  res.set("Cache-Control", "private, no-store");
+  next();
+}
+app.get(
+  ["/seasonal-themes", "/seasonal-themes.html"],
+  generalLimiter,
+  requireCommunityPageUser,
+  requireLunarSeasonalThemeOwner,
+  (_req, res) => res.sendFile(path.join(SERVE_DIR, "seasonal-themes.html"))
+);
+
 app.use(express.static(SERVE_DIR, { ...jsStaticOptions, dotfiles: "ignore" }));
 
 if (!vendorMap) {

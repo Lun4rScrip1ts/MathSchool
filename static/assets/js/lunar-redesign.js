@@ -1,4 +1,11 @@
 (() => {
+  // Load the owner-only seasonal layer after this page's HTML is ready.
+  if (!document.querySelector('script[data-lunar-seasonal-theme="true"]')) {
+    const seasonalScript = document.createElement("script");
+    seasonalScript.src = "/assets/js/seasonal-theme.js?v=1";
+    seasonalScript.dataset.lunarSeasonalTheme = "true";
+    document.head.appendChild(seasonalScript);
+  }
   const path = window.location.pathname.replace(/\/$/, '') || '/';
   const start = () => {
     document.body?.classList.add("lunar-site-new-ui");

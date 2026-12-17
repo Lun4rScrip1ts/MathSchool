@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="no-referrer">
+  <title>Seasonal Themes · Lunar</title>
+  <link rel="shortcut icon" href="/icons/LunarStudios.png">
+  <link rel="stylesheet" href="/assets/css/global.css?v=glass4">
+  <link rel="stylesheet" href="/assets/css/nav.css?v=lunar14">
+  <link rel="stylesheet" href="/assets/css/lunar.css?v=lunar10">
+  <link rel="stylesheet" href="/assets/css/seasonal-theme.css?v=1" id="seasonal-theme-studio-css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <script src="/assets/js/storage.js?v=lunar9"></script>
+  <script src="/assets/js/main.js?v=lunar52"></script>
+</head>
+<body class="seasonal-theme-studio-page">
+  <div class="nav-bar"></div>
+  <main class="seasonal-studio" id="seasonal-studio">
+    <header class="seasonal-studio-header">
+      <div>
+        <span class="seasonal-studio-eyebrow"><i class="fa-solid fa-sparkles"></i> Private theme studio · @lunar</span>
+        <h1>Make the season yours.</h1>
+        <p>Choose a seasonal look for Lunar. Your original website theme stays saved exactly as it is, ready to return whenever you switch back.</p>
+      </div>
+      <div class="seasonal-owner-mark" aria-hidden="true"><i class="fa-solid fa-holly-berry"></i></div>
+    </header>
+
+    <section class="seasonal-countdown-panel" aria-label="Christmas countdown">
+      <div>
+        <span class="seasonal-countdown-kicker">THE HOLIDAY COUNTDOWN</span>
+        <h2>Christmas is getting closer.</h2>
+        <p>Counting down to December 25 in your local time.</p>
+      </div>
+      <div class="seasonal-countdown-value" data-seasonal-full-countdown>Loading countdown…</div>
+    </section>
+
+    <div class="seasonal-section-heading">
+      <div>
+        <h2>Choose your theme</h2>
+        <p>Switch instantly. Your choice is saved to your Lunar account.</p>
+      </div>
+      <span id="seasonal-current-theme">Loading theme…</span>
+    </div>
+
+    <section class="seasonal-theme-grid" aria-label="Available seasonal themes">
+      <button type="button" class="seasonal-theme-option original" data-theme-choice="original" aria-pressed="false">
+        <span class="seasonal-theme-swatch"><i class="fa-solid fa-moon"></i></span>
+        <strong>Original</strong>
+        <small>Restore the exact website appearance you had before seasonal themes.</small>
+      </button>
+      <button type="button" class="seasonal-theme-option christmas" data-theme-choice="christmas" aria-pressed="false">
+        <span class="seasonal-theme-swatch"><i class="fa-solid fa-tree"></i></span>
+        <strong>Christmas</strong>
+        <small>Evergreen glass, warm lights, falling snow, mouse-reactive flakes, and a live countdown.</small>
+      </button>
+      <div class="seasonal-theme-option summer" aria-disabled="true">
+        <span class="seasonal-coming-soon">COMING SOON</span>
+        <span class="seasonal-theme-swatch"><i class="fa-solid fa-sun"></i></span>
+        <strong>Summer</strong>
+        <small>A bright seasonal look will be added later. It is not selectable yet.</small>
+      </div>
+    </section>
+
+    <section class="seasonal-controls-panel" aria-labelledby="seasonal-controls-heading">
+      <h2 class="seasonal-controls-heading" id="seasonal-controls-heading">Christmas effects</h2>
+      <div class="seasonal-control-row">
+        <div>
+          <strong>Falling snow</strong>
+          <small>Soft snowfall across Lunar pages, without blocking clicks.</small>
+        </div>
+        <button type="button" class="seasonal-switch" data-seasonal-toggle="snow" role="switch" aria-checked="true">
+          <span class="seasonal-switch-track" aria-hidden="true"></span><span data-toggle-state>On</span>
+        </button>
+      </div>
+      <div class="seasonal-control-row">
+        <div>
+          <strong>Mouse interaction</strong>
+          <small>Snowflakes gently drift away when your pointer moves near them.</small>
+        </div>
+        <button type="button" class="seasonal-switch" data-seasonal-toggle="mouse" role="switch" aria-checked="true">
+          <span class="seasonal-switch-track" aria-hidden="true"></span><span data-toggle-state>On</span>
+        </button>
+      </div>
+      <p id="seasonal-theme-status" role="status" aria-live="polite">Your theme settings will appear here.</p>
+    </section>
+
+    <p class="seasonal-studio-note">The seasonal layer does not run inside websites opened through the proxy or the tabs browser. Switching to Original removes the Christmas colors, lights, snowfall, and countdown from Lunar pages.</p>
+  </main>
+  <script src="/assets/js/lunar-redesign.js?v=figma29"></script>
+</body>
+</html>
