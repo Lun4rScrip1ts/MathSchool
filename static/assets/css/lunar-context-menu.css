@@ -25,3 +25,12 @@
 .lunar-context-close>i{color:rgba(255,166,190,.84)}
 .lunar-context-close:hover,.lunar-context-close:focus-visible{border-color:rgba(255,137,171,.2);background:rgba(255,126,162,.1);color:#fff}
 .lunar-context-close:hover>i{color:#ffb5ca}
+
+
+/* Soft translucent pink selection, including Firefox. */
+::selection{background-color:rgba(255,184,213,.44)!important;color:inherit!important;text-shadow:0 0 8px rgba(255,168,204,.16)!important}
+::-moz-selection{background-color:rgba(255,184,213,.44)!important;color:inherit!important;text-shadow:0 0 8px rgba(255,168,204,.16)!important}
+.lunar-context-close{color:rgba(255,226,234,.9)}
+.lunar-context-close>i{color:rgba(255,166,190,.9)}
+.lunar-context-close:hover,.lunar-context-close:focus-visible{border-color:rgba(255,137,171,.2);background:rgba(255,126,162,.12);color:#fff}
+.lunar-context-close:hover>i{color:#ffb5ca}
