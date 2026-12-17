@@ -272,7 +272,9 @@ window.addEventListener("load", () => {
       event.preventDefault();
       const formValue = stripZeroWidth(input.value).trim();
       const engine = store.get("engine") || "https://search.brave.com/search?q=";
+      const isSearchQuery = !isUrl(formValue);
       const url = isUrl(formValue) ? prependHttps(formValue) : `${engine}${formValue}`;
+      window.lunarHistory?.record(url, isSearchQuery ? "search" : "website", isSearchQuery ? "Search: " + formValue : "");
       await navigateActiveTab(url);
       input.blur();
     });

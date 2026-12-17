@@ -1,0 +1,40 @@
+/* Lunar local browsing history */
+.lunar-history-trigger{position:relative}
+.lunar-history-overlay{position:fixed;inset:0;z-index:2147483500;display:grid;place-items:center;padding:18px;box-sizing:border-box;background:rgba(3,6,12,.58);backdrop-filter:blur(13px) saturate(125%);-webkit-backdrop-filter:blur(13px) saturate(125%)}
+.lunar-history-overlay[hidden]{display:none!important}
+.lunar-history-dialog{width:min(760px,100%);max-height:min(84vh,820px);display:grid;grid-template-rows:auto auto auto minmax(120px,1fr) auto;overflow:hidden;border:1px solid rgba(255,255,255,.14);border-radius:24px;background:linear-gradient(155deg,rgba(25,29,43,.97),rgba(10,13,22,.97));box-shadow:0 28px 90px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.06);color:#f3f4ff;font-family:Inter,system-ui,sans-serif}
+.lunar-history-header{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;padding:22px 24px 16px;border-bottom:1px solid rgba(255,255,255,.08)}
+.lunar-history-kicker{color:#aaa0ff;font-size:9px;font-weight:800;letter-spacing:.17em}
+.lunar-history-header h2{margin:5px 0 3px;color:#fff;font-size:23px;letter-spacing:-.035em}
+.lunar-history-header p{margin:0;color:rgba(226,230,246,.5);font-size:11px}
+.lunar-history-close{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.11);border-radius:11px;background:rgba(255,255,255,.055);color:#e8e8f3;cursor:pointer}
+.lunar-history-settings{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px 20px;border-bottom:1px solid rgba(255,255,255,.07)}
+.lunar-history-setting{min-width:0;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 13px;border:1px solid rgba(255,255,255,.095);border-radius:13px;background:rgba(255,255,255,.035);cursor:pointer}
+.lunar-history-setting span{display:grid;gap:4px}
+.lunar-history-setting strong{color:rgba(246,247,255,.9);font-size:11px;font-weight:750}
+.lunar-history-setting small{color:rgba(220,224,242,.48);font-size:10px;line-height:1.45}
+.lunar-history-setting input{width:35px;height:19px;flex:0 0 35px;appearance:none;border:1px solid rgba(255,255,255,.2);border-radius:20px;background:rgba(255,255,255,.12);cursor:pointer;position:relative;transition:background .16s ease,border-color .16s ease}
+.lunar-history-setting input::before{content:"";position:absolute;top:2px;left:2px;width:13px;height:13px;border-radius:50%;background:#ececf4;transition:transform .16s ease}
+.lunar-history-setting input:checked{background:rgba(157,139,255,.55);border-color:rgba(179,166,255,.65)}
+.lunar-history-setting input:checked::before{transform:translateX(16px);background:#fff}
+.lunar-history-setting input:focus-visible,.lunar-history-close:focus-visible,.lunar-history-clear-all:focus-visible,.lunar-history-entry button:focus-visible{outline:2px solid #b7a9ff;outline-offset:3px}
+.lunar-history-list-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 22px 9px}
+.lunar-history-list-head>div{display:flex;align-items:center;gap:9px}
+.lunar-history-list-head strong{color:#f1f2ff;font-size:12px}
+.lunar-history-list-head span{min-width:20px;padding:2px 6px;border-radius:20px;background:rgba(255,255,255,.08);color:rgba(238,239,255,.7);font-size:10px;text-align:center}
+.lunar-history-clear-all{padding:7px 10px;border:1px solid rgba(255,129,159,.18);border-radius:9px;background:rgba(255,125,157,.075);color:#f1b6c8;font:600 10px Inter,system-ui,sans-serif;cursor:pointer}
+.lunar-history-list{min-height:0;overflow:auto;padding:4px 14px 15px;overscroll-behavior:contain}
+.lunar-history-empty{display:grid;place-items:center;min-height:150px;padding:20px;color:rgba(222,226,243,.45);font-size:12px;line-height:1.6;text-align:center}
+.lunar-history-entry{display:flex;align-items:center;gap:7px;padding:7px 4px;border-bottom:1px solid rgba(255,255,255,.055)}
+.lunar-history-entry-open{min-width:0;flex:1;display:flex;align-items:center;gap:12px;padding:9px 10px;border:1px solid transparent;border-radius:12px;background:transparent;color:inherit;text-align:left;cursor:pointer;transition:background .16s ease,border-color .16s ease}
+.lunar-history-entry-open:hover{border-color:rgba(255,255,255,.08);background:rgba(255,255,255,.055)}
+.lunar-history-entry-icon{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border:1px solid rgba(171,157,255,.17);border-radius:11px;background:rgba(148,130,255,.09);color:#c5baff;font-size:13px}
+.lunar-history-entry-details{min-width:0;display:grid;gap:4px}
+.lunar-history-entry-title{overflow:hidden;color:rgba(246,247,255,.92);font-size:12px;font-weight:700;text-overflow:ellipsis;white-space:nowrap}
+.lunar-history-entry-url{overflow:hidden;color:rgba(216,222,244,.42);font-size:10px;text-overflow:ellipsis;white-space:nowrap}
+.lunar-history-entry-meta{color:rgba(181,174,255,.7);font-size:9px}
+.lunar-history-entry-remove{width:31px;height:31px;flex:0 0 31px;display:grid;place-items:center;border:1px solid transparent;border-radius:9px;background:transparent;color:rgba(230,226,244,.38);cursor:pointer;transition:background .16s ease,color .16s ease,border-color .16s ease}
+.lunar-history-entry-remove:hover{border-color:rgba(255,126,157,.18);background:rgba(255,126,157,.1);color:#ffb6c9}
+.lunar-history-footer{padding:9px 22px 13px;border-top:1px solid rgba(255,255,255,.07);color:rgba(220,224,242,.36);font-size:9px;line-height:1.5}
+@media(max-width:640px){.lunar-history-overlay{padding:9px}.lunar-history-dialog{max-height:90vh;border-radius:19px}.lunar-history-header{padding:18px 17px 13px}.lunar-history-settings{grid-template-columns:1fr;padding:11px 13px}.lunar-history-setting{padding:10px 11px}.lunar-history-list-head{padding:11px 16px 7px}.lunar-history-list{padding:3px 8px 12px}.lunar-history-entry-open{gap:9px;padding:8px 6px}.lunar-history-footer{padding:9px 16px 12px}}
+@media(prefers-reduced-motion:reduce){.lunar-history-entry-open,.lunar-history-setting input,.lunar-history-entry-remove{transition:none!important}}

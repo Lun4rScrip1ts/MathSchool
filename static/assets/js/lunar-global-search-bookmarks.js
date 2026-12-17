@@ -84,7 +84,7 @@
     const target = safeHref(href);
     if (!target) return;
     if (navigateFrontendTarget(target)) return;
-    if (target.startsWith("/")) { location.assign(target); return; }
+    if (target.startsWith("/")) { window.lunarHistory?.markInternalNavigation(); location.assign(target); return; }
     if (typeof window.navigate === "function") {
       Promise.resolve(window.navigate(target,tabsPage ? "" : "/tabs")).catch(()=>handoff(target));
     } else handoff(target);
@@ -92,6 +92,7 @@
 
   function handoff(query) {
     try { sessionStorage.setItem("lunarPendingGlobalSearch",query); } catch {}
+    window.lunarHistory?.markInternalNavigation();
     location.assign("/");
   }
 

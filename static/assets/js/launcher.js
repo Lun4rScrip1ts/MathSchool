@@ -42,6 +42,9 @@ function handleAppClick(app) {
   }
 
   const proxy = app.proxy;
+  if (selectedUrl) {
+    window.lunarHistory?.record(selectedUrl, isGamesPage ? "game" : "app", app.name || "");
+  }
 
   // Some Unity/WebGL games cannot be transported through UV/Scramjet. Open these
   // explicitly so their Unity loader can talk directly to the game's host.
@@ -493,6 +496,14 @@ function loadAppsFromJson() {
       });
 
       loadCustomAppsInline();
+      const historySearch = new URLSearchParams(location.search).get("historySearch");
+      if (historySearch) {
+        const searchInput = document.getElementById("search");
+        if (searchInput) {
+          searchInput.value = historySearch;
+          filterBySearchTerm();
+        }
+      }
     })
     .catch(error => {
       console.error("Error fetching app data:", error);
@@ -621,6 +632,10 @@ document.addEventListener("DOMContentLoaded", () => {
   if (searchInput) {
     searchInput.addEventListener("input", filterBySearchTerm);
     searchInput.addEventListener("search", filterBySearchTerm);
+    searchInput.addEventListener("keydown", event => {
+      if (event.key !== "Enter" || !searchInput.value.trim()) return;
+      window.lunarHistory?.recordCatalogSearch(searchInput.value.trim(), isGamesPage ? "game" : "app");
+    });
   }
 });
 

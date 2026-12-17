@@ -519,7 +519,7 @@ document.addEventListener("click", event => {
     };
     addStyle("lunar-global-search-bookmarks-css","/assets/css/lunar-global-search-bookmarks.css?v=19");
     addStyle("lunar-theme-studio-css","/assets/css/lunar-theme-studio.css?v=4");
-    addScript('script[data-lunar-search-bookmarks]',"/assets/js/lunar-global-search-bookmarks.js?v=16","lunarSearchBookmarks");
+    addScript('script[data-lunar-search-bookmarks]',"/assets/js/lunar-global-search-bookmarks.js?v=17","lunarSearchBookmarks");
     addScript('script[data-lunar-theme-studio]',"/assets/js/lunar-theme-studio.js?v=4","lunarThemeStudio");
     // Pages added later still receive the same single New UI sidebar.
     if(location.pathname.replace(/\/+$/,"")!=="/tabs") addScript('script[src*="/assets/js/lunar-redesign.js"]',"/assets/js/lunar-redesign.js?v=figma26","lunarRedesignLoader");

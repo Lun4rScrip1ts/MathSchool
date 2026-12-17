@@ -119,6 +119,8 @@ async function navigate(value, path, proxyOverride) {
   if (window.__settled) await window.__settled();
 
   let url = value.trim();
+  const originalQuery = url;
+  const isSearchQuery = !isValidUrl(url);
   let engine = store.get("engine");
   if (!engine || engine === "https://search.brave.com/search?q=" || store.get("enginename") === "Brave") {
     engine = "https://www.google.com/search?q=";
@@ -133,6 +135,8 @@ async function navigate(value, path, proxyOverride) {
     url = `https://${url}`;
   }
 
+  window.lunarHistory?.record(url, isSearchQuery ? "search" : "website", isSearchQuery ? "Search: " + originalQuery : "");
+  window.lunarHistory?.markInternalNavigation();
   const proxyChoice = proxyOverride ?? store.get("proxy");
   const proxyUrl = await encodeUrl(url, proxyChoice);
   sessionStorage.setItem("GoUrl", proxyUrl);
