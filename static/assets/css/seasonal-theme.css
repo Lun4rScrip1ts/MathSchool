@@ -136,11 +136,11 @@ body.lunar-christmas-theme .lunar-mini-profile-username {
   color: #e5c488 !important;
 }
 
-.lunar-seasonal-nav i {
+body.lunar-christmas-theme .lunar-seasonal-nav i {
   color: #d7b778;
 }
 
-.lunar-seasonal-fallback-link {
+body.lunar-christmas-theme .lunar-seasonal-fallback-link {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -654,4 +654,83 @@ body.lunar-christmas-theme .lunar-mini-profile-username {
     animation: none !important;
     transition: none !important;
   }
+}
+
+/* The owner-only studio also follows Original mode. It stays useful, but
+   loses its holiday palette when the seasonal layer is switched off. */
+body.seasonal-theme-studio-page:not(.lunar-christmas-theme) .seasonal-studio,
+body.seasonal-theme-studio-page:not(.lunar-christmas-theme) .seasonal-studio h1,
+body.seasonal-theme-studio-page:not(.lunar-christmas-theme) .seasonal-countdown-panel h2,
+body.seasonal-theme-studio-page:not(.lunar-christmas-theme) .seasonal-section-heading h2,
+body.seasonal-theme-studio-page:not(.lunar-christmas-theme) .seasonal-theme-option strong,
+body.seasonal-theme-studio-page:not(.lunar-christmas-theme) .seasonal-controls-heading,
+body.seasonal-theme-studio-page:not(.lunar-christmas-theme) .seasonal-control-row strong {
+  color: var(--text, #f5f5f5);
+}
+
+body.seasonal-theme-studio-page:not(.lunar-christmas-theme) .seasonal-studio-eyebrow,
+body.seasonal-theme-studio-page:not(.lunar-christmas-theme) .seasonal-countdown-kicker,
+body.seasonal-theme-studio-page:not(.lunar-christmas-theme) #seasonal-current-theme,
+body.seasonal-theme-studio-page:not(.lunar-christmas-theme) .seasonal-control-row [data-toggle-state] {
+  color: #b9b1ff;
+}
+
+body.seasonal-theme-studio-page:not(.lunar-christmas-theme) .seasonal-owner-mark,
+body.seasonal-theme-studio-page:not(.lunar-christmas-theme) .seasonal-countdown-panel,
+body.seasonal-theme-studio-page:not(.lunar-christmas-theme) .seasonal-theme-option,
+body.seasonal-theme-studio-page:not(.lunar-christmas-theme) .seasonal-controls-panel {
+  border-color: var(--border, rgba(255, 255, 255, .1));
+  background: rgba(255, 255, 255, .045);
+  box-shadow: 0 16px 44px rgba(0, 0, 0, .18), inset 0 1px 0 rgba(255, 255, 255, .035);
+}
+
+body.seasonal-theme-studio-page:not(.lunar-christmas-theme) .seasonal-countdown-value {
+  color: #c9c2ff;
+}
+
+body.seasonal-theme-studio-page:not(.lunar-christmas-theme) .seasonal-studio-header p,
+body.seasonal-theme-studio-page:not(.lunar-christmas-theme) .seasonal-theme-option small,
+body.seasonal-theme-studio-page:not(.lunar-christmas-theme) .seasonal-section-heading p,
+body.seasonal-theme-studio-page:not(.lunar-christmas-theme) .seasonal-control-row small,
+body.seasonal-theme-studio-page:not(.lunar-christmas-theme) .seasonal-studio-note,
+body.seasonal-theme-studio-page:not(.lunar-christmas-theme) #seasonal-theme-status {
+  color: var(--text-muted, rgba(230, 234, 242, .55));
+}
+
+body.seasonal-theme-studio-page:not(.lunar-christmas-theme) .seasonal-theme-option.is-active {
+  border-color: rgba(169, 156, 255, .55);
+  box-shadow: 0 0 0 1px rgba(169, 156, 255, .12), 0 18px 44px rgba(0, 0, 0, .2);
+}
+
+body.seasonal-theme-studio-page:not(.lunar-christmas-theme) .seasonal-theme-option.is-active::after {
+  background: rgba(145, 128, 255, .16);
+  color: #c9c2ff;
+}
+
+body.seasonal-theme-studio-page:not(.lunar-christmas-theme) .seasonal-theme-swatch {
+  border-color: rgba(255, 255, 255, .1);
+}
+
+body.seasonal-theme-studio-page:not(.lunar-christmas-theme) .seasonal-switch {
+  border-color: var(--border, rgba(255,255,255,.1));
+  background: rgba(255,255,255,.045);
+}
+
+body.seasonal-theme-studio-page:not(.lunar-christmas-theme) .seasonal-switch.is-enabled .seasonal-switch-track {
+  background: #7770bd;
+}
+
+body:not(.lunar-christmas-theme) .lunar-seasonal-fallback-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 6px 8px;
+  padding: 9px 12px;
+  border: 1px solid var(--border, rgba(255, 255, 255, .1));
+  border-radius: 12px;
+  background: var(--surface-button, rgba(255, 255, 255, .05));
+  color: var(--text, inherit);
+  text-decoration: none;
+  font: 700 12px/1 Inter, sans-serif;
 }
